@@ -164,8 +164,8 @@ function renderInicio(app){
       </article>`; }).join("")}</div>
       </div></div>
       ${res.length ? `<div class="pv-resenas">
-        <div class="pv-nota cl-rev"><b data-cuenta="${promedio}" data-dec="1">${promedio}</b><div class="pv-estrellas" aria-label="${promedio} de 5">${Array.from({length:5}, ()=> IC.star).join("")}</div><small>${S.totalResenas || res.length} reseñas en Google</small></div>
-        ${res.map((r, i)=>`<figure class="pv-resena cl-rev" style="--i:${i + 1}"><blockquote>«${esc(r.comentario)}»</blockquote><figcaption><span>${esc((r.nombre || "C").slice(0, 1))}</span>${esc(r.nombre || "Cliente")}</figcaption></figure>`).join("")}
+        <div class="pv-nota cl-rev"><div class="pv-nota-n"><b data-cuenta="${promedio}" data-dec="1">${promedio}</b><span>de 5</span></div><div class="pv-nota-d"><div class="pv-estrellas" aria-label="${promedio} de 5">${Array.from({length:5}, ()=> IC.star).join("")}</div><small>${S.totalResenas || res.length} reseñas en Google</small><p>Lo que dicen quienes ya se sentaron en la silla.</p></div></div>
+        ${res.map((r, i)=>{ const c = Math.max(0, Math.min(5, Math.round(Number(r.calificacion) || 5))), d = r.creado_en ? Math.max(0, Math.floor((Date.now() - new Date(r.creado_en).getTime()) / 864e5)) : null; return `<figure class="pv-resena cl-rev" style="--i:${i + 1}"><div class="pv-r-top"><div class="pv-estrellas chico" aria-label="${c} de 5">${Array.from({length:5}, (_, k)=> `<span class="${k < c ? "on" : ""}">${IC.star}</span>`).join("")}</div><span class="pv-r-g">Google</span></div><blockquote>«${esc(r.comentario)}»</blockquote><figcaption><span>${esc((r.nombre || "C").slice(0, 1))}</span><div><b>${esc(r.nombre || "Cliente")}</b>${d !== null ? `<small>${d === 0 ? "Hoy" : d === 1 ? "Ayer" : d < 30 ? `Hace ${d} días` : `Hace ${Math.round(d / 30)} ${Math.round(d / 30) === 1 ? "mes" : "meses"}`}</small>` : ""}</div></figcaption></figure>`; }).join("")}
       </div>` : ""}
     </section>
 
@@ -361,7 +361,7 @@ function pvCapasMedir(){
   pvCapas.forEach(c=>{ const r = c.el.getBoundingClientRect(); c.y = r.top + window.scrollY + r.height / 2 - (parseFloat(c.v) || 0); });
 }
 function pvCapasLista(){
-  pvCapas = REDUCED ? [] : [[".pv .pv-cab", .06], [".pv .pv-nota", .1], [".pv .pv-barb-n", .14]].flatMap(([sel, k])=> $$(sel).filter(el=> !el.closest(".pv-hz-on")).map(el=> ({el, k, y:0, v:""})));
+  pvCapas = REDUCED ? [] : [[".pv .pv-cab", .06], [".pv .pv-barb-n", .14]].flatMap(([sel, k])=> $$(sel).filter(el=> !el.closest(".pv-hz-on")).map(el=> ({el, k, y:0, v:""})));
   pvCapasMedir();
 }
 const PV_ESC_OBJ = ".pv-hz .pv-barbs,.pv-hero-foto img,.pv-hero-sombra,.pv-hero-l,.pv-hero-carta,.pv-cifras,.pv-cue,.pv-frase-t,.pv-frase-barra i,:scope>.pv-barb,:scope>.pv-plan,:scope>.pv-agenda-h,.tarjeta-pr.muestra,.pv-final-foto img,.pv-final-in";
@@ -1377,24 +1377,49 @@ function pvMembresia(p0){
         <li><i>03</i><div><b>Tus visitas, en «Mi cuenta»</b><span>Ahí ves cuántas te quedan y agendas en un minuto.</span></div></li>
       </ol>
       <div class="sh-actions"><button type="button" class="pill pill-ghost" id="mbCerrar" title="Cerrar esta ventana">Cerrar</button><button type="button" class="pill pill-white" id="mbAgendar" title="Ir a escoger día y hora">Agendar mi visita ${IC.arrowR}</button></div>`;
-  const pintar = sh=>{
-    const c = $(".pvmb-cuerpo", sh);
-    $(".pvmb h3", sh).textContent = TIT[st.paso - 1];
-    $(".pvmb-pasos", sh).outerHTML = pasos();
-    c.innerHTML = st.paso === 1 ? paso1() : st.paso === 2 ? paso2() : paso3();
-    c.classList.remove("pvmb-entra"); void c.offsetWidth; c.classList.add("pvmb-entra");
-    sh.scrollTop = 0;
+  const EO = "cubic-bezier(.23,1,.32,1)";
+  const marcarPasos = sh=>{
+    const ol = $(".pvmb-pasos", sh); if(!ol) return;
+    ol.setAttribute("aria-label", `Paso ${st.paso} de 3`);
+    [...ol.children].forEach((li, i)=>{
+      const n = i + 1, era = li.classList.contains("hecho"), hecho = n < st.paso, on = n === st.paso;
+      li.classList.toggle("hecho", hecho); li.classList.toggle("on", on);
+      const ic = li.querySelector("i");
+      if(hecho !== era){ ic.innerHTML = hecho ? IC.check : String(n); if(!REDUCED && ic.animate) ic.animate([{opacity:0, transform:"scale(.85)"}, {opacity:1, transform:"none"}], {duration:380, easing:EO, delay:hecho ? 140 : 0, fill:"backwards"}); }
+    });
+  };
+  const entrar = (c, dir)=>{
+    if(REDUCED || !c.animate) return;
+    const els = [...c.children].flatMap(el=> el.matches("ol") ? [...el.children] : el.matches(".pvmb-ok") ? [...el.children] : [el]);
+    els.forEach((el, i)=> el.animate([{opacity:0, transform:`translate3d(${dir * 14}px,6px,0)`}, {opacity:1, transform:"none"}], {duration:560, easing:EO, delay:40 + i * 45, fill:"backwards"}));
+  };
+  const pintar = (sh, dir = 1)=>{
+    const c = $(".pvmb-cuerpo", sh), h = $(".pvmb h3", sh);
+    const poner = ()=>{
+      c.getAnimations().forEach(a=> a.cancel());
+      h.textContent = TIT[st.paso - 1];
+      c.innerHTML = st.paso === 1 ? paso1() : st.paso === 2 ? paso2() : paso3();
+      sh.scrollTop = 0;
+      if(dir === 0){ const cd = $(".pvmb-card", c); if(cd && !REDUCED && cd.animate) cd.animate([{opacity:.4, transform:"translate3d(0,8px,0) scale(.98)"}, {opacity:1, transform:"none"}], {duration:360, easing:EO}); return; }
+      if(!REDUCED && h.animate) h.animate([{opacity:0, transform:"translate3d(0,6px,0)"}, {opacity:1, transform:"none"}], {duration:460, easing:EO});
+      entrar(c, dir);
+      if(st.paso === 3) pvmbFiesta(c);
+    };
+    if(dir !== 0) marcarPasos(sh);
+    if(dir === 0 || REDUCED || !c.animate || !c.firstElementChild) return poner();
+    h.animate([{opacity:1}, {opacity:0}], {duration:150, easing:EO, fill:"forwards"});
+    c.animate([{opacity:1, transform:"none"}, {opacity:0, transform:`translate3d(${dir * -10}px,0,0)`}], {duration:180, easing:EO, fill:"forwards"}).finished.then(()=>{ h.getAnimations().forEach(a=> a.cancel()); poner(); }).catch(poner);
   };
   const leer = sh=>{ const n = $("#mbNom", sh), t = $("#mbTel", sh); if(n) st.nombre = n.value.trim(); if(t) st.tel = soloDigitos(t.value); };
   openSheet(`<div class="pvmb"><small class="pve-kick">Club Prestige · Membresía</small><h3>${TIT[0]}</h3>${pasos()}<div class="pvmb-cuerpo">${paso1()}</div></div>`, sh=>{
     sh.classList.add("pvmb-sh");
     sh.addEventListener("click", async e=>{
       const pl = e.target.closest("[data-mbpl]");
-      if(pl){ st.plan = planes.find(x=> String(x.id) === pl.dataset.mbpl) || st.plan; return pintar(sh); }
+      if(pl){ st.plan = planes.find(x=> String(x.id) === pl.dataset.mbpl) || st.plan; return pintar(sh, 0); }
       const bb = e.target.closest("[data-mbbb]");
       if(bb){ leer(sh); st.barbero = Number(bb.dataset.mbbb); sh.querySelectorAll("[data-mbbb]").forEach(x=>{ const on = x === bb; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); return; }
-      if(e.target.closest("[data-mbir]")){ leer(sh); st.paso = 1; return pintar(sh); }
-      if(e.target.closest("#mbSig")){ st.paso = 2; pintar(sh); const n = $("#mbNom", sh); if(n && !n.value && window.innerWidth > 720) n.focus(); return; }
+      if(e.target.closest("[data-mbir]")){ leer(sh); st.paso = 1; return pintar(sh, -1); }
+      if(e.target.closest("#mbSig")){ st.paso = 2; pintar(sh, 1); const n = $("#mbNom", sh); if(n && !n.value && window.innerWidth > 720) setTimeout(()=> n.focus({preventScroll:true}), 420); return; }
       if(e.target.closest("#mbCerrar")) return closeSheet();
       if(e.target.closest("#mbAgendar")){ closeSheet(); S.booking = nuevaReserva(); if(st.barbero) S.booking.barbero = barberoDe(st.barbero); S.wizardStep = 1; S.lastStep = 0; return go("agendar"); }
       const ok = e.target.closest("#mbOk"); if(!ok) return;
@@ -1410,7 +1435,7 @@ function pvMembresia(p0){
         const r = await sb.from("membresias").insert({cliente_id:cl.id, plan_id:st.plan.id, desde:null, hasta:null, usados:0, activa:false, estado:"solicitada", barbero_id:st.barbero || null}).select().single();
         const id = r.data && r.data.id; st.codigo = "MB-" + (typeof id === "number" ? String(id).padStart(4, "0") : String(id || Date.now()).replace(/[^a-z0-9]/gi, "").slice(-5).toUpperCase());
         guardarLocal({nombre:st.nombre, telefono:st.tel});
-        st.paso = 3; pintar(sh);
+        st.paso = 3; pintar(sh, 1);
       }catch(err){ console.error(err); ok.disabled = false; ok.textContent = "Pedir mi membresía"; toast("No se pudo enviar. Intenta de nuevo"); }
     });
   });
@@ -1694,3 +1719,25 @@ function pvIrConfirmacion(){
     app.animate([{opacity:0, transform:"translateY(14px)"}, {opacity:1, transform:"none"}], {duration:460, easing:cur});
   });
 }
+
+function pvmbFiesta(c){
+  if(REDUCED || !c.animate) return;
+  const ok = c.querySelector(".pvmb-ok"); if(!ok) return;
+  const sello = ok.firstElementChild;
+  if(sello && sello.animate){
+    sello.animate([{opacity:0, transform:"scale(.9)"}, {opacity:1, transform:"none"}], {duration:620, easing:"cubic-bezier(.23,1,.32,1)", delay:120, fill:"backwards"});
+    const r = document.createElement("i"); r.className = "pvmb-onda"; sello.appendChild(r);
+    r.animate([{opacity:.45, transform:"scale(1)"}, {opacity:0, transform:"scale(1.6)"}], {duration:1100, easing:"cubic-bezier(.23,1,.32,1)", delay:380, fill:"backwards"}).finished.then(()=> r.remove()).catch(()=>{});
+  }
+}
+
+function pvYo(){
+  const b = document.getElementById("hdrYo"); if(!b) return;
+  const l = leerLocal(), n = l.nombre ? primerNombre(l.nombre) : "";
+  b.innerHTML = n ? `<b>${esc(n[0].toUpperCase())}</b>` : IC.user;
+  b.classList.toggle("con", !!n);
+  b.setAttribute("aria-label", n ? `Mi cuenta de ${n}` : "Mi cuenta");
+}
+document.addEventListener("DOMContentLoaded", pvYo);
+window.addEventListener("storage", pvYo);
+window.addEventListener("hashchange", pvYo);

@@ -25,9 +25,11 @@ function pintarMarco(){
   const est = estadoHoy(), hh = S.horarios.find(h=> h.dia_semana === new Date().getDay());
   const abre = proximaApertura(), rango = hh && hh.activo ? h12(hh.hora_inicio) + " – " + h12(hh.hora_fin) : "";
   const estado = est.abierto ? "Abierto ahora · " + rango : (hh && hh.activo ? (abre.startsWith("Abre hoy") ? "" : "Cerrado ahora · ") : "Cerrado hoy · ") + abre;
-  const items = [["servicios","Servicios"],["barberos","Barberos"],["agenda","Reservar"],["club","Club Prestige"],["visitanos","Visítanos"],["mis-citas","Mi cuenta",1]];
+  const items = [["servicios","Servicios"],["barberos","Barberos"],["agenda","Reservar"],["club","Club Prestige"],["visitanos","Visítanos"]];
+  const yo = leerLocal(), yoN = yo.nombre ? primerNombre(yo.nombre) : "";
   $("#menuOv").innerHTML = `<div class="mn-foto" aria-hidden="true"><img src="${FOTOS.salon}" alt=""><div class="mn-foto-pie"><img src="${LOGO}" alt=""><p>${esc(c.direccion || "")}</p></div></div>
     <div class="mn-cuerpo">
+      <button type="button" class="mn-cuenta" data-go="mis-citas" title="Abre tu cuenta: citas, sellos y membresía"><span class="mn-yo">${yoN ? esc(yoN[0].toUpperCase()) : IC.user}</span><span class="mn-yo-t"><small>Mi cuenta</small><b>${yoN ? `Hola, ${esc(yoN)}` : "Entra con tu WhatsApp"}</b><em>Tus citas, sellos y membresía</em></span><span class="mn-yo-ir">${IC.arrowR}</span></button>
       <nav class="mn-nav" aria-label="Menú">${items.map(([id, t, ruta], i)=>`<button ${ruta ? `data-go="${id}"` : `data-anchor="${id}"`} style="--i:${i}"><i>${String(i+1).padStart(2,"0")}</i><span>${t}</span></button>`).join("")}</nav>
       <div class="mn-pie">
         <div class="mn-hoy"><small>Hoy · ${DIAS[new Date().getDay()]}</small><b>${hh && hh.activo ? h12(hh.hora_inicio) + " – " + h12(hh.hora_fin) : "Cerrado hoy"}</b><span class="${est.abierto ? "on" : ""}"><em></em>${est.abierto ? "Abierto ahora" : proximaApertura()}</span></div>
