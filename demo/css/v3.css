@@ -1180,7 +1180,7 @@ button.pvm-b-cod svg{flex:none;width:12px;height:12px}
 .cortando .pvm-corte b svg{animation:pvm-snip .16s ease-in-out 5 alternate}
 .cortado .pvm-corte{opacity:0;transition:opacity .3s var(--pv-ease)}
 @media(prefers-reduced-motion:no-preference){
-  .pvm-boleto.cortado .pvm-b-talon{animation:pvm-suelta .7s var(--pv-ease)}
+  .pvm-boleto.cortado .pvm-b-talon{animation:pvm-suelta .6s cubic-bezier(.65,0,.35,1)}
   .pvm-boleto.cortado .pvm-b-cuerpo{animation:pvm-retro .5s var(--pv-ease)}
   .pvm-estado.pvm-pop{animation:pvm-pop .5s var(--pv-ease)}
   .pvm-estado.pvm-pop::after{animation:pvm-onda .8s var(--pv-ease) .1s}
@@ -1188,8 +1188,8 @@ button.pvm-b-cod svg{flex:none;width:12px;height:12px}
   .cortando .pvm-b-talon{animation:pvm-tensa .7s var(--pv-ease)}
 }
 html.pvm-quieto #app *{animation:none!important}
-@keyframes pvm-suelta{0%{transform:none}50%{transform:translateX(-14px)}100%{transform:translateX(-8px)}}
-@keyframes pvm-retro{0%{transform:none}35%{transform:translateX(4px)}100%{transform:none}}
+@keyframes pvm-suelta{0%{transform:none}100%{transform:translateX(-8px)}}
+@keyframes pvm-retro{0%{transform:none}40%{transform:translateX(2px)}100%{transform:none}}
 @keyframes pvm-tensa{0%,100%{transform:none}50%{transform:translateX(-2px)}}
 @keyframes pvm-pop{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:none}}
 @keyframes pvm-onda{0%{opacity:1;box-shadow:0 0 0 0 rgba(141,191,143,.55)}100%{opacity:0;box-shadow:0 0 0 12px rgba(141,191,143,0)}}
@@ -1199,8 +1199,8 @@ html.pvm-quieto #app *{animation:none!important}
 @media(max-width:560px){
   .pvm-boleto.ok .pvm-b-talon{transform:translateY(-8px);border-bottom-color:transparent;border-radius:22px 22px 10px 10px}
   .pvm-boleto.ok .pvm-b-cuerpo{border-radius:10px 10px 22px 22px}
-  @keyframes pvm-suelta{0%{transform:none}50%{transform:translateY(-14px)}100%{transform:translateY(-8px)}}
-  @keyframes pvm-retro{0%{transform:none}35%{transform:translateY(4px)}100%{transform:none}}
+  @keyframes pvm-suelta{0%{transform:none}100%{transform:translateY(-8px)}}
+  @keyframes pvm-retro{0%{transform:none}40%{transform:translateY(2px)}100%{transform:none}}
   @keyframes pvm-tensa{0%,100%{transform:none}50%{transform:translateY(-2px)}}
   .pvm-corte{left:0;right:0;width:auto;bottom:auto;height:2px}
   .pvm-corte i{transform:scaleX(0);transform-origin:0 50%}
@@ -2080,7 +2080,7 @@ body.menu-open .menu-ov .mn-cuenta{opacity:1;transform:none;transition-delay:40m
 .sh .pvl-err{margin:4px 0 0}
 
 .pvm-frente{position:fixed;inset:0;z-index:150;pointer-events:auto}
-.pvm-frente-f{position:absolute;inset:0;background:rgba(6,6,8,.62);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);opacity:0}
+.pvm-frente-f{position:absolute;inset:0;background:rgba(6,6,8,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0}
 [data-tema=claro] .pvm-frente-f{background:rgba(24,22,20,.34)}
 .pvm-frente .pvm-clon{position:fixed;margin:0;animation:none!important;transform-origin:50% 50%;will-change:transform}
 .pvm-frente .pvm-clon .pvm-b-talon::after{animation:none!important}
@@ -2093,3 +2093,13 @@ body.menu-open .menu-ov .mn-cuenta{opacity:1;transform:none;transition-delay:40m
 html.pv-logo-lento #hdr .brand img{transition:transform 1.3s cubic-bezier(.65,0,.35,1),opacity .7s var(--pv-ease),filter 1.1s var(--pv-ease)}
 html.pv-logo-lento #hdr{transition:transform .5s var(--ease),background-color 1s var(--pv-ease),border-color 1s var(--pv-ease)}
 html.pv-logo-lento #hdr::after{transition:opacity 1s var(--pv-ease)}
+.pvm-frente .pvm-clon.pvm-junta .pvm-b-talon{border-right-color:rgba(var(--s-d-rgb,10,10,10),.28);transition:border-color .5s var(--pv-ease) .3s}
+@media(max-width:560px){.pvm-frente .pvm-clon.pvm-junta .pvm-b-talon{border-bottom-color:rgba(var(--s-d-rgb,10,10,10),.28)}}
+.pvrc .sub b{color:var(--cream);font-weight:600}
+.pvrc-cod{display:grid;justify-items:center;gap:8px;margin-top:18px;padding:20px 16px;border-radius:16px;background:var(--card-2,var(--card));box-shadow:inset 0 0 0 1px var(--line-2)}
+.pvrc-cod[hidden]{display:none}
+.pvrc-cod small{font:700 9.5px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--text-3)}
+.pvrc-cod b{font:var(--dw,700) 44px/1 var(--disp);letter-spacing:.08em;padding:.08em .04em;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all}
+.pvrc-cod span{font:500 12.5px/1.4 var(--ui);color:var(--text-2);text-align:center}
+#rcAcc a.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+#rcAcc a.pill svg{width:16px;height:16px}

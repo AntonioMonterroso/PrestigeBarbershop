@@ -403,19 +403,28 @@ const RPC = {
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
     if(!c) return false;
     const h = c.clave_hash || (c.telefono === "55551234" ? "009598da2bee5197367d700834abfb2d884c456cea0ccf2ce5d6c4fc41eabf68" : null);
-    return !!h && h === p_hash;
+    if(!h || h !== p_hash) return false;
+    return c.clave_temporal ? {temporal:true} : true;
   },
-  cliente_crear_clave({p_telefono, p_hash}){
+  cliente_crear_clave({p_telefono, p_hash, p_actual}){
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
-    if(!c || c.clave_hash || c.telefono === "55551234" || !p_hash) return false;
-    c.clave_hash = p_hash; return true;
+    if(!c || !p_hash) return false;
+    const temporal = c.clave_temporal && c.clave_hash && c.clave_hash === p_actual;
+    if(!temporal && (c.clave_hash || c.telefono === "55551234")) return false;
+    c.clave_hash = p_hash; c.clave_temporal = false; return true;
+  },
+  cliente_clave_temporal({p_telefono, p_hash}){
+    if(!localStorage.getItem("prestige_demo_sesion")) return false;
+    const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
+    if(!c || !p_hash) return false;
+    c.clave_hash = p_hash; c.clave_temporal = true; return true;
   },
   cliente_cambiar_clave({p_telefono, p_hash, p_nuevo}){
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
     if(!c || !p_nuevo) return false;
     const h = c.clave_hash || (c.telefono === "55551234" ? "009598da2bee5197367d700834abfb2d884c456cea0ccf2ce5d6c4fc41eabf68" : null);
     if(!h || h !== p_hash) return false;
-    c.clave_hash = p_nuevo; return true;
+    c.clave_hash = p_nuevo; c.clave_temporal = false; return true;
   },
   mis_datos({p_telefono}){
     const t = tel(p_telefono); if(t.length < 8) return null;
@@ -509,12 +518,12 @@ const client = {
     }
   },
   auth:{
-    async getSession(){ return {data:{session: sessionStorage.getItem("prestige_demo_sesion") ? {user:{email:sessionStorage.getItem("prestige_demo_sesion")}} : null}}; },
+    async getSession(){ return {data:{session: localStorage.getItem("prestige_demo_sesion") ? {user:{email:localStorage.getItem("prestige_demo_sesion")}} : null}}; },
     async signInWithPassword({email, password}){
       if(!email || !password) return {data:null, error:{message:"Invalid login credentials"}};
-      sessionStorage.setItem("prestige_demo_sesion", email); return {data:{session:{user:{email}}}, error:null};
+      localStorage.setItem("prestige_demo_sesion", email); return {data:{session:{user:{email}}}, error:null};
     },
-    async signOut(){ sessionStorage.removeItem("prestige_demo_sesion"); return {error:null}; },
+    async signOut(){ localStorage.removeItem("prestige_demo_sesion"); return {error:null}; },
     onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; },
   },
   channel(){
