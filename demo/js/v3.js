@@ -111,7 +111,8 @@ function renderInicio(app){
 
     <section class="pv-frase pv-esc-fija" data-esc="pin" aria-label="La experiencia">
       <div class="pv-frase-in"><img class="pv-frase-foto" src="${FOTOS.salon}" alt="" loading="lazy" decoding="async"><div class="pv-frase-c">
-        <p class="pv-frase-t">${pvFrase("No es solo una barbería. Es la |Experiencia Prestige.| Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.")}</p>
+        <p class="pv-frase-t">${pvFrase("No es solo una barbería. Es la |Experiencia Prestige.")}</p>
+        <p class="pv-frase-s">${pvFrase("Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.")}</p>
         <div class="pv-frase-barra" aria-hidden="true"><i></i></div>
       </div></div>
     </section>
@@ -324,7 +325,7 @@ function pvAjustarHero(){
 function pvEscenasLista(){
   pvAjustarHero();
   pvEsc = $$("[data-esc]").map(el=> ({el, tipo:el.dataset.esc, k:Number(el.dataset.k) || .8, v:""}));
-  pvFrases = $$(".pv-frase").map(el=> ({el, pal:el.querySelector(".pv-frase-t").children, n:-1}));
+  pvFrases = $$(".pv-frase").map(el=> ({el, pal:el.querySelectorAll(".pv-frase-t span, .pv-frase-s span"), n:-1}));
   if(REDUCED) pvFrases.forEach(f=> [...f.pal].forEach(s=> s.classList.add("on")));
   pvPedir();
 }
