@@ -337,11 +337,45 @@ function pvEscenasLista(){
   pvPedir();
 }
 function pvPedir(){ if(!pvPedido) pvPedido = requestAnimationFrame(pvCuadro); }
-let pvT = 0;
+let pvT = 0, pvSuaveOn = false;
+function pvSuave(){
+  if(pvSuaveOn || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  pvSuaveOn = true;
+  let meta = window.scrollY, actual = meta, activo = false, ult = 0;
+  const tope = ()=> Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const bloqueado = ()=> document.body.classList.contains("menu-open") || !!document.querySelector("#sheetRoot.show, #pvSplash");
+  const puede = (el, dy)=>{
+    for(let n = el instanceof Element ? el : null; n && n !== document.body && n !== document.documentElement; n = n.parentElement){
+      if(n.scrollHeight <= n.clientHeight + 1) continue;
+      const oy = getComputedStyle(n).overflowY;
+      if(oy !== "auto" && oy !== "scroll") continue;
+      if(dy < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true;
+    }
+    return false;
+  };
+  const paso = t=>{
+    if(!activo) return;
+    const dt = ult ? Math.min(48, Math.max(1, t - ult)) : 16.7; ult = t;
+    actual += (meta - actual) * (1 - Math.pow(.9, dt / 16.7));
+    if(Math.abs(meta - actual) < .4){ actual = meta; activo = false; ult = 0; }
+    window.scrollTo({top:actual, behavior:"instant"});
+    if(activo) requestAnimationFrame(paso);
+  };
+  window.addEventListener("wheel", e=>{
+    if(e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || bloqueado() || puede(e.target, e.deltaY)) return;
+    e.preventDefault();
+    const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+    if(!activo){ meta = actual = window.scrollY; }
+    meta = Math.max(0, Math.min(tope(), meta + d));
+    if(!activo){ activo = true; ult = 0; requestAnimationFrame(paso); }
+  }, {passive:false});
+  window.addEventListener("scroll", ()=>{ if(activo && Math.abs(window.scrollY - actual) > 3){ activo = false; } if(!activo){ meta = actual = window.scrollY; } }, {passive:true});
+  window.addEventListener("resize", ()=>{ meta = Math.min(meta, tope()); }, {passive:true});
+}
 function pvCuadro(t){
   pvPedido = 0;
   const ahora = t || performance.now(), dt = pvT ? Math.min(64, Math.max(1, ahora - pvT)) : 16.7; pvT = ahora;
-  const a = 1 - Math.pow(.84, dt / 16.7);
+  const a = pvSuaveOn ? 1 : 1 - Math.pow(.84, dt / 16.7);
   const y = window.scrollY, vh = window.innerHeight;
   pvVel = pvVel * .85 + (y - pvUltY) * .15; pvUltY = y;
   let sigue = false;
@@ -1080,6 +1114,7 @@ const PV_NAV = ["hoy", "agenda", "clientes", "espera", "finanzas"];
 const PV_ICN = {hoy:"home", agenda:"cal", clientes:"users", espera:"clock", finanzas:"chart"};
 const PV_OA = {Recordar:"Manda el recordatorio por WhatsApp", Listo:"Marca la cita como terminada y suma su sello", "Confirmó":"Marca que el cliente confirmó que viene", Mover:"Cambia el día o la hora de la cita", Nombre:"Corrige el nombre del cliente", "No vino":"Marca que el cliente no llegó", Cancelar:"Cancela la cita"};
 function pvPanelInstalar(){
+  pvSuave();
   const pvMarcarBase = marcarNav;
   marcarNav = function(){
     const nav = document.getElementById("admTabs");
