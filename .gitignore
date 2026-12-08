@@ -4,3 +4,4 @@ img/logo-trans.png
 .DS_Store
 *.pdf
 !propuesta.pdf
+.playwright-cli/
