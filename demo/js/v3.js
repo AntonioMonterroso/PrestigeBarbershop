@@ -129,16 +129,17 @@ function renderInicio(app){
           <span class="pv-dest-pie"><span class="pv-dur">${IC.clock}${durTxt(estrella.duracion_minutos)}</span><em>${money(estrella.precio)}</em><span class="pv-ir">${IC.arrowR}</span></span>
         </span>
       </button>` : ""}
+      <p class="pv-carta-ayuda cl-rev">${IC.info || ""}<span class="pve-fino">Pasa el puntero sobre un servicio para ver qué incluye</span><span class="pve-toque">Mantén presionado un servicio para ver qué incluye</span></p>
       <ol class="pv-lista">${resto.map((s, i)=>`<li><button class="pv-item cl-rev" data-carta="${s.id}" style="--i:${i}">
         <span class="pv-item-foto" aria-hidden="true">${s.foto_url ? `<img src="${esc(s.foto_url)}" alt="" loading="lazy" decoding="async">` : ""}<span class="pv-num">${dos(i + 1)}</span></span>
         <span class="pv-item-c">
           <span class="pv-item-l"><b>${esc(s.nombre)}</b><i aria-hidden="true"></i><em>${money(s.precio)}</em></span>
-          <small>${esc(s.descripcion || "")}</small>
           <span class="pv-dur">${IC.clock}${durTxt(s.duracion_minutos)}</span>
+          ${s.descripcion ? `<span class="pv-item-dw"><span><small>${esc(s.descripcion)}</small></span></span>` : ""}
         </span>
         <span class="pv-ir">${IC.arrowR}</span>
       </button></li>`).join("")}</ol>
-      ${extras.length ? `<div class="pv-extras cl-rev"><p class="pv-kick"><i></i>Para sumar a tu servicio</p><div>${extras.map(s=>`<span>${s.foto_url ? `<img class="pv-x-foto" src="${esc(s.foto_url)}" alt="" loading="lazy" decoding="async">` : ""}${esc(s.nombre)}<b>+ ${money(s.precio)}</b></span>`).join("")}</div></div>` : ""}
+      ${extras.length ? `<div class="pv-extras cl-rev"><header><p class="pv-kick"><i></i>Para sumar a tu servicio</p><span>Los agregas al reservar</span></header><ul>${extras.map(s=>`<li>${s.foto_url ? `<img class="pv-x-foto" src="${esc(s.foto_url)}" alt="" loading="lazy" decoding="async">` : `<span class="pv-x-foto"></span>`}<b>${esc(s.nombre)}</b><em>+ ${money(s.precio)}</em></li>`).join("")}</ul></div>` : ""}
     </section>
 
     <section class="pv-sec" id="barberos">
@@ -376,7 +377,7 @@ function pvEscenasLista(){
   pvTits = REDUCED ? [] : $$(".pv .pv-cab .pv-h2").map(el=>{ el.classList.add("pv-h2-s"); el.style.setProperty("--n", el.querySelectorAll(".pv-pal i").length); return {el, cur:null, v:""}; });
   pvCapasLista();
   pvIndiceArmar();
-  if(REDUCED) pvEsc.forEach(s=>{ if(s.pal) [...s.pal].forEach(x=> x.classList.add("on")); });
+  pvEsc.forEach(s=>{ if(s.pal){ s.el.style.setProperty("--fn", s.pal.length); if(REDUCED) s.el.style.setProperty("--fp", 1); } });
   pvPedir();
 }
 function pvPedir(){ if(!pvPedido) pvPedido = requestAnimationFrame(pvCuadro); }
@@ -432,7 +433,7 @@ function pvCuadro(t){
       if(Math.abs(meta - s.cur) < .0006) s.cur = meta; else sigue = true;
       const v = s.cur.toFixed(4);
       if(v !== s.v){ s.v = v; const nom = s.tipo === "pin" ? "--p" : "--e"; for(const o of s.obj) o.style.setProperty(nom, v); }
-      if(s.pal){ const n = Math.round(pvLim(s.cur * 1.2) * s.pal.length); if(n !== s.n){ s.n = n; for(let i = 0; i < s.pal.length; i++) s.pal[i].classList.toggle("on", i < n); } }
+      if(s.pal){ const f = pvLim(s.cur * 1.25).toFixed(4); if(f !== s.f){ s.f = f; s.el.style.setProperty("--fp", f); } }
     }
     for(const s of pvTits){
       if(!s.el.isConnected) continue;
@@ -1169,14 +1170,14 @@ function pvTarjeta(o){
     <ol class="pvt-sellos">${Array.from({length:meta}, (_, i)=>{ const on = i < en, ult = i === meta - 1; return `<li class="${on ? "on" : ""}${ult ? " premio" : ""}" style="--i:${i}">${ult ? IC.gift : on ? IC.scissors : `<span>${i + 1}</span>`}</li>`; }).join("")}</ol>
     <div class="pvt-pie">
       <dl><div><dt>Nombre</dt><dd>${esc(nombre)}</dd></div><div><dt>Premios</dt><dd>${premios}</dd></div>${codigo ? `<div><dt>Código</dt><dd>${esc(codigo)}</dd></div>` : ""}</dl>
-      ${qr ? `<div class="pvt-qr"><img src="${qr}" alt="Código QR de tu tarjeta" loading="lazy"><small>Muéstralo en caja</small></div>` : ""}
+      ${qr ? `<button type="button" class="pvt-qr" data-qrg="${esc(o.qrg || qr)}" data-qrn="${esc(nombre)}" data-qrc="${esc(codigo || "")}" title="Agranda el código para mostrarlo en caja"><img src="${qr}" alt="Código QR de tu tarjeta" loading="lazy"><small>Toca para agrandar</small></button>` : ""}
     </div>
   </div>`;
 }
 tarjetaSellos = function(cl, pts, meta){
   const premios = Math.floor(pts / meta), en = pts >= meta ? meta : pts % meta;
   const link = urlBase() + "#mis-citas", cod = cl.codigo_referido || "";
-  return `${pvTarjeta({nombre: primerNombre(cl.nombre), premios, en, meta, codigo: cod, qr: qrUrl(link + "?c=" + encodeURIComponent(cod || cl.telefono || ""), 240)})}
+  return `${pvTarjeta({nombre: primerNombre(cl.nombre), premios, en, meta, codigo: cod, qr: qrUrl(link + "?c=" + encodeURIComponent(cod || cl.telefono || ""), 240), qrg: qrUrl(link + "?c=" + encodeURIComponent(cod || cl.telefono || ""), 640)})}
   <p class="tp-txt">${pts >= meta ? `¡Tienes un premio! ${esc(S.config.premio_texto || "")}. Pídelo en tu próxima visita.` : `Te faltan ${meta - en} ${meta - en === 1 ? "sello" : "sellos"}. ${esc(S.config.premio_texto || "Tu premio te espera")}.`}</p>
   <div class="tp-wallet"><button class="wal" data-wallet="apple" title="Explica cómo queda la tarjeta en Apple Wallet">${IC.apple}<span><small>Agregar a</small>Apple Wallet</span></button><button class="wal" data-wallet="google" title="Explica cómo queda la tarjeta en Google Wallet"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 7H3V5h18v2zm0 4H3V9h18v2zm-6 4H3v-2h12v2zm6 4H3v-2h18v2z"/></svg><span><small>Agregar a</small>Google Wallet</span></button></div>`;
 };
@@ -1541,12 +1542,18 @@ async function pvRecepcion(box){
 }
 async function pvClub(box){
   const hoy = isoDate(new Date());
-  const [{data:planes}, {data:mems}, {data:cls}] = await Promise.all([
+  const hace30 = new Date(); hace30.setDate(hace30.getDate() - 30);
+  const [{data:planes}, {data:mems}, {data:cls}, {data:cits}] = await Promise.all([
     sb.from("membresia_planes").select("*").order("precio"),
     sb.from("membresias").select("*, clientes(id,nombre,telefono)").order("creado_en", {ascending:false}),
-    sb.from("clientes").select("id,nombre,telefono,puntos_actuales")
+    sb.from("clientes").select("id,nombre,telefono,puntos_actuales"),
+    sb.from("citas").select("cliente_id,fecha,estado").eq("estado", "completada").gte("fecha", isoDate(hace30))
   ]);
-  const plan = id=> (planes || []).find(p=> p.id === id) || {};
+  const pls = (planes || []).slice().sort((a, b)=> Number(a.precio) - Number(b.precio));
+  const plan = id=> pls.find(p=> p.id === id) || {};
+  const NIV = ["Clásico", "Premium", "VIP"];
+  const nivel = id=>{ const i = pls.findIndex(p=> p.id === id); return Math.max(0, Math.min(2, i)); };
+  const sello = id=>{ const n = nivel(id); return `<span class="pvc-nv n${n}">${NIV[n]}</span>`; };
   const dias = iso=> Math.round((parseIso(iso) - parseIso(hoy)) / 864e5);
   const activas = (mems || []).filter(m=> m.activa && m.hasta >= hoy).sort((a, b)=> a.hasta.localeCompare(b.hasta));
   const pend = (mems || []).filter(m=> !m.activa && m.estado === "solicitada");
@@ -1557,28 +1564,53 @@ async function pvClub(box){
   const pronto = activas.filter(m=> dias(m.hasta) <= 7).length;
   const vence = d=> d <= 0 ? "Hoy" : d === 1 ? "Mañana" : `En ${d} días`;
   const av = n=> `<span class="pvc-av">${esc(iniciales(n))}</span>`;
+  const fCorta = iso=>{ const f = parseIso(iso); return `${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}`; };
+  const cliPor = id=> (cls || []).find(c=> c.id === id) || {};
+  const visitas = {};
+  (cits || []).forEach(c=>{ if(!c.cliente_id) return; (visitas[c.cliente_id] = visitas[c.cliente_id] || new Set()).add(c.fecha); });
+  const podio = Object.entries(visitas).map(([id, s])=> ({c:cliPor(isNaN(id) ? id : (cliPor(id).id ? id : Number(id))), n:s.size})).filter(x=> x.c.nombre).sort((a, b)=> b.n - a.n).slice(0, 3);
+  const socioDe = id=> activas.find(m=> (m.clientes || {}).id === id);
+  const ideas = [];
+  activas.filter(m=> dias(m.hasta) <= 7).slice(0, 2).forEach(m=>{ const c = m.clientes || {}, p = plan(m.plan_id); ideas.push({t:"Renovación", c, txt:`Su ${p.nombre || "membresía"} vence ${vence(dias(m.hasta)).toLowerCase()}.`, msg:`Hola ${primerNombre(c.nombre)}, tu membresía ${p.nombre || ""} vence pronto. ¿Te la dejamos lista para que no pierdas tus visitas?`}); });
+  conPts.filter(c=> Number(c.puntos_actuales) >= meta).slice(0, 1).forEach(c=> ideas.push({t:"Premio listo", c, txt:"Ya completó su tarjeta de sellos.", msg:`Hola ${primerNombre(c.nombre)}, ya tienes tu premio del Club Prestige. ¿Cuándo vienes por él?`}));
+  conPts.filter(c=>{ const p = Number(c.puntos_actuales) % meta; return Number(c.puntos_actuales) < meta && meta - p <= 2; }).slice(0, 1).forEach(c=>{ const f = meta - Number(c.puntos_actuales) % meta; ideas.push({t:"Cerca del premio", c, txt:`Le ${f === 1 ? "falta 1 sello" : `faltan ${f} sellos`} para su premio.`, msg:`Hola ${primerNombre(c.nombre)}, te ${f === 1 ? "falta un sello" : `faltan ${f} sellos`} para tu premio del Club Prestige. ¿Agendamos tu próxima visita?`}); });
+  pend.filter(m=> Date.now() - new Date(m.creado_en).getTime() > 864e5).slice(0, 1).forEach(m=>{ const c = m.clientes || {}; ideas.push({t:"Sin respuesta", c, txt:`${mayus(pvHace(m.creado_en))} su membresía y aún no le escriben.`, msg:`Hola ${primerNombre(c.nombre)}, gracias por pedir tu membresía del Club Prestige. ¿Cuándo pasas a activarla?`}); });
+  const top = pls.find(p=> p.destacado) || pls[pls.length - 1] || {};
   box.innerHTML = `<div class="pvc">
     <header class="pvc-hero">
-      <div class="pvc-hero-l"><p class="pvr-kick">Club Prestige · ingreso fijo</p><b class="pvc-mrr">${money(mensual)}<small>al mes</small></b><span>${activas.length} ${activas.length === 1 ? "socio activo" : "socios activos"} · cada membresía dura 30 días</span></div>
-      <div class="pvc-hero-k">
-        <div class="${pend.length ? "alerta" : ""}"><small>Solicitudes</small><b>${pend.length}</b></div>
-        <div><small>Vencen en 7 días</small><b>${pronto}</b></div>
-        <div><small>Premios listos</small><b>${premios}</b></div>
+      <div class="pvc-hero-l">
+        <p class="pvr-kick">Club Prestige · Sala de socios</p>
+        <b class="pvc-mrr">${money(mensual)}<small>al mes</small></b>
+        <span>${activas.length} ${activas.length === 1 ? "socio activo" : "socios activos"} · cada membresía dura 30 días</span>
+        <div class="pvc-hero-k">
+          <div class="${pend.length ? "alerta" : ""}"><small>Solicitudes</small><b>${pend.length}</b></div>
+          <div><small>Vencen en 7 días</small><b>${pronto}</b></div>
+          <div><small>Premios listos</small><b>${premios}</b></div>
+        </div>
+      </div>
+      <div class="pvc-carta" aria-hidden="true">
+        <div class="pvc-carta-top"><img src="${LOGO}" alt=""><span>Club Prestige</span></div>
+        <b>Socio ${esc(NIV[nivel(top.id)])}</b>
+        <div class="pvc-carta-pie"><span><small>Socios</small>${activas.length}</span><span><small>Plan estrella</small>${esc(top.nombre || "—")}</span></div>
       </div>
     </header>
-    ${pend.length ? `<section class="pvc-sec"><header class="pvc-sh"><h3>Pidieron membresía</h3><span>${pend.length} por atender</span></header>${pend.map(m=>{ const c = m.clientes || {}, p = plan(m.plan_id), bb = m.barbero_id ? barberoDe(m.barbero_id) : null; return `<article class="pvc-sol">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre || "Cliente")}</b><span>${esc(p.nombre || "Plan")} · ${money(p.precio || 0)} al mes</span><span class="pvr-m">${esc(c.telefono || "")}<i></i>${pvHace(m.creado_en)}${bb ? `<i></i>prefiere a ${esc(bb.nombre)}` : ""}</span></div><div class="pvr-acc">${c.telefono ? `<a class="pvr-b" href="${waLink(c.telefono, `Hola ${primerNombre(c.nombre)}, recibimos tu solicitud de la membresía ${p.nombre || ""}. ¿Cuándo vienes para activarla?`)}" target="_blank" rel="noopener" title="Escríbele por WhatsApp" aria-label="WhatsApp">${IC.wa}</a>` : ""}<button type="button" class="pvr-b ok" data-mbact="${m.id}" title="Activa la membresía por 30 días al cobrarla">${IC.check}<span>Activar y cobrar</span></button></div></article>`; }).join("")}</section>` : ""}
+    ${ideas.length ? `<section class="pvc-sec"><header class="pvc-sh"><h3>Para retener hoy</h3><span>${ideas.length} ${ideas.length === 1 ? "idea" : "ideas"}</span></header><div class="pvc-ret">${ideas.map(x=> `<article class="pvc-idea"><small>${esc(x.t)}</small><b>${esc(x.c.nombre || "Cliente")}</b><p>${esc(x.txt)}</p>${x.c.telefono ? `<a class="pvc-wa" href="${waLink(x.c.telefono, x.msg)}" target="_blank" rel="noopener" title="Abre WhatsApp con un mensaje listo para ${esc(primerNombre(x.c.nombre))}">${IC.wa}<span>Escribirle</span></a>` : ""}</article>`).join("")}</div></section>` : ""}
+    ${pend.length ? `<section class="pvc-sec"><header class="pvc-sh"><h3>Pidieron membresía</h3><span>${pend.length} por atender</span></header>${pend.map(m=>{ const c = m.clientes || {}, p = plan(m.plan_id), bb = m.barbero_id ? barberoDe(m.barbero_id) : null; return `<article class="pvc-sol">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre || "Cliente")}${sello(m.plan_id)}</b><span>${esc(p.nombre || "Plan")} · ${money(p.precio || 0)} al mes</span><span class="pvr-m">${esc(c.telefono || "")}<i></i>${pvHace(m.creado_en)}${bb ? `<i></i>prefiere a ${esc(bb.nombre)}` : ""}</span></div><div class="pvr-acc">${c.telefono ? `<a class="pvr-b" href="${waLink(c.telefono, `Hola ${primerNombre(c.nombre)}, recibimos tu solicitud de la membresía ${p.nombre || ""}. ¿Cuándo vienes para activarla?`)}" target="_blank" rel="noopener" title="Escríbele por WhatsApp" aria-label="WhatsApp">${IC.wa}</a>` : ""}<button type="button" class="pvr-b ok" data-mbact="${m.id}" title="Activa la membresía por 30 días al cobrarla">${IC.check}<span>Activar y cobrar</span></button></div></article>`; }).join("")}</section>` : ""}
     <section class="pvc-sec">
       <header class="pvc-sh"><h3>Socios</h3><button type="button" class="pill pill-ghost pill-sm" id="pvcNuevo" title="Activa una membresía a un cliente que ya pagó">${IC.plus} Nuevo socio</button></header>
-      ${activas.length ? activas.map(m=>{ const c = m.clientes || {}, p = plan(m.plan_id), u = Number(m.usados) || 0, tot = Number(p.usos_mes) || 1, d = dias(m.hasta); return `<div class="pvc-soc">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre || "Cliente")}</b><span>${esc(p.nombre || "Plan")} · ${money(p.precio || 0)}</span></div><div class="pvc-uso"><div class="pvc-bar"><i style="--u:${Math.min(1, u / tot)}"></i></div><small>${u} de ${tot} visitas</small></div><div class="pvc-vence ${d <= 7 ? "pronto" : ""}"><small>Vence</small><b>${vence(d)}</b></div>${d <= 7 ? `<button type="button" class="pvr-b ok" data-mbact="${m.id}" title="Renueva por 30 días más al cobrarla">Renovar</button>` : `<span class="pvc-ok">${IC.check}</span>`}</div>`; }).join("") : `<p class="pvr-vacio">Todavía no hay socios. Activa el primero con «Nuevo socio».</p>`}
+      ${activas.length ? activas.map(m=>{ const c = m.clientes || {}, p = plan(m.plan_id), u = Number(m.usados) || 0, tot = Number(p.usos_mes) || 1, d = dias(m.hasta); return `<div class="pvc-soc n${nivel(m.plan_id)}">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre || "Cliente")}${sello(m.plan_id)}</b><span>${esc(p.nombre || "Plan")} · ${money(p.precio || 0)}${m.desde ? ` · socio desde ${fCorta(m.desde)}` : ""}</span></div><div class="pvc-uso"><div class="pvc-bar"><i style="--u:${Math.min(1, u / tot)}"></i></div><small>${u} de ${tot} visitas</small></div><div class="pvc-vence ${d <= 7 ? "pronto" : ""}"><small>Vence</small><b>${vence(d)}</b></div>${d <= 7 ? `<button type="button" class="pvr-b ok" data-mbact="${m.id}" title="Renueva por 30 días más al cobrarla">Renovar</button>` : `<span class="pvc-ok" title="Al día">${IC.check}</span>`}</div>`; }).join("") : `<p class="pvr-vacio">Todavía no hay socios. Activa el primero con «Nuevo socio».</p>`}
     </section>
     <div class="pvc-dos">
-      <section class="pvc-sec"><header class="pvc-sh"><h3>Tarjetas de sellos</h3><span>Premio a los ${meta}</span></header>
-        ${conPts.slice(0, 6).map(c=>{ const pts = Number(c.puntos_actuales) || 0, en = pts >= meta ? meta : pts % meta; return `<div class="pvc-tj">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre)}</b><div class="pvc-dots" aria-label="${en} de ${meta} sellos">${Array.from({length:meta}, (_, i)=> `<i class="${i < en ? "on" : ""}"></i>`).join("")}</div></div>${pts >= meta ? `<span class="pvc-premio">Premio listo</span>` : `<small class="pvc-faltan">Faltan ${meta - en}</small>`}</div>`; }).join("") || `<p class="pvr-vacio">Aún no hay sellos.</p>`}
+      <section class="pvc-sec"><header class="pvc-sh"><h3>Los más fieles</h3><span>Últimos 30 días</span></header>
+        ${podio.length ? `<ol class="pvc-pod">${podio.map((x, i)=>{ const s = socioDe(x.c.id); return `<li class="p${i + 1}"><span class="pvc-pos">${i + 1}</span>${av(x.c.nombre)}<b>${esc(primerNombre(x.c.nombre))}</b><small>${x.n} ${x.n === 1 ? "visita" : "visitas"}</small>${s ? sello(s.plan_id) : ""}</li>`; }).join("")}</ol>` : `<p class="pvr-vacio">Aún no hay visitas atendidas en los últimos 30 días.</p>`}
       </section>
-      <section class="pvc-sec"><header class="pvc-sh"><h3>Planes</h3><span>${(planes || []).length} a la venta</span></header>
-        ${(planes || []).map(p=>{ const s = (S.servicios || []).find(x=> x.id === p.servicio_id) || {}, n = activas.filter(m=> m.plan_id === p.id).length; return `<div class="pvc-pl"><div class="pvc-sd"><b>${esc(p.nombre)}${p.destacado ? ` <span class="pvc-dest">La más pedida</span>` : ""}</b><span>${p.usos_mes} × ${esc(s.nombre || "servicio")} · ${n} ${n === 1 ? "socio" : "socios"}</span></div><em>${money(p.precio)}</em><button type="button" class="pvr-b" data-plan="${p.id}" title="Edita precio, visitas y lo que incluye">Editar</button></div>`; }).join("")}
+      <section class="pvc-sec"><header class="pvc-sh"><h3>Tarjetas de sellos</h3><span>Premio a los ${meta}</span></header>
+        ${conPts.slice(0, 5).map(c=>{ const pts = Number(c.puntos_actuales) || 0, en = pts >= meta ? meta : pts % meta; return `<div class="pvc-tj">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre)}</b><div class="pvc-dots" aria-label="${en} de ${meta} sellos">${Array.from({length:meta}, (_, i)=> `<i class="${i < en ? "on" : ""}"></i>`).join("")}</div></div>${pts >= meta ? `<span class="pvc-premio">Premio listo</span>` : `<small class="pvc-faltan">Faltan ${meta - en}</small>`}</div>`; }).join("") || `<p class="pvr-vacio">Aún no hay sellos.</p>`}
       </section>
     </div>
+    <section class="pvc-sec"><header class="pvc-sh"><h3>Niveles y planes</h3><span>${pls.length} a la venta</span></header>
+      <div class="pvc-niveles">${pls.map(p=>{ const s = (S.servicios || []).find(x=> x.id === p.servicio_id) || {}, n = activas.filter(m=> m.plan_id === p.id).length, nv = nivel(p.id); return `<article class="pvc-pl2 n${nv}"><header>${sello(p.id)}${p.destacado ? `<span class="pvc-dest">La más pedida</span>` : ""}</header><b>${esc(p.nombre)}</b><em>${money(p.precio)}<small>al mes</small></em><p>${p.usos_mes} × ${esc(s.nombre || "servicio")}${p.extra ? ` · ${esc(p.extra)}` : ""}</p><footer><span>${n} ${n === 1 ? "socio" : "socios"}</span><button type="button" class="pvr-b" data-plan="${p.id}" title="Edita precio, visitas y lo que incluye">Editar</button></footer></article>`; }).join("")}</div>
+    </section>
   </div>`;
   const root = $(".pvc", box);
   root.addEventListener("click", async e=>{
@@ -1587,5 +1619,78 @@ async function pvClub(box){
     const p = e.target.closest("[data-plan]");
     if(p) return hojaPlan((planes || []).find(x=> String(x.id) === p.dataset.plan));
     if(e.target.closest("#pvcNuevo")) return hojaNuevoSocio(planes || []);
+  });
+}
+
+function pvCumPintar(w){
+  const sd = document.getElementById(w.dataset.d), sm = document.getElementById(w.dataset.m);
+  if(!sd || !sm) return;
+  const m = Number(sm.value) || 0, d = Number(sd.value) || 0;
+  const max = m ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] : 31;
+  if(d > max){ sd.value = ""; }
+  const dv = Number(sd.value) || 0;
+  w.querySelector(".pvcum-dias").innerHTML = Array.from({length:max}, (_, i)=> `<button type="button" data-cd="${i + 1}" class="${dv === i + 1 ? "on" : ""}" title="Día ${i + 1}">${i + 1}</button>`).join("");
+  w.querySelectorAll("[data-cm]").forEach(b=> b.classList.toggle("on", Number(b.dataset.cm) === m));
+  const v = w.querySelector(".pvcum-v b");
+  v.textContent = dv && m ? `${dv} de ${MESES[m - 1]}` : m ? `${MESES[m - 1]} · escoge el día` : dv ? `Día ${dv} · escoge el mes` : "Escoge tu fecha";
+  w.classList.toggle("lleno", !!(dv && m));
+}
+function pvCumAbrir(w, si){
+  document.querySelectorAll(".pvcum.abierto").forEach(o=>{ if(o !== w){ o.classList.remove("abierto"); o.querySelector(".pvcum-b").setAttribute("aria-expanded", "false"); } });
+  if(si) pvCumPintar(w);
+  w.classList.toggle("abierto", si);
+  w.querySelector(".pvcum-b").setAttribute("aria-expanded", si ? "true" : "false");
+}
+document.addEventListener("click", e=>{
+  const w = e.target.closest(".pvcum");
+  if(!w){ document.querySelectorAll(".pvcum.abierto").forEach(o=> pvCumAbrir(o, false)); return; }
+  const sd = document.getElementById(w.dataset.d), sm = document.getElementById(w.dataset.m);
+  if(e.target.closest(".pvcum-b")) return pvCumAbrir(w, !w.classList.contains("abierto"));
+  const bm = e.target.closest("[data-cm]");
+  if(bm){ sm.value = bm.dataset.cm; sm.dispatchEvent(new Event("change", {bubbles:true})); return pvCumPintar(w); }
+  const bd = e.target.closest("[data-cd]");
+  if(bd){ sd.value = bd.dataset.cd; sd.dispatchEvent(new Event("change", {bubbles:true})); pvCumPintar(w); if(sm.value) setTimeout(()=> pvCumAbrir(w, false), 160); return; }
+  if(e.target.closest(".pvcum-limpiar")){ sd.value = ""; sm.value = ""; return pvCumPintar(w); }
+  if(e.target.closest(".pvcum-ok")){ pvCumAbrir(w, false); w.querySelector(".pvcum-b").focus(); }
+});
+document.addEventListener("focusin", e=>{
+  if(e.target.classList && e.target.classList.contains("pvcum-nat")){ const w = e.target.closest(".pvcum"); w.querySelector(".pvcum-b").focus(); pvCumAbrir(w, true); }
+});
+document.addEventListener("keydown", e=>{
+  if(e.key !== "Escape") return;
+  const w = document.querySelector(".pvcum.abierto");
+  if(w){ e.stopPropagation(); pvCumAbrir(w, false); w.querySelector(".pvcum-b").focus(); }
+}, true);
+document.addEventListener("click", e=>{
+  const q = e.target.closest(".pvt-qr[data-qrg]");
+  if(!q) return;
+  e.preventDefault();
+  openSheet(`<div class="pvqr"><p class="pvqr-k">Club Prestige · Tarjeta de sellos</p><h3>Muéstralo en caja</h3><div class="pvqr-img"><img src="${esc(q.dataset.qrg)}" alt="Código QR de tu tarjeta" width="300" height="300"><i class="pvqr-esq a"></i><i class="pvqr-esq b"></i><i class="pvqr-esq c"></i><i class="pvqr-esq d"></i></div><p class="pvqr-n">${esc(q.dataset.qrn || "")}${q.dataset.qrc ? ` · <b>${esc(q.dataset.qrc)}</b>` : ""}</p><p class="pvqr-tip">Sube el brillo de tu pantalla si el lector no lo toma.</p></div><div class="sh-actions"><button class="pill pill-white" id="pvqrOk" title="Cierra el código">Listo</button></div>`, sh=>{ sh.classList.add("sh-qr"); $("#pvqrOk", sh).onclick = closeSheet; });
+});
+
+(()=>{
+  let t = 0, x0 = 0, y0 = 0, it = null, sostenido = false;
+  const soltar = ()=>{ clearTimeout(t); t = 0; if(it){ it.classList.remove("ver"); it = null; } };
+  document.addEventListener("pointerdown", e=>{
+    if(e.pointerType === "mouse") return;
+    const b = e.target.closest(".pv-item"); if(!b || !b.querySelector(".pv-item-dw")) return;
+    sostenido = false; x0 = e.clientX; y0 = e.clientY;
+    t = setTimeout(()=>{ it = b; b.classList.add("ver"); sostenido = true; if(navigator.vibrate) navigator.vibrate(8); }, 380);
+  }, {passive:true});
+  document.addEventListener("pointermove", e=>{ if(t && !it && Math.hypot(e.clientX - x0, e.clientY - y0) > 10){ clearTimeout(t); t = 0; } }, {passive:true});
+  document.addEventListener("pointerup", soltar, {passive:true});
+  document.addEventListener("pointercancel", soltar, {passive:true});
+  document.addEventListener("contextmenu", e=>{ if(e.target.closest(".pv-item")) e.preventDefault(); });
+  document.addEventListener("click", e=>{ if(sostenido && e.target.closest(".pv-item")){ sostenido = false; e.preventDefault(); e.stopPropagation(); } }, true);
+})();
+
+function pvIrConfirmacion(){
+  const app = $("#app");
+  if(REDUCED || !app || !app.animate){ go("confirmacion", {replace:true}); return; }
+  const cur = "cubic-bezier(.23,1,.32,1)";
+  app.animate([{opacity:1, transform:"none"}, {opacity:0, transform:"translateY(-10px)"}], {duration:200, easing:cur, fill:"forwards"}).finished.then(()=>{
+    go("confirmacion", {replace:true});
+    app.getAnimations().forEach(a=> a.cancel());
+    app.animate([{opacity:0, transform:"translateY(14px)"}, {opacity:1, transform:"none"}], {duration:460, easing:cur});
   });
 }
