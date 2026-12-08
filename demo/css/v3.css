@@ -2069,3 +2069,7 @@ body.menu-open .menu-ov .mn-cuenta{opacity:1;transform:none;transition-delay:40m
 .mn-yo-ir{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair);color:#F5F2EC}
 .mn-yo-ir svg{width:16px;height:16px}
 @media(hover:hover) and (pointer:fine){.mn-cuenta:hover{border-color:var(--oro)}.hdr-yo:hover{box-shadow:inset 0 0 0 1px var(--oro)!important}}
+.hdr-yo b{font:700 15px/1 var(--ui);letter-spacing:0;-webkit-font-smoothing:antialiased}
+.hdr-yo.con{background:var(--metal)!important;box-shadow:none!important;color:#141414}
+.hdr-yo.con b{color:#141414}
+.hdr-yo svg{width:19px;height:19px;stroke-width:1.6}
