@@ -66,7 +66,7 @@ body{font-synthesis:none}
 .pv-rot>span:not(.on){opacity:0}
 
 #hdr.solid{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.hdr-progreso{background:var(--metal)}
+.hdr-progreso{display:none!important}
 .mn-foto-pie p{border-left-color:rgba(var(--a-d-rgb,209,169,63),.5)}
 
 .pv-esc-hero{position:relative}
@@ -1472,3 +1472,29 @@ html.pvm-quieto #app *{animation:none!important}
 @media(min-width:861px){.cl-datos.pvd .pvd-ticket{position:sticky;top:104px}}
 @media(max-width:860px){.cl-datos.pvd{grid-template-columns:1fr;gap:18px}}
 @media(max-width:640px){.pvd-form{padding:22px 18px}.cl-datos.pvd .pvd-ticket{padding:24px 18px 20px}.pvd-corte{margin-left:-18px;margin-right:-18px}.cl-datos.pvd .sum-row.total b{font-size:36px}.pvd .cum-sel{grid-template-columns:92px minmax(0,1fr)}}
+
+.pv-hz-on{position:relative}
+.pv-hz-on .pv-hz-in{position:sticky;top:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;height:100svh;padding-top:64px;overflow:hidden}
+.pv-hz-on .pv-cab{margin:0 0 30px var(--hz-x,24px)}
+.pv-hz-on .pv-h2 span{font-size:clamp(56px,6.2vw,96px)}
+.pv-hz-on .pv-barbs{display:flex;align-self:flex-start;gap:28px;width:max-content;padding:0 var(--hz-x,24px);transform:translate3d(calc(var(--p,0) * var(--hz-d,0px) * -1),0,0);will-change:transform}
+.pv-hz-on .pv-barbs>.pv-barb{flex:none;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;width:min(860px,64vw);height:clamp(420px,calc(100svh - 380px),540px);translate:none!important}
+.pv-hz-on .pv-barb-foto{grid-column:1;grid-row:1/4;aspect-ratio:auto;height:100%}
+.pv-hz-on .pv-barb-cuerpo{grid-column:2;grid-row:1;align-content:start;padding:28px 28px 0}
+.pv-hz-on .pv-barb-pie{grid-column:2;grid-row:3;padding:20px 28px 26px}
+.pv-hz-on .pv-barb-bio{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pv-h2.pv-h2-s .pv-pal i{--k:clamp(0, calc(var(--t,0) * (var(--n,10) + 6) - var(--i,0)), 1);opacity:var(--k)!important;transform:translateY(calc((1 - var(--k)) * .6em))!important;transition:none!important}
+.pv-h2.pv-h2-s em{--ke:clamp(0, calc((var(--t,0) - .55) / .4), 1);opacity:1!important;clip-path:inset(-30% calc((1 - var(--ke)) * 108% - 8%) -30% -8%)!important;transition:none!important}
+#pvIndice{position:fixed;right:20px;top:50%;z-index:40;display:grid;gap:2px;padding:10px 6px;border-radius:999px;background:rgba(var(--bg-rgb),.72);box-shadow:0 0 0 1px var(--line-2),0 18px 40px -22px rgba(0,0,0,.6);transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .3s var(--pv-ease),visibility 0s linear .3s}
+#pvIndice.on{opacity:1;visibility:visible;transition:opacity .3s var(--pv-ease),visibility 0s}
+#pvIndice button{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:36px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--text-3);cursor:pointer;font:inherit;transition:color .2s var(--pv-ease),transform .16s var(--pv-ease)}
+#pvIndice b{font:600 11px/1 var(--ui);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+#pvIndice i{display:block;width:10px;height:1px;background:currentColor;transform-origin:right;transition:transform .3s var(--pv-ease)}
+#pvIndice span{position:absolute;right:calc(100% + 14px);padding:8px 13px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line-2),0 14px 30px -14px rgba(0,0,0,.55);color:var(--cream);font:600 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .18s var(--pv-ease),transform .18s var(--pv-ease)}
+#pvIndice button.act{color:var(--oro)}
+#pvIndice button.act i{transform:scaleX(2.2)}
+#pvIndice button:active{transform:scale(.97)}
+#pvIndice button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+#pvIndice button:focus-visible span{opacity:1;transform:none}
+@media(hover:hover) and (pointer:fine){#pvIndice button:hover{color:var(--cream)}#pvIndice button.act:hover{color:var(--oro)}#pvIndice button:hover span{opacity:1;transform:none}}
+@media(max-width:1199px){#pvIndice{display:none}}

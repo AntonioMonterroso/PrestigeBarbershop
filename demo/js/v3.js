@@ -142,6 +142,7 @@ function renderInicio(app){
     </section>
 
     <section class="pv-sec" id="barberos">
+      <div class="pv-hz"><div class="pv-hz-in">
       ${pvCab("02", "El equipo", "Barberos", "detrás de la silla", "Escoge con quién, o reserva con el primero que tenga silla libre.")}
       <div class="pv-barbs" data-esc="entra" data-k="1.1">${barbs.map((b, i)=>{ const x = pvBarbExtra(b), prox = pvProximas(b.id, 3); return `<article class="pv-barb pv-anim" style="--i:${i}">
         <div class="pv-barb-foto">${b.foto_url ? `<img src="${esc(b.foto_url)}" alt="${esc(b.nombre)}, barbero de Prestige" loading="lazy">` : SILUETA}
@@ -160,6 +161,7 @@ function renderInicio(app){
           <button class="lx-btn borde" data-conbarb="${b.id}">Reservar con ${esc(b.nombre)}</button>
         </div>
       </article>`; }).join("")}</div>
+      </div></div>
       ${res.length ? `<div class="pv-resenas">
         <div class="pv-nota cl-rev"><b data-cuenta="${promedio}" data-dec="1">${promedio}</b><div class="pv-estrellas" aria-label="${promedio} de 5">${Array.from({length:5}, ()=> IC.star).join("")}</div><small>${S.totalResenas || res.length} reseñas en Google</small></div>
         ${res.map((r, i)=>`<figure class="pv-resena cl-rev" style="--i:${i + 1}"><blockquote>«${esc(r.comentario)}»</blockquote><figcaption><span>${esc((r.nombre || "C").slice(0, 1))}</span>${esc(r.nombre || "Cliente")}</figcaption></figure>`).join("")}
@@ -322,8 +324,46 @@ function pvAjustarHero(){
   const cs = getComputedStyle(h), cc = getComputedStyle(cif);
   const alto = parseFloat(cs.paddingTop) + hin.offsetHeight + cif.offsetHeight + parseFloat(cc.marginTop) + 8;
   w.classList.toggle("pv-sin-pin", alto > window.innerHeight);
+  pvHz();
 }
-const PV_ESC_OBJ = ".pv-hero-foto img,.pv-hero-sombra,.pv-hero-l,.pv-hero-carta,.pv-cifras,.pv-cue,.pv-frase-t,.pv-frase-barra i,:scope>.pv-barb,:scope>.pv-plan,:scope>.pv-agenda-h,.tarjeta-pr.muestra,.pv-final-foto img,.pv-final-in";
+function pvHz(){
+  const hz = $(".pv-hz"); if(!hz) return;
+  const inn = hz.firstElementChild, tr = hz.querySelector(".pv-barbs");
+  const on = !REDUCED && !!tr && tr.children.length > 1 && window.innerWidth >= 900 && window.innerHeight >= 740;
+  hz.classList.toggle("pv-hz-on", on);
+  if(!on){ hz.removeAttribute("data-esc"); hz.style.height = ""; inn.style.width = ""; inn.style.marginLeft = ""; inn.style.removeProperty("--hz-x"); if(tr){ tr.style.removeProperty("--hz-d"); tr.style.removeProperty("--p"); } return; }
+  hz.dataset.esc = "pin";
+  const ancho = document.documentElement.clientWidth, x = Math.max(24, hz.getBoundingClientRect().left);
+  inn.style.width = ancho + "px"; inn.style.marginLeft = -hz.getBoundingClientRect().left + "px"; inn.style.setProperty("--hz-x", x + "px");
+  const d = Math.max(0, tr.scrollWidth - ancho);
+  tr.style.setProperty("--hz-d", d + "px");
+  hz.style.height = Math.round(window.innerHeight + Math.max(d * 1.1, window.innerHeight * .8)) + "px";
+}
+const PV_IDX = [["servicios", "La carta"], ["barberos", "Barberos"], ["agenda", "Tu silla"], ["club", "El club"], ["visitanos", "Visítanos"]];
+let pvTits = [], pvCapas = [], pvIdx = null;
+function pvIndiceArmar(){
+  let x = document.getElementById("pvIndice");
+  if(!document.querySelector(".pv #servicios")){ if(x) x.remove(); pvIdx = null; return; }
+  if(!x){
+    x = document.createElement("nav"); x.id = "pvIndice"; x.setAttribute("aria-label", "Secciones de la página");
+    x.innerHTML = PV_IDX.map(([id, t], i)=> `<button type="button" data-ir="${id}" title="Ir a ${t}"><span>${t}</span><b>${String(i + 1).padStart(2, "0")}</b><i aria-hidden="true"></i></button>`).join("");
+    document.body.appendChild(x);
+    x.addEventListener("click", e=>{
+      const b = e.target.closest("[data-ir]"); if(!b) return;
+      const s = document.getElementById(b.dataset.ir); if(!s) return;
+      window.scrollTo({top:s.getBoundingClientRect().top + window.scrollY - 24, behavior:REDUCED ? "auto" : "smooth"});
+    });
+  }
+  pvIdx = {el:x, btns:[...x.querySelectorAll("button")], secs:PV_IDX.map(([id])=> document.getElementById(id)), act:-2, on:null};
+}
+function pvCapasMedir(){
+  pvCapas.forEach(c=>{ const r = c.el.getBoundingClientRect(); c.y = r.top + window.scrollY + r.height / 2 - (parseFloat(c.v) || 0); });
+}
+function pvCapasLista(){
+  pvCapas = REDUCED ? [] : [[".pv .pv-cab", .06], [".pv .pv-nota", .1], [".pv .pv-barb-n", .14]].flatMap(([sel, k])=> $$(sel).filter(el=> !el.closest(".pv-hz-on")).map(el=> ({el, k, y:0, v:""})));
+  pvCapasMedir();
+}
+const PV_ESC_OBJ = ".pv-hz .pv-barbs,.pv-hero-foto img,.pv-hero-sombra,.pv-hero-l,.pv-hero-carta,.pv-cifras,.pv-cue,.pv-frase-t,.pv-frase-barra i,:scope>.pv-barb,:scope>.pv-plan,:scope>.pv-agenda-h,.tarjeta-pr.muestra,.pv-final-foto img,.pv-final-in";
 function pvEscenasLista(){
   pvAjustarHero();
   pvEsc = $$("[data-esc]").map(el=>{
@@ -333,6 +373,9 @@ function pvEscenasLista(){
     return {el, tipo:el.dataset.esc, k:Number(el.dataset.k) || .8, obj, pal, n:-1, cur:null, v:""};
   });
   pvFrases = [];
+  pvTits = REDUCED ? [] : $$(".pv .pv-cab .pv-h2").map(el=>{ el.classList.add("pv-h2-s"); el.style.setProperty("--n", el.querySelectorAll(".pv-pal i").length); return {el, cur:null, v:""}; });
+  pvCapasLista();
+  pvIndiceArmar();
   if(REDUCED) pvEsc.forEach(s=>{ if(s.pal) [...s.pal].forEach(x=> x.classList.add("on")); });
   pvPedir();
 }
@@ -391,6 +434,30 @@ function pvCuadro(t){
       if(v !== s.v){ s.v = v; const nom = s.tipo === "pin" ? "--p" : "--e"; for(const o of s.obj) o.style.setProperty(nom, v); }
       if(s.pal){ const n = Math.round(pvLim(s.cur * 1.2) * s.pal.length); if(n !== s.n){ s.n = n; for(let i = 0; i < s.pal.length; i++) s.pal[i].classList.toggle("on", i < n); } }
     }
+    for(const s of pvTits){
+      if(!s.el.isConnected) continue;
+      const r = s.el.getBoundingClientRect();
+      const meta = pvLim((vh * .96 - r.top) / (vh * .42));
+      if(s.cur === null) s.cur = meta; else s.cur += (meta - s.cur) * a;
+      if(Math.abs(meta - s.cur) < .001) s.cur = meta; else sigue = true;
+      const v = s.cur.toFixed(3);
+      if(v !== s.v){ s.v = v; s.el.style.setProperty("--t", v); }
+    }
+    for(const c of pvCapas){
+      if(!c.el.isConnected) continue;
+      const dy = c.y - y - vh / 2;
+      if(Math.abs(dy) > vh * 1.4) continue;
+      const v = (Math.max(-vh, Math.min(vh, dy)) * -c.k).toFixed(1);
+      if(v !== c.v){ c.v = v; c.el.style.translate = `0 ${v}px`; }
+    }
+  }
+  if(pvIdx){
+    let k = -1;
+    pvIdx.secs.forEach((s, i)=>{ if(s && s.isConnected && s.getBoundingClientRect().top <= vh * .4) k = i; });
+    const fin = $(".pv-final"), hz = $(".pv-hz-on"), hr = hz ? hz.getBoundingClientRect() : null;
+    const on = k >= 0 && !(fin && fin.getBoundingClientRect().top < vh * .55) && !(hr && hr.top <= 1 && hr.bottom >= vh - 1);
+    if(on !== pvIdx.on){ pvIdx.on = on; pvIdx.el.classList.toggle("on", on); }
+    if(k !== pvIdx.act){ pvIdx.act = k; pvIdx.btns.forEach((b, i)=>{ b.classList.toggle("act", i === k); if(i === k) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
   }
   pvCinta();
   pvHeaderListo(y);
@@ -407,7 +474,10 @@ function pvCinta(){
   if(Math.abs(pvRate - a.playbackRate) > .01) a.playbackRate = pvRate;
 }
 window.addEventListener("scroll", pvPedir, {passive:true});
-window.addEventListener("resize", ()=>{ pvAjustarHero(); pvPedir(); }, {passive:true});
+let pvMedida = 0;
+window.addEventListener("resize", ()=>{ cancelAnimationFrame(pvMedida); pvMedida = requestAnimationFrame(()=>{ if($(".pv")) pvEscenasLista(); else pvPedir(); }); }, {passive:true});
+window.addEventListener("load", ()=>{ pvAjustarHero(); pvCapasMedir(); pvPedir(); });
+if("ResizeObserver" in window) new ResizeObserver(()=>{ cancelAnimationFrame(pvMedida); pvMedida = requestAnimationFrame(()=>{ if(!$(".pv")) return; pvAjustarHero(); pvCapasMedir(); pvPedir(); }); }).observe(document.documentElement);
 
 function flotante(){
   const f = $("#lxFlota"), h = $(".pv-esc-hero") || $(".lx-hero");
