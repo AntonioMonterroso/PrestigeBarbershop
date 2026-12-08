@@ -323,6 +323,7 @@ function membresiaDe(clienteId){
   return plan ? {...copia(m), plan:copia(plan), quedan:Math.max(0, plan.usos_mes - (m.usados || 0))} : null;
 }
 
+function claveDe(c){ return c.clave !== undefined && c.clave !== null && c.clave !== "" ? String(c.clave) : (c.telefono === "55551234" && c.clave === undefined ? "demo1234" : null); }
 const RPC = {
   horarios_ocupados({p_desde, p_hasta, p_excluir_visita}){
     return DB.citas.filter(c => c.fecha >= p_desde && c.fecha <= p_hasta && c.estado !== "cancelada" && (!p_excluir_visita || c.visita_id !== p_excluir_visita))
@@ -397,34 +398,43 @@ const RPC = {
   cliente_clave_estado({p_telefono}){
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
     if(!c) return {existe:false};
-    return {existe:true, tiene_clave:!!(c.clave_hash || c.telefono === "55551234"), nombre:c.nombre};
+    return {existe:true, tiene_clave:!!claveDe(c), nombre:c.nombre};
   },
-  cliente_entrar({p_telefono, p_hash}){
+  cliente_entrar({p_telefono, p_clave}){
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
     if(!c) return false;
-    const h = c.clave_hash || (c.telefono === "55551234" ? "009598da2bee5197367d700834abfb2d884c456cea0ccf2ce5d6c4fc41eabf68" : null);
-    if(!h || h !== p_hash) return false;
-    return c.clave_temporal ? {temporal:true} : true;
+    const v = String(p_clave || "").trim();
+    if(c.codigo_entrada && v.replace(/\D/g, "") === c.codigo_entrada && Number(c.codigo_vence) > Date.now()){ c.codigo_entrada = null; c.codigo_vence = null; return {codigo:true}; }
+    const k = claveDe(c);
+    if(!k) return true;
+    return k === v;
   },
-  cliente_crear_clave({p_telefono, p_hash, p_actual}){
+  cliente_guardar_clave({p_telefono, p_clave, p_actual}){
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
-    if(!c || !p_hash) return false;
-    const temporal = c.clave_temporal && c.clave_hash && c.clave_hash === p_actual;
-    if(!temporal && (c.clave_hash || c.telefono === "55551234")) return false;
-    c.clave_hash = p_hash; c.clave_temporal = false; return true;
+    const n = String(p_clave || "");
+    if(!c || n.length < 6) return false;
+    const k = claveDe(c);
+    if(k && k !== p_actual) return false;
+    c.clave = n; return true;
   },
-  cliente_clave_temporal({p_telefono, p_hash}){
-    if(!localStorage.getItem("prestige_demo_sesion")) return false;
+  cliente_mi_clave({p_telefono}){
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
-    if(!c || !p_hash) return false;
-    c.clave_hash = p_hash; c.clave_temporal = true; return true;
+    return c ? claveDe(c) : null;
   },
-  cliente_cambiar_clave({p_telefono, p_hash, p_nuevo}){
+  cliente_ver_clave({p_buscar}){
+    if(!localStorage.getItem("prestige_demo_sesion")) return null;
+    const q = String(p_buscar || "").trim(), t = tel(q), cod = q.toUpperCase();
+    const c = DB.clientes.find(x => (t.length >= 8 && x.telefono === t) || (cod && String(x.codigo_referido || "").toUpperCase() === cod));
+    if(!c) return null;
+    return {id:c.id, nombre:c.nombre, telefono:c.telefono, codigo:c.codigo_referido || "", clave:claveDe(c) || null};
+  },
+  cliente_codigo_entrada({p_telefono}){
+    if(!localStorage.getItem("prestige_demo_sesion")) return null;
     const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
-    if(!c || !p_nuevo) return false;
-    const h = c.clave_hash || (c.telefono === "55551234" ? "009598da2bee5197367d700834abfb2d884c456cea0ccf2ce5d6c4fc41eabf68" : null);
-    if(!h || h !== p_hash) return false;
-    c.clave_hash = p_nuevo; c.clave_temporal = false; return true;
+    if(!c) return null;
+    const cod = String(100000 + Math.floor(Math.random() * 900000));
+    c.codigo_entrada = cod; c.codigo_vence = Date.now() + 30 * 60000;
+    return cod;
   },
   mis_datos({p_telefono}){
     const t = tel(p_telefono); if(t.length < 8) return null;
@@ -435,7 +445,7 @@ const RPC = {
       return {id:c.id, visita_id:c.visita_id, cliente_id:c.cliente_id, servicio_id:c.servicio_id, estilo_id:c.estilo_id, etiqueta:c.etiqueta, fecha:c.fecha, hora_inicio:c.hora_inicio, hora_fin:c.hora_fin, estado:c.estado, asistencia_confirmada:c.asistencia_confirmada,
         servicios:{nombre:s.nombre, precio:s.precio}, estilos_corte:e ? {nombre:e.nombre} : null, barbero_id:c.barbero_id, barberos:b ? {nombre:b.nombre} : null};
     }).sort((a, b) => a.fecha === b.fecha ? (a.hora_inicio < b.hora_inicio ? -1 : 1) : (a.fecha < b.fecha ? 1 : -1));
-    return {cliente:{id:cli.id, nombre:cli.nombre, telefono:cli.telefono, puntos_actuales:cli.puntos_actuales, codigo_referido:cli.codigo_referido, estilo_preferido_id:cli.estilo_preferido_id, tiene_cumple:cli.cumple_mes != null, premios:cli.premios_canjeados || 0},
+    return {cliente:{id:cli.id, nombre:cli.nombre, telefono:cli.telefono, tiene_clave:!!claveDe(cli), puntos_actuales:cli.puntos_actuales, codigo_referido:cli.codigo_referido, estilo_preferido_id:cli.estilo_preferido_id, tiene_cumple:cli.cumple_mes != null, premios:cli.premios_canjeados || 0},
       citas, espera:DB.waitlist.filter(w => w.cliente_id === cli.id && w.estado === "esperando" && w.fecha_deseada >= hoy).map(w => ({id:w.id, fecha_deseada:w.fecha_deseada, estado:w.estado})),
       membresia:membresiaDe(cli.id)};
   },

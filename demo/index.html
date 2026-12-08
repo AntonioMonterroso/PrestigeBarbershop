@@ -22,10 +22,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<script src="js/sb-local.js?v=1208zt"></script>
-<script src="js/prestige.js?v=1208zt"></script>
-<script src="js/club.js?v=1208zt"></script>
-<script src="js/v3.js?v=1208zt"></script>
+<script src="js/sb-local.js?v=1208zw"></script>
+<script src="js/prestige.js?v=1208zw"></script>
+<script src="js/club.js?v=1208zw"></script>
+<script src="js/v3.js?v=1208zw"></script>
 
 
 <style>
@@ -1152,8 +1152,8 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/prestige.css">
-<link rel="stylesheet" href="css/club.css?v=1208zt">
-<link rel="stylesheet" href="css/v3.css?v=1208zt">
+<link rel="stylesheet" href="css/club.css?v=1208zw">
+<link rel="stylesheet" href="css/v3.css?v=1208zw">
 </head>
 <body data-route="inicio">
 
@@ -3667,14 +3667,14 @@ async function tabClientes(box){
   try{ const {data:fl} = await sb.from("citas").select("cliente_id").eq("estado","no_asistio"); (fl||[]).forEach(c=> S.faltas[c.cliente_id] = (S.faltas[c.cliente_id]||0) + 1); }catch(e){}
   const nFaltas = Object.keys(S.faltas).length, avisoF = Number(S.config.faltas_aviso) || 2;
   box.innerHTML = `${tsum("Tus clientes", count || 0, "registrados en total", "En riesgo", nRies, semana ? `<span class="badge c">${IC.gift} ${semana} ${semana === 1 ? "cumpleaños" : "cumpleaños"} esta semana</span>` : "")}
-    <label class="search" style="max-width:none;margin-bottom:12px">${IC.search}<input id="clQ" placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente"></label>
+    <label class="search" style="max-width:none;margin-bottom:12px">${IC.search}<input id="clQ" placeholder="Buscar por nombre, teléfono o código" aria-label="Buscar cliente"></label><button type="button" class="pill pill-ghost pvk-btn-ver" onclick="pvBuscarClave()" title="Pide al cliente su número o código y mira su contraseña de Mi cuenta">${IC.lock} Ver contraseña de un cliente</button>
     <div class="fchips" id="clF"><button class="chip ${filtro==="todos"?"on":""}" data-f="todos">Todos</button><button class="chip ${filtro==="riesgo"?"on":""}" data-f="riesgo">En riesgo (${nRies})</button><button class="chip ${filtro==="cumple"?"on":""}" data-f="cumple">Cumpleaños (${prox.length})</button><button class="chip ${filtro==="faltas"?"on":""}" data-f="faltas">Con faltas (${nFaltas})</button>${fid ? `<button class="chip ${filtro==="pts"?"on":""}" data-f="pts">Con puntos</button>` : ""}</div>
     <p class="grp-h" id="clCount" style="margin-top:6px"></p><div id="clList"></div>`;
   let t;
   const buscar = async ()=>{
     const q = $("#clQ").value.trim().replace(/[%,()]/g,"");
     let query = sb.from("clientes").select("*").order("creado_en", {ascending:false}).limit(200);
-    if(q) query = query.or(`nombre.ilike.%${q}%,telefono.ilike.%${soloDigitos(q) || q}%`);
+    if(q) query = query.or(`nombre.ilike.%${q}%,telefono.ilike.%${soloDigitos(q) || q}%,codigo_referido.ilike.%${q}%`);
     const {data} = await query;
     let lista = data || [];
     if(filtro === "riesgo") lista = lista.filter(c=> S.churn[c.id] && S.churn[c.id].riesgo);
@@ -3702,6 +3702,7 @@ async function hojaCliente(c){
   const r = S.churn && S.churn[c.id];
   const msgReact = plantilla(S.config.msg_reactivar || DEF_REACTIVAR, {nombre: primerNombre(c.nombre), negocio: S.config.nombre||""});
   openSheet(`<h3>${esc(c.nombre)}</h3><p class="sub">${esc(c.telefono)} · cliente desde ${c.creado_en ? fmtFecha(String(c.creado_en).slice(0,10)) : "—"}${S.faltas && S.faltas[c.id] ? ` · faltó ${S.faltas[c.id]} ${S.faltas[c.id]===1?"vez":"veces"}` : ""}</p>
+    <div id="hcClave"></div>
     ${r && r.riesgo ? `<div class="recibo-box" style="color:var(--danger);border-left:3px solid var(--danger)">Sin visitar hace ${r.diasDesde} días (suele volver cada ${r.promedioDias}). <a href="${waLink(c.telefono, msgReact)}" target="_blank" rel="noopener" style="color:var(--danger);text-decoration:underline">Enviar mensaje para reactivar →</a></div>` : ""}
     ${(()=>{ const n = diasParaCumple(c.cumple_dia, c.cumple_mes); return n !== null && n <= 7 ? `<div class="recibo-box" style="color:var(--copper-2);border-left:3px solid var(--copper)">${IC.gift} ${n === 0 ? "¡Cumple años hoy!" : n === 1 ? "Cumple años mañana." : `Cumple años en ${n} días.`} <a href="${waLink(c.telefono, msgCumple(c))}" target="_blank" rel="noopener" style="color:var(--copper-2);text-decoration:underline">Enviar felicitación por WhatsApp</a></div>` : ""; })()}
     ${(()=>{ const pc = promoCumple(c); return pc.vigente ? `<div class="recibo-box" style="color:var(--copper-2);border-left:3px solid var(--copper)">${IC.gift} Promo de cumpleaños vigente: <b>${esc(S.config.cumple_promo_texto)}</b> <button class="link-btn" id="hcCanje" type="button">Marcar como canjeada</button></div>` : pc.canjeada ? `<div class="recibo-box">${IC.gift} Promo de cumpleaños canjeada este año.</div>` : ""; })()}
@@ -3724,6 +3725,7 @@ async function hojaCliente(c){
     </div>
     <button class="pill pill-white pill-block" id="hcOk" style="margin-top:10px">Guardar cambios</button>
     <button class="pill pill-ghost pill-block danger-txt" id="hcDel" style="margin-top:10px">${IC.trash} Eliminar cliente</button>`, sh=>{
+    if(typeof pvBloqueClave === "function") pvBloqueClave($("#hcClave", sh), c.telefono);
     const cj = $("#hcCanje", sh);
     if(cj) cj.onclick = async ()=>{ const {error} = await sb.from("clientes").update({cumple_promo_anio: promoCumple(c).anio}).eq("id", c.id); if(error) return toast("No se pudo marcar"); closeSheet(); toast("Promo marcada como canjeada"); pintarTab(); };
     const pr = $("#hcPremio", sh);

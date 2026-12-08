@@ -816,22 +816,16 @@ renderMisCitas = function(app){
           <img class="pvl-logo" src="${LOGO}" alt="Prestige Barbershop" width="96" height="96">
           <p class="pvl-kick">Mi cuenta</p>
           <h1 class="pvl-h">Bienvenido <em>de vuelta</em></h1>
-          <p class="pvl-lead" id="mcLead">Entra con el WhatsApp con el que reservaste y tu contraseña.</p>
+          <p class="pvl-lead" id="mcLead">Entra con el WhatsApp con el que reservaste. Si ya creaste una contraseña, escríbela también.</p>
           <label class="pvl-lbl" for="mcTel">Tu WhatsApp</label>
           <div class="pvl-campo"><span>${IC.wa}+502</span><input id="mcTel" type="tel" inputmode="tel" autocomplete="username" placeholder="5555 1234" value="${esc(l0.telefono || "")}"></div>
           <div id="mcClaves">
-            <label class="pvl-lbl" for="mcClave">Tu contraseña</label>
-            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave" type="password" autocomplete="current-password" placeholder="Tu contraseña"><button type="button" class="pvl-ver" data-ver="mcClave" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
-          </div>
-          <div id="mcNueva" hidden>
-            <label class="pvl-lbl" for="mcClave1">Crea tu contraseña</label>
-            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave1" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button type="button" class="pvl-ver" data-ver="mcClave1" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
-            <label class="pvl-lbl" for="mcClave2">Repítela</label>
-            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave2" type="password" autocomplete="new-password" placeholder="Igual que arriba"><button type="button" class="pvl-ver" data-ver="mcClave2" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
+            <label class="pvl-lbl" for="mcClave">Contraseña o código <span>si tienes</span></label>
+            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave" type="password" autocomplete="current-password" placeholder="Déjalo vacío si aún no tienes"><button type="button" class="pvl-ver" data-ver="mcClave" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
           </div>
           <p class="pvl-err" id="mcErr" role="alert" hidden></p>
           <button type="button" class="pvl-btn" id="mcGo" title="Entra a tu cuenta (Enter)">Entrar a mi cuenta ${IC.arrowR}</button>
-          <p class="pvl-olv"><button type="button" class="cl-link" id="mcOlv" title="Pide a la barbería que te restablezca la contraseña por WhatsApp">¿Olvidaste tu contraseña?</button></p>
+          <p class="pvl-olv"><button type="button" class="cl-link" id="mcOlv" title="Le escribe a la barbería por WhatsApp para que te ayude con tu contraseña">¿Olvidaste tu contraseña?</button></p>
           <div class="pvl-demo"><span><b>Demo</b>5555 1234 · contraseña demo1234</span><button type="button" id="mcDemo" title="Escribe el número y la contraseña de prueba por ti">Llenar demo</button></div>
           <p class="pvl-alt">¿Primera vez? <button type="button" class="cl-link" data-reservar title="Abre la reserva para escoger servicio, barbero y hora">Reserva tu primera cita</button></p>
         </div>
@@ -984,7 +978,7 @@ renderMisCitas = function(app){
       </aside>
     </div>
 
-    <p class="cl-pie-links"><button class="cl-link" id="mcOtro" title="Sale de esta cuenta para entrar con otro WhatsApp">Entrar con otro número</button>${DIAMANTE}<button class="cl-link" id="mcOlvidar" title="Borra tu número de este dispositivo">Olvidar este dispositivo</button>${DIAMANTE}<button class="cl-link" id="mcCambiarClave" title="Cambia la contraseña de tu cuenta">Cambiar contraseña</button></p>
+    <p class="cl-pie-links"><button class="cl-link" id="mcOtro" title="Sale de esta cuenta para entrar con otro WhatsApp">Entrar con otro número</button>${DIAMANTE}<button class="cl-link" id="mcOlvidar" title="Borra tu número de este dispositivo">Olvidar este dispositivo</button>${DIAMANTE}<button class="cl-link" id="mcCambiarClave" title="${cl.tiene_clave ? "Ve o cambia tu contraseña" : "Crea una contraseña para tu cuenta"}">${cl.tiene_clave ? "Mi contraseña" : "Crear contraseña"}</button></p>
   </div>`;
 
   const grupo = k=> grupos.find(g=> g.key === k);
@@ -1051,7 +1045,8 @@ renderMisCitas = function(app){
     toast(data ? "Guardado. ¡Gracias!" : "No se pudo guardar"); guardarLocal({cumple:true}); buscarCliente(cl.telefono, true);
   };
   $("#mcOtro").onclick = ()=>{ guardarLocal({sesion:""}); S.cliente = null; S.omitirAuto = true; renderMisCitas(app); };
-  const cc = $("#mcCambiarClave"); if(cc) cc.onclick = ()=> pvCambiarClave(cl);
+  const cc = $("#mcCambiarClave"); if(cc) cc.onclick = ()=> pvMiClave(cl);
+  pvAvisoClave(app, cl);
   app.querySelectorAll("[data-cuenta]").forEach(pvContar);
   $("#mcOlvidar").onclick = ()=>{ try{ localStorage.removeItem("prestige_cliente"); }catch(err){} S.cliente = null; S.citasCliente = []; S.omitirAuto = true; toast("Listo, este dispositivo ya no te recuerda"); renderMisCitas(app); };
 };
@@ -1219,6 +1214,51 @@ function pvConfirmado(bo){
   const b = bo.querySelector("[data-mcconf]");
   if(b){ b.classList.add("pvm-hecho"); b.innerHTML = IC.check + " Confirmada"; b.title = "Tu asistencia ya está confirmada"; }
 }
+const PV_TIJERA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="pvf-hoja a"><circle cx="6" cy="6" r="3"/><path d="M8.1 8.1L20 20"/></g><g class="pvf-hoja b"><circle cx="6" cy="18" r="3"/><path d="M8.1 15.9L20 4"/></g></svg>`;
+async function pvCorteFrente(cl){
+  const EO = "cubic-bezier(.23,1,.32,1)", EIO = "cubic-bezier(.65,0,.35,1)", espera = ms=> new Promise(x=> setTimeout(x, ms));
+  const talon = cl.querySelector(".pvm-b-talon"), cuerpo = cl.querySelector(".pvm-b-cuerpo");
+  const h = matchMedia("(max-width:560px)").matches;
+  const c = document.createElement("span"); c.className = "pvf-corte" + (h ? " h" : "");
+  c.innerHTML = `<i class="pvf-guia"></i><i class="pvf-luz"></i><b>${PV_TIJERA}</b>`;
+  const largo = h ? cl.offsetWidth : cl.offsetHeight;
+  if(talon){ if(h) c.style.top = `${talon.offsetHeight - 1}px`; else c.style.left = `${talon.offsetWidth - 1}px`; }
+  cl.appendChild(c);
+  const tij = c.querySelector("b"), luz = c.querySelector(".pvf-luz"), guia = c.querySelector(".pvf-guia");
+  const ha = c.querySelector(".pvf-hoja.a"), hb = c.querySelector(".pvf-hoja.b");
+  const eje = (v)=> h ? `translate3d(${v}px,0,0)` : `translate3d(0,${v}px,0) rotate(90deg)`;
+  guia.animate([{opacity:0}, {opacity:1}], {duration:260, easing:EO, fill:"forwards"});
+  await tij.animate([{transform:eje(-26) + " scale(.9)", opacity:0}, {transform:eje(-4) + " scale(1)", opacity:1}], {duration:340, easing:EO, fill:"forwards"}).finished.catch(()=>{});
+  const dur = Math.max(900, Math.min(1300, largo * 3.4)), golpes = Math.max(4, Math.round(dur / 210));
+  const abre = [{transform:"rotate(0deg)"}, {transform:"rotate(-14deg)"}, {transform:"rotate(0deg)"}], cierra = [{transform:"rotate(0deg)"}, {transform:"rotate(14deg)"}, {transform:"rotate(0deg)"}];
+  ha.animate(abre, {duration:dur / golpes, iterations:golpes, easing:"cubic-bezier(.45,0,.55,1)"});
+  hb.animate(cierra, {duration:dur / golpes, iterations:golpes, easing:"cubic-bezier(.45,0,.55,1)"});
+  luz.animate([{transform:h ? "scaleX(0)" : "scaleY(0)"}, {transform:"none"}], {duration:dur, easing:EIO, fill:"forwards"});
+  if(talon) talon.animate([{transform:"none"}, {transform:h ? "translate3d(0,-1.5px,0)" : "translate3d(-1.5px,0,0)"}, {transform:"none"}], {duration:dur, easing:EIO});
+  await tij.animate([{transform:eje(-4)}, {transform:eje(largo - 10)}], {duration:dur, easing:EIO, fill:"forwards"}).finished.catch(()=>{});
+  tij.animate([{transform:eje(largo - 10), opacity:1}, {transform:eje(largo + 22) + " scale(.92)", opacity:0}], {duration:320, easing:EO, fill:"forwards"});
+  cl.classList.add("ok");
+  if(talon){
+    const fin = getComputedStyle(talon).transform;
+    talon.animate([{transform:"none"}, {transform:h ? "translate3d(0,-11px,0) rotate(-1.2deg)" : "translate3d(-11px,0,0) rotate(-1.4deg)", offset:.55}, {transform:fin}], {duration:720, easing:EO});
+  }
+  if(cuerpo) cuerpo.animate([{transform:"none"}, {transform:h ? "translate3d(0,2px,0)" : "translate3d(2px,0,0)", offset:.4}, {transform:"none"}], {duration:560, easing:EO});
+  luz.animate([{opacity:1}, {opacity:0}], {duration:420, delay:120, easing:EO, fill:"forwards"});
+  guia.animate([{opacity:1}, {opacity:0}], {duration:300, easing:EO, fill:"forwards"});
+  await espera(360);
+  const s = document.createElement("span"); s.className = "pvf-sello";
+  s.innerHTML = `${IC.check}<b>Confirmada</b><small>Prestige</small>`;
+  (cuerpo || cl).appendChild(s);
+  pvConfirmado(cl);
+  const giro = h ? -9 : -11;
+  s.animate([{opacity:0, transform:`rotate(${giro - 6}deg) scale(1.45)`, filter:"blur(3px)"}, {opacity:1, transform:`rotate(${giro}deg) scale(.97)`, filter:"blur(0)", offset:.7}, {opacity:1, transform:`rotate(${giro}deg) scale(1)`, filter:"blur(0)"}], {duration:460, easing:EO, fill:"forwards"});
+  await espera(300);
+  if(cuerpo) cuerpo.animate([{transform:"none"}, {transform:"translate3d(0,1.5px,0) scale(.995)", offset:.35}, {transform:"none"}], {duration:320, easing:EO});
+  const onda = document.createElement("i"); onda.className = "pvf-onda"; s.appendChild(onda);
+  onda.animate([{opacity:.55, transform:"scale(1)"}, {opacity:0, transform:"scale(1.6)"}], {duration:700, easing:EO, fill:"forwards"});
+  await espera(820);
+  c.remove();
+}
 async function pvConfirmarFrente(bo, trabajo, recargar){
   const llega = nb=>{ if(nb){ nb.style.visibility = ""; nb.classList.add("pvm-llega"); } };
   if(!bo || REDUCED || !bo.animate){ const [res] = await Promise.all([trabajo, pvCortar(bo)]); llega(await recargar()); return res; }
@@ -1226,36 +1266,55 @@ async function pvConfirmarFrente(bo, trabajo, recargar){
   const r = bo.getBoundingClientRect();
   const capa = document.createElement("div"); capa.className = "pvm-frente"; capa.setAttribute("aria-hidden", "true");
   const fondo = document.createElement("div"); fondo.className = "pvm-frente-f"; capa.appendChild(fondo);
+  const foco = document.createElement("div"); foco.className = "pvm-frente-luz"; capa.appendChild(foco);
   const cl = bo.cloneNode(true); cl.classList.add("pvm-clon"); cl.querySelectorAll("[id]").forEach(x=> x.removeAttribute("id"));
   cl.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`;
   capa.appendChild(cl); document.body.appendChild(capa);
   bo.style.visibility = "hidden";
   const k = Math.min(1.04, (innerWidth - 32) / r.width, (innerHeight - 48) / r.height);
   const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
-  const tf = (x, y, s)=> `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
-  const centro = tf(dx, dy, k), SOM0 = "drop-shadow(0 0 0 rgba(0,0,0,0))", SOM1 = "drop-shadow(0 36px 48px rgba(0,0,0,.45))";
-  fondo.animate([{opacity:0}, {opacity:1}], {duration:560, easing:EO, fill:"forwards"});
-  await cl.animate([{transform:tf(0, 0, 1), filter:SOM0}, {transform:centro, filter:SOM1}], {duration:760, easing:EIO, fill:"forwards"}).finished.catch(()=>{});
-  await espera(120);
-  const [res] = await Promise.all([trabajo, pvCortar(cl)]);
-  await espera(180);
+  const tf = (x, y, s, g = 0)=> `perspective(1400px) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotateX(${g.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+  const centro = tf(dx, dy, k), S0 = "drop-shadow(0 2px 4px rgba(0,0,0,.2))", S1 = "drop-shadow(0 22px 26px rgba(0,0,0,.4))", S2 = "drop-shadow(0 44px 54px rgba(0,0,0,.5))";
+  fondo.animate([{opacity:0}, {opacity:1}], {duration:620, easing:EO, fill:"forwards"});
+  foco.animate([{opacity:0, transform:"scale(.85)"}, {opacity:1, transform:"scale(1)"}], {duration:1100, delay:260, easing:EO, fill:"forwards"});
+  const viaje = [];
+  for(let i = 0; i <= 30; i++){
+    const t = i / 30, e = t < .2 ? 0 : (u=> u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2)((t - .2) / .8);
+    const alza = t < .2 ? 1 - Math.pow(1 - t / .2, 3) : 1;
+    const s = 1 + .025 * alza * (1 - e) + (k - 1) * e, g = 5 * Math.sin(Math.PI * e);
+    viaje.push({transform:tf(dx * e, dy * e - 8 * alza * (1 - e), s, g), filter:t < .2 ? S1 : S2});
+  }
+  viaje[0].filter = S0;
+  await cl.animate(viaje, {duration:1050, easing:"linear", fill:"forwards"}).finished.catch(()=>{});
+  await espera(140);
+  const [res] = await Promise.all([trabajo, pvCorteFrente(cl)]);
   let nb = null;
   try{ nb = await recargar(); }catch(e){ console.error(e); }
   const b2 = nb && nb.getBoundingClientRect();
+  const sello = cl.querySelector(".pvf-sello");
   if(b2 && b2.width && b2.bottom > 0 && b2.top < innerHeight){
     nb.style.visibility = "hidden";
     const ks = b2.width / r.width, tx = b2.left + b2.width / 2 - (r.left + r.width / 2), ty = b2.top + b2.height / 2 - (r.top + r.height / 2);
     const talon = cl.querySelector(".pvm-b-talon");
-    if(talon) talon.animate([{transform:getComputedStyle(talon).transform}, {transform:"none"}], {duration:620, delay:120, easing:EIO, fill:"forwards"});
+    if(sello) sello.animate([{opacity:1}, {opacity:0}], {duration:360, easing:EO, fill:"forwards"});
     cl.classList.add("pvm-junta");
-    fondo.animate([{opacity:1}, {opacity:0}], {duration:720, delay:80, easing:EO, fill:"forwards"});
-    await cl.animate([{transform:centro, filter:SOM1}, {transform:tf(tx, ty, ks), filter:SOM0}], {duration:820, easing:EIO, fill:"forwards"}).finished.catch(()=>{});
+    if(talon) talon.animate([{transform:getComputedStyle(talon).transform}, {transform:"none"}], {duration:560, delay:60, easing:EIO, fill:"forwards"});
+    foco.animate([{opacity:1}, {opacity:0}], {duration:420, easing:EO, fill:"forwards"});
+    fondo.animate([{opacity:1}, {opacity:0}], {duration:860, delay:240, easing:EO, fill:"forwards"});
+    const vuelta = [];
+    for(let i = 0; i <= 30; i++){
+      const t = i / 30, e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      vuelta.push({transform:tf(dx + (tx - dx) * e, dy + (ty - dy) * e - 10 * Math.sin(Math.PI * e), k + (ks - k) * e, -4 * Math.sin(Math.PI * e)), filter:t > .85 ? S0 : S2});
+    }
+    await espera(220);
+    await cl.animate(vuelta, {duration:940, easing:"linear", fill:"forwards"}).finished.catch(()=>{});
     llega(nb);
-    await cl.animate([{opacity:1}, {opacity:0}], {duration:220, easing:EO, fill:"forwards"}).finished.catch(()=>{});
+    await cl.animate([{opacity:1}, {opacity:0}], {duration:200, easing:EO, fill:"forwards"}).finished.catch(()=>{});
   }else{
     llega(nb);
-    fondo.animate([{opacity:1}, {opacity:0}], {duration:560, delay:80, easing:EO, fill:"forwards"});
-    await cl.animate([{transform:centro, opacity:1}, {transform:tf(dx, dy - 12, k * .97), opacity:0}], {duration:460, easing:EO, fill:"forwards"}).finished.catch(()=>{});
+    foco.animate([{opacity:1}, {opacity:0}], {duration:420, easing:EO, fill:"forwards"});
+    fondo.animate([{opacity:1}, {opacity:0}], {duration:600, delay:80, easing:EO, fill:"forwards"});
+    await cl.animate([{transform:centro, opacity:1}, {transform:tf(dx, dy - 12, k * .97), opacity:0}], {duration:480, easing:EO, fill:"forwards"}).finished.catch(()=>{});
   }
   capa.remove();
   return res;
@@ -1815,56 +1874,45 @@ document.addEventListener("DOMContentLoaded", pvYo);
 window.addEventListener("storage", pvYo);
 window.addEventListener("hashchange", pvYo);
 document.addEventListener("DOMContentLoaded", ()=>{
+  if(typeof openSheet === "function"){
+    const abre = openSheet;
+    openSheet = function(){
+      const out = abre.apply(this, arguments);
+      const sh = document.querySelector("#sheetRoot .sh");
+      if(sh){
+        const ver = ()=>{ const m = sh.scrollHeight - sh.clientHeight; sh.classList.toggle("sh-arriba", sh.scrollTop > 4); sh.classList.toggle("sh-mas", m > 4 && sh.scrollTop < m - 4); };
+        sh.addEventListener("scroll", ver, {passive:true});
+        if("ResizeObserver" in window){ const ro = new ResizeObserver(ver); ro.observe(sh); Array.from(sh.children).forEach(x=> ro.observe(x)); }
+        let rq = 0; new MutationObserver(()=>{ cancelAnimationFrame(rq); rq = requestAnimationFrame(ver); }).observe(sh, {childList:true, subtree:true});
+        requestAnimationFrame(ver); setTimeout(ver, 600);
+      }
+      return out;
+    };
+  }
   const g = guardarLocal;
   guardarLocal = o=>{ g(o); pvYo(); };
 });
 document.addEventListener("click", e=>{ if(e.target.closest("#mcOlvidar")) setTimeout(pvYo, 0); });
 
-async function pvHash(tel, clave){
-  const t = new TextEncoder().encode(soloDigitos(tel) + ":" + clave);
-  if(!(window.crypto && crypto.subtle)) return Array.from(t).map(x=> x.toString(16)).join("");
-  const h = await crypto.subtle.digest("SHA-256", t);
-  return [...new Uint8Array(h)].map(x=> x.toString(16).padStart(2, "0")).join("");
-}
 function pvLoginClave(app){
-  let modo = "entrar", nombre = "", temporal = "";
+  let nombre = "";
   const err = t=>{ const e = $("#mcErr"); e.textContent = t || ""; e.hidden = !t; if(t && !REDUCED && e.animate) e.animate([{opacity:0, transform:"translate3d(0,-4px,0)"}, {opacity:1, transform:"none"}], {duration:220, easing:"cubic-bezier(.23,1,.32,1)"}); };
   const btn = $("#mcGo");
-  const ponerModo = m=>{
-    modo = m;
-    $("#mcClaves").hidden = m !== "entrar"; $("#mcNueva").hidden = m !== "crear";
-    if(m !== "crear") temporal = "";
-    $("#mcLead").textContent = m === "crear" ? (temporal ? `Hola${nombre ? ", " + primerNombre(nombre) : ""}. Entraste con una contraseña temporal: escoge la tuya para seguir.` : `Hola${nombre ? ", " + primerNombre(nombre) : ""}. Es tu primera vez entrando: crea una contraseña para que solo tú veas tu cuenta.`) : "Entra con el WhatsApp con el que reservaste y tu contraseña.";
-    btn.innerHTML = (m === "crear" ? "Crear y entrar" : "Entrar a mi cuenta") + " " + IC.arrowR;
-    const f = $(m === "crear" ? "#mcClave1" : "#mcClave"); if(f && window.innerWidth > 720) f.focus();
-    if(!REDUCED){ const bloque = $(m === "crear" ? "#mcNueva" : "#mcClaves"); if(bloque.animate) bloque.animate([{opacity:0, transform:"translate3d(0,6px,0)"}, {opacity:1, transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"}); }
-  };
+  const sacude = ()=>{ const f = $("#mcClave"); f.select(); if(!REDUCED && f.parentElement.animate) f.parentElement.animate([{transform:"translate3d(0,0,0)"}, {transform:"translate3d(-6px,0,0)"}, {transform:"translate3d(5px,0,0)"}, {transform:"translate3d(-3px,0,0)"}, {transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"}); };
   const ocupado = si=>{ btn.disabled = si; btn.classList.toggle("cargando", si); };
   const entrar = async ()=>{
     err("");
-    const tel = soloDigitos($("#mcTel").value);
+    const tel = soloDigitos($("#mcTel").value), c = $("#mcClave").value.trim();
     if(tel.length < 8){ err("Escribe tu número de WhatsApp completo."); return $("#mcTel").focus(); }
     ocupado(true);
     try{
       const {data:est} = await sb.rpc("cliente_clave_estado", {p_telefono:tel});
       if(!est || !est.existe){ err("No encontramos una cuenta con ese número. Si es tu primera vez, reserva tu primera cita."); return; }
       nombre = est.nombre || "";
-      if(modo === "entrar" && !est.tiene_clave){ ponerModo("crear"); return; }
-      if(modo === "crear"){
-        const a = $("#mcClave1").value, b = $("#mcClave2").value;
-        if(a.length < 6){ err("La contraseña necesita al menos 6 caracteres."); return $("#mcClave1").focus(); }
-        if(a !== b){ err("Las dos contraseñas no coinciden."); return $("#mcClave2").focus(); }
-        const {data:ok} = await sb.rpc("cliente_crear_clave", {p_telefono:tel, p_hash:await pvHash(tel, a), p_actual:temporal});
-        if(!ok){ err("Esta cuenta ya tiene contraseña. Entra con ella."); ponerModo("entrar"); return; }
-        toast("Contraseña creada");
-      }else{
-        const c = $("#mcClave").value;
-        if(!c){ err("Escribe tu contraseña."); return $("#mcClave").focus(); }
-        const hc = await pvHash(tel, c);
-        const {data:ok} = await sb.rpc("cliente_entrar", {p_telefono:tel, p_hash:hc});
-        if(!ok){ err("La contraseña no es correcta."); const f = $("#mcClave"); f.select(); if(!REDUCED && f.parentElement.animate) f.parentElement.animate([{transform:"translate3d(0,0,0)"}, {transform:"translate3d(-6px,0,0)"}, {transform:"translate3d(5px,0,0)"}, {transform:"translate3d(-3px,0,0)"}, {transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"}); return; }
-        if(ok.temporal){ temporal = hc; ponerModo("crear"); return; }
-      }
+      if(est.tiene_clave && !c){ err("Tu cuenta tiene contraseña. Escríbela, o pide un código a la barbería."); return $("#mcClave").focus(); }
+      const {data:ok} = await sb.rpc("cliente_entrar", {p_telefono:tel, p_clave:c});
+      if(!ok){ err("La contraseña o el código no es correcto."); return sacude(); }
+      if(ok.codigo) toast("Entraste con tu código");
       guardarLocal({telefono:tel, sesion:tel, nombre:nombre || leerLocal().nombre || ""});
       S.omitirAuto = true;
       await buscarCliente(tel);
@@ -1873,35 +1921,87 @@ function pvLoginClave(app){
   };
   btn.onclick = entrar;
   app.querySelectorAll(".pvl-form input").forEach(i=> i.addEventListener("keydown", e=>{ if(e.key === "Enter") entrar(); }));
-  $("#mcTel").addEventListener("input", ()=>{ if(modo === "crear") ponerModo("entrar"); err(""); });
+  $("#mcTel").addEventListener("input", ()=> err(""));
   app.querySelectorAll("[data-ver]").forEach(b=> b.onclick = ()=>{ const i = document.getElementById(b.dataset.ver), ver = i.type === "password"; i.type = ver ? "text" : "password"; b.classList.toggle("on", ver); b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña"); i.focus(); });
-  $("#mcDemo").onclick = ()=>{ $("#mcTel").value = "5555 1234"; ponerModo("entrar"); $("#mcClave").value = "demo1234"; err(""); btn.focus(); };
+  $("#mcDemo").onclick = ()=>{ $("#mcTel").value = "5555 1234"; $("#mcClave").value = "demo1234"; err(""); btn.focus(); };
   $("#mcOlv").onclick = ()=>{
     const t = soloDigitos($("#mcTel").value);
-    if(t.length < 8){ err("Escribe primero tu número de WhatsApp para pedir una contraseña nueva."); return $("#mcTel").focus(); }
-    window.open(waLink(S.config.whatsapp, `Hola, olvidé la contraseña de mi cuenta. Mi número es ${t.replace(/(\d{4})(\d{4})$/, "$1 $2")}. Para darme una temporal: ${urlBase()}#mis-citas?restablecer=${t}`), "_blank", "noopener");
+    if(t.length < 8){ err("Escribe primero tu número de WhatsApp para pedir ayuda con tu contraseña."); return $("#mcTel").focus(); }
+    window.open(waLink(S.config.whatsapp, `Hola, olvidé mi contraseña de Mi cuenta. Mi número es ${t.replace(/(\d{4})(\d{4})$/, "$1 $2")}. ${urlBase()}#mis-citas?restablecer=${t}`), "_blank", "noopener");
   };
 }
-function pvCambiarClave(cl){
-  openSheet(`<h3>Cambiar contraseña</h3><p class="sub">Escribe la actual y luego la nueva.</p>
-    <div class="field"><label for="ccA">Contraseña actual</label><input id="ccA" type="password" autocomplete="current-password"></div>
-    <div class="field"><label for="ccN">Nueva contraseña</label><input id="ccN" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
-    <div class="field"><label for="ccR">Repite la nueva</label><input id="ccR" type="password" autocomplete="new-password"></div>
-    <p class="pvl-err" id="ccErr" role="alert" hidden></p>
-    <div class="sh-actions"><button class="pill pill-ghost" id="ccNo" title="Cierra sin cambiar nada">Cancelar</button><button class="pill pill-white" id="ccSi" title="Guarda la nueva contraseña">Guardar</button></div>`, sh=>{
+function pvAvisoClave(app, cl){
+  if(cl.tiene_clave) return;
+  const hero = app.querySelector(".pvm-rapidos") || app.querySelector(".pvm-hero"); if(!hero) return;
+  hero.insertAdjacentHTML("afterend", `<div class="pvk-aviso" role="note"><span class="pvk-ic">${IC.lock}</span><div class="pvk-tx"><b>Falta crear tu contraseña</b><p>Es opcional. Con ella, solo tú puedes ver tus citas, tu tarjeta de sellos y tu membresía.</p></div><button type="button" class="cl-btn oro chico" data-pvk-crear title="Crea una contraseña para tu cuenta">Crear contraseña</button></div>`);
+  const a = hero.nextElementSibling;
+  a.querySelector("[data-pvk-crear]").onclick = ()=> pvMiClave(cl);
+  if(!REDUCED && a.animate) a.animate([{opacity:0, transform:"translate3d(0,10px,0)"}, {opacity:1, transform:"none"}], {duration:600, delay:450, easing:"cubic-bezier(.23,1,.32,1)", fill:"backwards"});
+}
+async function pvMiClave(cl){
+  const tiene = !!cl.tiene_clave;
+  let actual = "";
+  if(tiene){ const {data} = await sb.rpc("cliente_mi_clave", {p_telefono:cl.telefono}); actual = data || ""; }
+  const ojo = id=> `<button type="button" class="pvk-ojo" data-ojo="${id}" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button>`;
+  openSheet(`<div class="pvk-hoja"><p class="cl-mini">Mi cuenta</p><h3>${tiene ? "Mi contraseña" : "Crear contraseña"}</h3>
+    <p class="sub">${tiene ? "Esta es tu contraseña. Puedes cambiarla cuando quieras." : "Es opcional. Con ella, nadie más puede entrar a tu cuenta con solo tu número."}</p>
+    ${tiene ? `<div class="pvk-ver"><small>Tu contraseña</small><div><input id="ccVer" type="password" value="${esc(actual)}" readonly aria-label="Tu contraseña">${ojo("ccVer")}</div></div><p class="pvk-sep">Cambiarla</p>` : ""}
+    <div class="field"><label for="ccN">${tiene ? "Nueva contraseña" : "Tu contraseña"}</label><div class="pvk-in"><input id="ccN" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">${ojo("ccN")}</div></div>
+    <div class="field"><label for="ccR">Repítela</label><div class="pvk-in"><input id="ccR" type="password" autocomplete="new-password" placeholder="Igual que arriba">${ojo("ccR")}</div></div>
+    <p class="pvl-err" id="ccErr" role="alert" hidden></p></div>
+    <div class="sh-actions"><button class="pill pill-ghost" id="ccNo" title="Cierra sin cambiar nada">Cancelar</button><button class="pill pill-white" id="ccSi" title="${tiene ? "Guarda la nueva contraseña" : "Crea tu contraseña"}">${tiene ? "Guardar" : "Crear contraseña"}</button></div>`, sh=>{
     const err = t=>{ const e = $("#ccErr", sh); e.textContent = t || ""; e.hidden = !t; };
+    sh.querySelectorAll("[data-ojo]").forEach(b=> b.onclick = ()=>{ const i = $("#" + b.dataset.ojo, sh), ver = i.type === "password"; i.type = ver ? "text" : "password"; b.classList.toggle("on", ver); b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña"); });
     $("#ccNo", sh).onclick = closeSheet;
     $("#ccSi", sh).onclick = async ()=>{
-      const a = $("#ccA", sh).value, n = $("#ccN", sh).value, r = $("#ccR", sh).value;
-      if(n.length < 6) return err("La nueva necesita al menos 6 caracteres.");
-      if(n !== r) return err("Las dos nuevas no coinciden.");
-      const {data:ok} = await sb.rpc("cliente_cambiar_clave", {p_telefono:cl.telefono, p_hash:await pvHash(cl.telefono, a), p_nuevo:await pvHash(cl.telefono, n)});
-      if(!ok) return err("La contraseña actual no es correcta.");
-      closeSheet(); toast("Contraseña cambiada");
+      const n = $("#ccN", sh).value, r = $("#ccR", sh).value;
+      if(n.length < 6) return err("La contraseña necesita al menos 6 caracteres.");
+      if(n !== r) return err("Las dos no coinciden.");
+      const {data:ok} = await sb.rpc("cliente_guardar_clave", {p_telefono:cl.telefono, p_clave:n, p_actual:actual});
+      if(!ok) return err("No se pudo guardar. Intenta de nuevo.");
+      cl.tiene_clave = true; if(S.cliente) S.cliente.tiene_clave = true;
+      closeSheet(); toast(tiene ? "Contraseña cambiada" : "Listo, tu cuenta ya tiene contraseña");
+      const av = document.querySelector(".pvk-aviso");
+      if(av){ const quita = ()=> av.remove(); if(!REDUCED && av.animate){ const al = av.offsetHeight; av.style.overflow = "hidden"; av.animate([{opacity:1, height:al + "px"}, {opacity:0, height:"0px", marginTop:"0px", marginBottom:"0px", paddingTop:"0px", paddingBottom:"0px"}], {duration:420, easing:"cubic-bezier(.23,1,.32,1)"}).onfinish = quita; } else quita(); }
+      const lk = document.getElementById("mcCambiarClave"); if(lk){ lk.textContent = "Mi contraseña"; lk.title = "Ve o cambia tu contraseña"; }
     };
   });
 }
-
+async function pvBloqueClave(el, buscar){
+  if(!el) return;
+  const {data:d} = await sb.rpc("cliente_ver_clave", {p_buscar:buscar});
+  if(!d){ el.innerHTML = `<p class="pvk-nada">No encontramos un cliente con ese número o código.</p>`; return; }
+  const neg = S.config.nombre || "Prestige Barbershop", n1 = primerNombre(d.nombre), url = urlBase() + "#mis-citas";
+  const msgClave = d.clave ? `Hola ${n1}, tu contraseña de Mi cuenta en ${neg} es: ${d.clave}\nEntra aquí con tu número y esa contraseña: ${url}` : "";
+  el.innerHTML = `<div class="pvk">
+    <div class="pvk-top"><span class="pvk-ic">${IC.lock}</span><div><b>Contraseña de Mi cuenta</b><small>${esc(d.nombre)} · +502 ${d.telefono.replace(/(\d{4})(\d{4})$/, "$1 $2")}${d.codigo ? ` · código ${esc(d.codigo)}` : ""}</small></div></div>
+    ${d.clave ? `<div class="pvk-ver"><div><input type="password" value="${esc(d.clave)}" readonly aria-label="Contraseña de ${esc(d.nombre)}"><button type="button" class="pvk-ojo" data-pvk-ojo aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div></div>` : `<p class="pvk-falta">${IC.lock} Aún no crea su contraseña: entra solo con su número.</p>`}
+    <div class="pvk-acc">${d.clave ? `<a class="pill pill-ghost" href="${waLink(d.telefono, msgClave)}" target="_blank" rel="noopener" title="Abre WhatsApp con su contraseña lista para mandársela">${IC.wa} Mandarle su contraseña</a>` : ""}<button type="button" class="pill pill-ghost" data-pvk-cod title="Crea un código de un solo uso para que entre sin contraseña (dura 30 minutos)">${IC.clock} Código de un uso</button></div>
+    <div class="pvk-cod" hidden></div>
+  </div>`;
+  const ojo = el.querySelector("[data-pvk-ojo]");
+  if(ojo) ojo.onclick = ()=>{ const i = ojo.previousElementSibling, ver = i.type === "password"; i.type = ver ? "text" : "password"; ojo.classList.toggle("on", ver); ojo.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña"); };
+  el.querySelector("[data-pvk-cod]").onclick = async e=>{
+    const b = e.currentTarget; b.disabled = true;
+    const {data:cod} = await sb.rpc("cliente_codigo_entrada", {p_telefono:d.telefono});
+    b.disabled = false;
+    if(!cod) return toast("No se pudo crear el código. Entra al panel e intenta de nuevo.");
+    const caja = el.querySelector(".pvk-cod"), msg = `Hola ${n1}, tu código para entrar a Mi cuenta en ${neg} es ${cod}. Escríbelo donde dice contraseña; sirve una sola vez en los próximos 30 minutos: ${url}`;
+    caja.innerHTML = `<small>Código de un uso · 30 minutos</small><b>${cod.replace(/(\d{3})(\d{3})/, "$1 $2")}</b><a class="pill pill-white" href="${waLink(d.telefono, msg)}" target="_blank" rel="noopener" title="Abre WhatsApp con el código listo para mandárselo">${IC.wa} Mandarle el código</a>`;
+    caja.hidden = false;
+    if(!REDUCED && caja.animate) caja.animate([{opacity:0, transform:"translate3d(0,6px,0) scale(.98)"}, {opacity:1, transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"});
+  };
+}
+function pvBuscarClave(){
+  openSheet(`<div class="pvk-hoja"><p class="cl-mini">Panel de la barbería</p><h3>Ver contraseña</h3><p class="sub">Pídele al cliente su número o su código de cliente.</p>
+    <div class="field"><label for="bkQ">Número o código</label><div class="pvk-in"><input id="bkQ" autocomplete="off" placeholder="Ej. 5555 1234 o DANIE123"><button type="button" class="pvk-ojo" id="bkIr" aria-label="Buscar" title="Busca al cliente (Enter)">${IC.search}</button></div></div>
+    <div id="bkRes"></div></div><div class="sh-actions"><button class="pill pill-ghost" id="bkFin" title="Cierra esta ventana">Listo</button></div>`, sh=>{
+    const ir = ()=>{ const q = $("#bkQ", sh).value.trim(); if(q) pvBloqueClave($("#bkRes", sh), q); };
+    $("#bkIr", sh).onclick = ir; $("#bkQ", sh).onkeydown = e=>{ if(e.key === "Enter") ir(); };
+    $("#bkFin", sh).onclick = closeSheet;
+    setTimeout(()=> $("#bkQ", sh).focus({preventScroll:true}), 300);
+  });
+}
 function pvRestablecerLink(){
   const q = new URLSearchParams(location.hash.split("?")[1] || ""), tel = soloDigitos(q.get("restablecer") || "");
   if(!tel) return;
@@ -1911,23 +2011,8 @@ function pvRestablecerLink(){
 async function pvHojaTemporal(tel){
   const {data:est} = await sb.rpc("cliente_clave_estado", {p_telefono:tel});
   if(!est || !est.existe){ toast("No hay un cliente con ese número"); return; }
-  const nom = est.nombre || "Cliente", fmt = tel.replace(/(\d{4})(\d{4})$/, "$1 $2");
-  openSheet(`<div class="pvrc"><p class="cl-mini">Panel de la barbería</p><h3>Contraseña temporal</h3>
-    <p class="sub"><b>${esc(nom)}</b> · +502 ${fmt} pidió una contraseña nueva. Créale una temporal: cuando entre con ella, la página le pide escoger la suya.</p>
-    <div class="pvrc-cod" id="rcCaja" hidden><small>Contraseña temporal</small><b id="rcCod"></b><span>Al entrar con ella, la cambia por una suya.</span></div></div>
-    <div class="sh-actions" id="rcAcc"><button class="pill pill-ghost" id="rcNo" title="Cierra sin cambiar nada">Cancelar</button><button class="pill pill-white" id="rcSi" title="Crea una contraseña temporal para este cliente">Crear contraseña temporal</button></div>`, sh=>{
-    $("#rcNo", sh).onclick = closeSheet;
-    $("#rcSi", sh).onclick = async ()=>{
-      const bt = $("#rcSi", sh); bt.disabled = true;
-      const n = crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000, cod = String(n);
-      const {data:ok} = await sb.rpc("cliente_clave_temporal", {p_telefono:tel, p_hash:await pvHash(tel, cod)});
-      if(!ok){ bt.disabled = false; return toast("No se pudo crear. Entra al panel e intenta de nuevo."); }
-      $("#rcCod", sh).textContent = cod.replace(/(\d{3})(\d{3})/, "$1 $2");
-      const caja = $("#rcCaja", sh); caja.hidden = false;
-      if(!REDUCED && caja.animate) caja.animate([{opacity:0, transform:"translate3d(0,6px,0) scale(.98)"}, {opacity:1, transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"});
-      const msg = `Hola ${primerNombre(nom)}, tu contraseña temporal es ${cod}. Entra a Mi cuenta con tu número y esa contraseña; la página te pedirá escoger una nueva. ${urlBase()}#mis-citas`;
-      $("#rcAcc", sh).innerHTML = `<button class="pill pill-ghost" id="rcFin" title="Cierra esta ventana">Listo</button><a class="pill pill-white" href="${waLink(tel, msg)}" target="_blank" rel="noopener" title="Abre WhatsApp con el mensaje listo para ${esc(primerNombre(nom))}">${IC.wa} Enviar por WhatsApp</a>`;
-      $("#rcFin", sh).onclick = closeSheet;
-    };
+  openSheet(`<div class="pvk-hoja"><p class="cl-mini">Panel de la barbería</p><h3>Ayuda con su contraseña</h3><p class="sub"><b>${esc(est.nombre || "Cliente")}</b> pidió ayuda para entrar a Mi cuenta.</p><div id="rcBloque"></div></div><div class="sh-actions"><button class="pill pill-ghost" id="rcFin" title="Cierra esta ventana">Listo</button></div>`, sh=>{
+    $("#rcFin", sh).onclick = closeSheet;
+    pvBloqueClave($("#rcBloque", sh), tel);
   });
 }
