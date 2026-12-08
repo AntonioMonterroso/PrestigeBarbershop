@@ -1,5 +1,5 @@
 const PV_PALETAS = [{"k": "oro", "n": "Negro y oro", "g": "o", "f": "#0A0A0A", "a": "#D1A93F"}, {"k": "plata", "n": "Negro y plata", "g": "o", "f": "#0B0B0C", "a": "#B9BEC6"}, {"k": "grafito", "n": "Grafito y blanco", "g": "o", "f": "#121212", "a": "#E8E8E8"}, {"k": "rojo", "n": "Negro y rojo barbero", "g": "o", "f": "#0E0B0B", "a": "#D9534A"}, {"k": "mostaza", "n": "Negro y mostaza", "g": "o", "f": "#0E0D09", "a": "#E0B43A"}, {"k": "cobre", "n": "Carbón y cobre", "g": "o", "f": "#121110", "a": "#C8794A"}, {"k": "chocolate", "n": "Chocolate y caramelo", "g": "o", "f": "#16100C", "a": "#D59A5B"}, {"k": "terracota", "n": "Arena y terracota", "g": "o", "f": "#15110E", "a": "#D98B63"}, {"k": "marino", "n": "Azul marino y oro", "g": "o", "f": "#0A1020", "a": "#D1A93F"}, {"k": "petroleo", "n": "Petróleo y oro", "g": "o", "f": "#071417", "a": "#D1A93F"}, {"k": "verde", "n": "Verde botella y latón", "g": "o", "f": "#0B1410", "a": "#C2A15A"}, {"k": "vino", "n": "Vino y oro", "g": "o", "f": "#160A0D", "a": "#D1A93F"}, {"k": "ciruela", "n": "Ciruela y oro rosa", "g": "o", "f": "#150D17", "a": "#D9A38F"}, {"k": "crema", "n": "Crema", "g": "p", "f": "#FBF6EC", "a": "#E8CFA0"}, {"k": "durazno", "n": "Durazno", "g": "p", "f": "#FDF5F0", "a": "#F2B594"}, {"k": "rosa", "n": "Rosa", "g": "p", "f": "#FCF3F5", "a": "#E9A9B8"}, {"k": "lavanda", "n": "Lavanda", "g": "p", "f": "#F6F4FC", "a": "#B8A9E3"}, {"k": "celeste", "n": "Celeste", "g": "p", "f": "#F2F7FB", "a": "#9FC7E6"}, {"k": "menta", "n": "Menta", "g": "p", "f": "#F1F9F7", "a": "#98D8C8"}, {"k": "salvia", "n": "Salvia", "g": "p", "f": "#F3F7F2", "a": "#A9C4A6"}];
-(()=>{ try{ const k = localStorage.getItem("prestige_paleta"); if(k && k !== "oro" && PV_PALETAS.some(x=> x.k === k)) document.documentElement.dataset.paleta = k; }catch(e){} })();
+(()=>{ try{ const k = localStorage.getItem("prestige_paleta2") || "plata"; if(k && k !== "oro" && PV_PALETAS.some(x=> x.k === k)) document.documentElement.dataset.paleta = k; }catch(e){} })();
 const PV_ROMBO = '<i class="pv-rombo" aria-hidden="true"></i>';
 const pvConIntro = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(pvConIntro) document.documentElement.classList.add("pv-intro", "pv-tapa", "pv-logo-viaja", "pv-sin-hdr");
@@ -25,8 +25,9 @@ function pvEstado(){
   const rango = hh && hh.activo ? h12(hh.hora_inicio) + " – " + h12(hh.hora_fin) : "";
   return {abierto:est.abierto, texto: est.abierto ? "Abierto ahora · " + rango : proximaApertura()};
 }
-function pvFrase(t){
-  return t.split("|").map((x, j)=> x.trim().split(" ").map(w=> `<span class="${j === 1 ? "oro" : ""}">${w}</span>`).join(" ")).join(" ");
+function pvFrase(t, o = 0){
+  let k = o;
+  return t.split("|").map((x, j)=> x.trim().split(" ").map(w=> `<span class="${j === 1 ? "oro" : ""}" style="--w:${k++}">${w}</span>`).join(" ")).join(" ");
 }
 
 const PV_BARB_EXTRA = {
@@ -73,7 +74,7 @@ function renderInicio(app){
   const desde = Math.min(...prin.map(s=> Number(s.precio) || 0));
 
   app.innerHTML = `<div class="lx pv">
-    <div class="pv-esc-hero" data-esc="pin">
+    <div class="pv-esc-hero pv-sin-pin">
       <section class="pv-hero">
         <div class="pv-hero-foto" aria-hidden="true"><img src="${FOTOS.portada}" alt="" fetchpriority="high"></div>
         <div class="pv-hero-sombra" aria-hidden="true"></div>
@@ -109,10 +110,10 @@ function renderInicio(app){
       ${[[ic.rayo, "Reserva en un minuto", "Escoges día, hora y barbero desde el celular."], [ic.taza, "Bebida de cortesía", "Con cualquier servicio. La premium va aparte."], [ic.sello, "Tarjeta de sellos", `${meta} visitas y el siguiente corte va por la casa.`]].map(([i2, t, d], i)=>`<div class="pv-tira-i cl-rev" style="--i:${i}"><span class="pv-ico">${i2}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}
     </section>
 
-    <section class="pv-frase pv-esc-fija" data-esc="pin" aria-label="La experiencia">
+    <section class="pv-frase" aria-label="La experiencia">
       <div class="pv-frase-in"><img class="pv-frase-foto" src="${FOTOS.salon}" alt="" loading="lazy" decoding="async"><div class="pv-frase-c">
         <p class="pv-frase-t">${pvFrase("No es solo una barbería. Es la |Experiencia Prestige.")}</p>
-        <p class="pv-frase-s">${pvFrase("Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.")}</p>
+        <p class="pv-frase-s">${pvFrase("Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.", 9)}</p>
         <div class="pv-frase-barra" aria-hidden="true"><i></i></div>
       </div></div>
     </section>
@@ -320,13 +321,19 @@ function pvAjustarHero(){
   const h = w.querySelector(".pv-hero"), hin = w.querySelector(".pv-hero-in"), cif = w.querySelector(".pv-cifras");
   const cs = getComputedStyle(h), cc = getComputedStyle(cif);
   const alto = parseFloat(cs.paddingTop) + hin.offsetHeight + cif.offsetHeight + parseFloat(cc.marginTop) + 8;
-  w.classList.toggle("pv-sin-pin", alto > window.innerHeight);
+  w.classList.add("pv-sin-pin");
 }
+let pvIOFrase = null;
 function pvEscenasLista(){
   pvAjustarHero();
-  pvEsc = $$("[data-esc]").map(el=> ({el, tipo:el.dataset.esc, k:Number(el.dataset.k) || .8, v:""}));
-  pvFrases = $$(".pv-frase").map(el=> ({el, pal:el.querySelectorAll(".pv-frase-t span, .pv-frase-s span"), n:-1}));
-  if(REDUCED) pvFrases.forEach(f=> [...f.pal].forEach(s=> s.classList.add("on")));
+  pvEsc = [];
+  pvFrases = [];
+  const fr = $$(".pv-frase:not(.pv-lee)");
+  if(REDUCED || !("IntersectionObserver" in window)) fr.forEach(el=> el.classList.add("pv-lee"));
+  else{
+    if(!pvIOFrase) pvIOFrase = new IntersectionObserver(es=> es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("pv-lee"); pvIOFrase.unobserve(e.target); } }), {threshold:.25});
+    fr.forEach(el=> pvIOFrase.observe(el));
+  }
   pvPedir();
 }
 function pvPedir(){ if(!pvPedido) pvPedido = requestAnimationFrame(pvCuadro); }
@@ -483,6 +490,38 @@ function pvMenuServicios(){
     </aside>
   </div>`;
 }
+function pvDatos(app){
+  const caja = app.querySelector(".cl-datos"); if(!caja) return;
+  const b = S.booking, l = leerLocal(), ic = pvIc();
+  const dur = sumaDuracion(b.items), precioServ = sumaPrecio(b.items), precio = precioServ + sumaProductos(b.productos);
+  const ref = S.config.referidos_activo && !l.telefono;
+  const fin = addMin(b.hora, dur), f = parseIso(b.fecha);
+  const barb = b.barbero;
+  caja.classList.add("pvd");
+  const res = app.querySelector(".cl-res"); if(res) res.classList.add("pv-res-datos");
+  caja.innerHTML = `<div class="pvd-form">
+      <div class="pvd-cab"><span class="pvd-cab-i" aria-hidden="true">${IC.user}</span><div><b>Tus datos</b><small>Solo para apartar tu silla y avisarte.</small></div></div>
+      <div class="pvd-campo"><label for="fNombre">Nombre completo</label><div class="pvd-in"><span class="pvd-in-i" aria-hidden="true">${IC.user}</span><input id="fNombre" autocomplete="name" value="${esc(b.nombre)}" placeholder="Como quieres que te llamemos"></div></div>
+      <div class="pvd-campo"><label for="fTel">WhatsApp</label><div class="pvd-in pvd-tel"><span class="pvd-pre" aria-hidden="true">${IC.wa}<b>+502</b></span><input id="fTel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(b.telefono)}" placeholder="5512 3456"></div><small class="pvd-ayuda">${IC.check}Ahí te llega la confirmación y un recordatorio.</small></div>
+      ${ref || !l.cumple ? `<p class="pvd-sep"><span>Opcional</span></p>` : ""}
+      ${ref ? `<div class="pvd-campo"><label for="fRef">¿Quién te recomendó?</label><div class="pvd-in"><span class="pvd-in-i" aria-hidden="true">${IC.gift}</span><input id="fRef" autocapitalize="characters" placeholder="Código de un amigo"></div></div>` : ""}
+      <div class="pvd-campo" id="cumBox">${l.cumple ? "" : `<label for="fCumD">Tu cumpleaños</label>${selectCumple("fCumD", "fCumM")}`}</div>
+    </div>
+    <aside class="pvd-ticket sum-card" aria-label="Tu reserva">
+      <div class="pvd-t-cab"><img src="${LOGO}" alt=""><p>Tu reserva</p></div>
+      <ul class="pvd-lista">${b.items.map(it=> `<li><span>${esc(it.servicio.nombre)}<small>${durTxt(Number(it.servicio.duracion_minutos) || 0)}</small></span><b>${money(it.servicio.precio)}</b></li>`).join("")}</ul>
+      <div class="pvd-cuando">
+        <div class="pvd-dato"><span class="pvd-dato-i" aria-hidden="true">${IC.cal}</span><div><small>Cuándo</small><b>${mayus(DIAS_C[f.getDay()])} ${f.getDate()} ${MES_C[f.getMonth()]} · ${h12(b.hora)}</b><em>Termina ${h12(fin)}</em></div><button type="button" class="pvd-cambiar" data-wir="2" title="Volver al paso 2 para cambiar el día, la hora o el barbero">Cambiar</button></div>
+        <div class="pvd-dato"><span class="pvd-dato-i${barb && barb.foto_url ? " foto" : ""}" aria-hidden="true">${barb && barb.foto_url ? `<img src="${esc(barb.foto_url)}" alt="">` : IC.scissors}</span><div><small>Barbero</small><b>${barb ? esc(barb.nombre) : "El primero libre"}</b>${barb && barb.titulo ? `<em>${esc(barb.titulo)}</em>` : ""}</div></div>
+      </div>
+      ${lineasBeneficio(b, precioServ)}
+      <div class="pvd-corte" aria-hidden="true"></div>
+      <div class="sum-row total"><span>Total<small>${durTxt(dur)}</small></span><b>${money(precio - beneficioMonto(b, precioServ))}</b></div>
+      <p class="pvd-nota">${ic.taza}Pagas en la barbería. Bebida de cortesía incluida.</p>
+    </aside>`;
+  $("#fNombre").oninput = e=> b.nombre = e.target.value;
+  $("#fTel").oninput = e=>{ b.telefono = e.target.value; revisarBeneficios(b); };
+}
 const pvWizardBase = renderWizard;
 let pvBarraTxt = "";
 renderWizard = function(app){
@@ -490,6 +529,7 @@ renderWizard = function(app){
   pvWizardBase.apply(this, arguments);
   const r = app.querySelector(".cl-res"); if(!r) return;
   if(S.wizardStep === 1){ const wb = app.querySelector("#wBody"); if(wb) wb.innerHTML = pvMenuServicios(); r.classList.add("pv-res-menu"); }
+  if(S.wizardStep === 3) pvDatos(app);
   if(r.classList.contains("entra")) r.classList.add(S.wizardStep >= antes ? "pv-paso-sig" : "pv-paso-ant");
   pvBarberos(app);
   pvIndices(app);
@@ -896,7 +936,7 @@ function pvSplash(){
   if(!pvConIntro) return;
   const raiz = document.documentElement, d = document.createElement("div"), HD = "img/logo-vec.svg";
   d.id = "pvSplash"; d.setAttribute("aria-hidden", "true");
-  d.innerHTML = `<div class="pvs-fondo"></div><div class="pvs-marca"><img class="pvs-base" src="${HD}" alt=""><img class="pvs-lleno" src="${HD}" alt=""></div>`;
+  d.innerHTML = `<div class="pvs-fondo"></div><div class="pvs-marca"><img class="pvs-base pvs-arriba" src="${HD}" alt=""><img class="pvs-abajo" src="${HD}" alt=""><span class="pvs-linea"></span><span class="pvs-brillo" style="-webkit-mask-image:url(${HD});mask-image:url(${HD})"></span></div>`;
   document.body.appendChild(d);
   raiz.classList.remove("pv-tapa");
   const marca = d.querySelector(".pvs-marca"), base = d.querySelector(".pvs-base");
@@ -953,7 +993,7 @@ function pvPaleta(){
     const o = e.target.closest(".pp-op"); if(!o) return;
     const k = o.dataset.paleta;
     const aplicar = ()=>{ if(k === "oro") delete raiz.dataset.paleta; else raiz.dataset.paleta = k; pvTemaColor(); };
-    try{ localStorage.setItem("prestige_paleta", k); }catch(err){}
+    try{ localStorage.setItem("prestige_paleta2", k); }catch(err){}
     panel.querySelectorAll(".pp-op").forEach(x=> x.setAttribute("aria-pressed", String(x === o)));
     if(document.startViewTransition && !REDUCED) document.startViewTransition(aplicar); else aplicar();
   });

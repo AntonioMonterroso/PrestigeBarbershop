@@ -137,6 +137,8 @@ function guardar(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e
 const FOTOS_SRV = {"Corte Prestige":"img/muestra/srv-corte.jpg", "Corte & Barba Prestige":"img/muestra/srv-corte-barba.jpg", "Ritual de barba":"img/muestra/srv-barba.jpg", "Ritual de barba + mascarilla":"img/muestra/srv-barba-mascarilla.jpg", "Experiencia Prestige":"img/muestra/herramientas.jpg", "Líneas o diseños personalizados":"img/muestra/srv-disenos.jpg", "Mascarilla de carbón activado":"img/muestra/srv-carbon.jpg", "Bebida premium":"img/muestra/srv-bebida.jpg"};
 DB = cargar() || semilla();
 (DB.servicios || []).forEach(s=>{ if(!s.foto_url && FOTOS_SRV[s.nombre]) s.foto_url = FOTOS_SRV[s.nombre]; });
+const FOTOS_PROD = {"Reuzel Pomade Roja · brillo alto":"img/muestra/prod-roja.jpg", "Reuzel Pomade Azul · fijación fuerte":"img/muestra/prod-azul.jpg", "Reuzel Matte · acabado mate":"img/muestra/prod-matte.jpg", "Aceite para barba":"img/muestra/prod-aceite.jpg", "Shampoo diario":"img/muestra/prod-shampoo.jpg"};
+(DB.productos || []).forEach(p=>{ if(FOTOS_PROD[p.nombre] && (!p.foto_url || String(p.foto_url).startsWith("data:"))) p.foto_url = FOTOS_PROD[p.nombre]; });
 guardar();
 
 const canal = ("BroadcastChannel" in window) ? new BroadcastChannel("prestige-demo") : null;
