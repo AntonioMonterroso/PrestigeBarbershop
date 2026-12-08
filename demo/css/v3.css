@@ -2250,3 +2250,5 @@ body:not([data-route=admin]) .sh.sh-mas{--sh-b:64px}
 }
 @media(prefers-reduced-motion:reduce){.pvf-pane.pvf-sig,.pvf-pane.pvf-ant{animation:pv-funde .3s linear backwards}}
 [data-tema=claro] .pvf-riel i{background:linear-gradient(90deg,#4A4F57,#8E949D)}
+.pvk-aviso{margin-bottom:64px}
+@media(max-width:760px){.pvk-aviso{margin-bottom:56px}}
