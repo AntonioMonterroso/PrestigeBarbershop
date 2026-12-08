@@ -49,7 +49,7 @@ const COMPRA_UNICA = { ini: 18000, mes: 400, d: "El sistema Prestige completo qu
 const EXTRAS = [
   { id: "wallet", n: "Conectar su tarjeta Wallet actual", d: "Los sellos se suman solos en la tarjeta que ya usan cuando el barbero marca el corte como listo. Antes revisamos que su app de Wallet lo permita; si no, no se cobra.", ini: 800 },
   { id: "gt", n: "Dominio .com.gt", d: "Además del .com incluido en la mensualidad.", ini: 380, anual: true },
-  { id: "capa", n: "Capacitación extra", d: "Otra sesión de 2 horas con el equipo.", ini: 350 }
+  { id: "capa", n: "Capacitación extra", d: "Otra sesión de 2 horas con el equipo.", ini: 150 }
 ];
 
 const MES_INCLUYE = ["Servidor y base de datos", "Dominio .com y certificado https", "Soporte por WhatsApp y ajustes pequeños"];
