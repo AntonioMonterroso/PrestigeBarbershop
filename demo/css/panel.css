@@ -15,7 +15,7 @@
 .pmt button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .pmt-fila{position:relative;display:flex;align-items:center;gap:4px;min-width:0;padding:4px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .pmt-pill{position:absolute;top:0;left:0;z-index:0;border-radius:12px;background:var(--metal);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px -10px rgba(var(--acc-rgb),.9);opacity:0;pointer-events:none;will-change:transform}
-.pmt-pill.listo{transition:transform .45s cubic-bezier(.23,1,.32,1),width .45s cubic-bezier(.23,1,.32,1),opacity .2s ease}
+.pmt-pill.listo{transition:transform .3s cubic-bezier(.23,1,.32,1),width .3s cubic-bezier(.23,1,.32,1),opacity .2s ease}
 .pmt-w{position:relative}
 .pmt-g{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;color:var(--text-2)!important;font:600 13.5px/1 var(--ui)!important;white-space:nowrap;transition:color .25s ease,background-color .2s ease,transform .16s cubic-bezier(.23,1,.32,1)}
 .pmt-g:active{transform:scale(.97)}
@@ -63,7 +63,7 @@
 .adm-bottom.pm-bar button:active{transform:scale(.95)}
 .adm-bottom.pm-bar button span{max-width:100%;padding:0 2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pm-burbuja{position:absolute;top:0;left:0;z-index:0;border-radius:14px;background:rgba(var(--acc-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.22);opacity:0;pointer-events:none;will-change:transform}
-.pm-burbuja.listo{transition:transform .46s cubic-bezier(.23,1,.32,1),opacity .2s ease}
+.pm-burbuja.listo{transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .2s ease}
 .pm-bar button.pm-salta svg{animation:pmSalta .42s cubic-bezier(.23,1,.32,1)}
 @keyframes pmSalta{from{transform:translateY(3px) scale(.9)}}
 
@@ -271,3 +271,4 @@
 .pub-hoy-t .pvhoy-ir svg{width:16px;height:16px}
 @media (hover:hover) and (pointer:fine){.pub-hoy-t:hover{background:var(--card-3,var(--card))}}
 @media (prefers-reduced-motion:reduce){.pub-hoy-t{animation:pmSoloFade .3s ease both}}
+:where(.lx-btn,.ap-btn,.cl-btn,.mn-cuenta,.mn-red a,.mn-red button,.pill,.chip,.dchip,.tpill,.quick button,.tile,.pub-t,.pub-hoy-t):active{transition-duration:.12s!important;transition-delay:0s!important}

@@ -87,7 +87,7 @@ function renderInicio(app){
               <button class="lx-btn claro grande pv-luz" data-reservar>Reservar cita ${IC.arrowR}</button>
               <button class="lx-btn borde grande" data-anchor="servicios">Ver la carta</button>
             </div>
-            ${nuevo ? `<p class="pv-promo">${PV_ROMBO}Primera visita: <b>${Number(c.promo_apertura)} % menos</b> en tu corte</p>` : ""}
+            ${nuevo ? `<p class="pv-promo">${PV_ROMBO}<span>Primera visita: <b>${Number(c.promo_apertura)} % menos</b> en tu corte</span></p>` : ""}
           </div>
           <aside class="pv-hero-carta" aria-label="Precios principales">
             <p class="pv-kick"><i></i>La carta</p>

@@ -295,13 +295,13 @@ body{font-synthesis:none}
 .pv-chispas i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:var(--a-d2,#EBCB76);transform:rotate(45deg) scale(.6);opacity:0}
 
 .sh-back{transition:opacity .45s var(--pv-ease)}
-.sh{transition:transform .6s var(--ease-drawer)}
+.sh{transition:transform .48s var(--ease-drawer)}
 #sheetRoot.on:not(.show) .sh{transition-duration:.32s;transition-timing-function:var(--pv-ease)}
 #sheetRoot.on:not(.show) .sh-back{transition-duration:.3s}
-.toast{transform:translate(-50%,24px) scale(.96);transition:opacity .35s var(--pv-ease),transform .5s var(--ease-drawer)}
+.toast{transform:translate(-50%,24px) scale(.96);transition:opacity .3s var(--pv-ease),transform .4s var(--ease-drawer)}
 .toast.show{transform:translate(-50%,0)}
-.menu-ov{clip-path:inset(0 0 100% 0);transition:clip-path .5s var(--pv-ease),opacity .3s var(--pv-ease),visibility 0s linear .5s}
-body.menu-open .menu-ov{clip-path:inset(0);transition:clip-path .75s var(--ease-drawer),opacity .2s var(--pv-ease),visibility 0s}
+.menu-ov{clip-path:inset(0 0 100% 0);transition:clip-path .4s var(--pv-ease),opacity .3s var(--pv-ease),visibility 0s linear .4s}
+body.menu-open .menu-ov{clip-path:inset(0);transition:clip-path .55s var(--ease-drawer),opacity .2s var(--pv-ease),visibility 0s}
 .menu-ov .mn-pie>*{opacity:0;transform:translateY(14px);transition:opacity .5s var(--pv-ease),transform .6s var(--pv-ease)}
 body.menu-open .menu-ov .mn-pie>*{opacity:1;transform:none;transition-delay:.42s}
 body.menu-open .menu-ov .mn-pie>*:nth-child(2){transition-delay:.5s}
@@ -336,7 +336,7 @@ html.pv-tapa #app,html.pv-tapa #hdr{opacity:0}
 @media(min-width:760px){.pv-dest{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.pv-dest-foto{min-height:400px}.pv-dest-foto::after{background:linear-gradient(270deg,var(--s-d,#0A0A0A) 0%,rgba(var(--s-d-rgb,10,10,10),0) 45%)}.pv-dest-in{padding:40px 40px 36px 12px}}
 @media(min-width:1000px){.pv-lista{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}}
 @media(min-width:720px){
-  .sh{transform:translate(-50%,-46%) scale(.96);transition:transform .55s var(--pv-ease),opacity .35s var(--pv-ease)}
+  .sh{transform:translate(-50%,-46%) scale(.96);transition:transform .42s var(--pv-ease),opacity .3s var(--pv-ease)}
   #sheetRoot.show .sh{transform:translate(-50%,-50%)}
 }
 @media(min-width:760px){.pv-tira{grid-template-columns:repeat(3,minmax(0,1fr))}.pv-resenas{grid-template-columns:repeat(2,minmax(0,1fr))}}
