@@ -18,14 +18,14 @@
 
 <link rel="apple-touch-icon" href="img/logo-negro.png">
 <link rel="icon" href="img/logo-negro.png">
-<script>try{document.documentElement.dataset.tema=localStorage.getItem("prestige_tema2")||"oscuro";}catch(e){document.documentElement.dataset.tema="oscuro";}</script>
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("prestige_tema3")||"oscuro";}catch(e){document.documentElement.dataset.tema="oscuro";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<script src="js/sb-local.js?v=1208s"></script>
-<script src="js/prestige.js"></script>
-<script src="js/club.js?v=1208s"></script>
-<script src="js/v3.js?v=1208s"></script>
+<script src="js/sb-local.js?v=1208x"></script>
+<script src="js/prestige.js?v=1208x"></script>
+<script src="js/club.js?v=1208x"></script>
+<script src="js/v3.js?v=1208x"></script>
 
 
 <style>
@@ -1152,8 +1152,8 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/prestige.css">
-<link rel="stylesheet" href="css/club.css?v=1208s">
-<link rel="stylesheet" href="css/v3.css?v=1208s">
+<link rel="stylesheet" href="css/club.css?v=1208x">
+<link rel="stylesheet" href="css/v3.css?v=1208x">
 </head>
 <body data-route="inicio">
 
@@ -1278,6 +1278,7 @@ const IC = {
   eye: sv('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   out: sv('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>'),
   user: sv('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  lock: sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   trash: sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   copy: sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
   qr: sv('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M20 20h.01M17 20h.01"/>'),
@@ -2719,16 +2720,37 @@ async function pintarTab(){
 
 function correoAdminGuardado(){ try{ return localStorage.getItem("prestige_admin_mail") || ""; }catch(e){ return ""; } }
 function renderLogin(app){
-  app.innerHTML = `<div class="login enter">
-    <img class="login-logo" src="${LOGO}" alt="">
-    <h1 class="app-title">Panel del negocio</h1><p class="app-sub">Ingresa para administrar tu barbería</p>
-    <div class="login-card">
-      <div class="field"><label for="lgMail">Correo</label><input id="lgMail" type="email" autocomplete="username" value="${esc(correoAdminGuardado())}"></div>
-      <div class="field"><label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password"></div>
-      <button class="pill pill-white pill-block" id="lgOk">Ingresar ${IC.arrowR}</button>
-      <p class="login-note">La sesión se mantiene en este dispositivo hasta que cierres sesión.</p>
+  app.innerHTML = `<div class="pvl-pag pvl-adm">
+    <div class="pvl">
+      <div class="pvl-foto"><img src="img/muestra/sillas.jpg" alt="">
+        <div class="pvl-foto-in">
+          <p class="pvl-kick">Panel del negocio</p>
+          <p class="pvl-cita">Tu barbería, <em>de un vistazo</em></p>
+          <ul>
+            <li><span class="pvl-ic">${IC.cal}</span><span><b>Agenda y recepción</b>Quién viene, quién llegó y quién sigue</span></li>
+            <li><span class="pvl-ic">${IC.gift}</span><span><b>Club Prestige</b>Socios, solicitudes y tarjetas de sellos</span></li>
+            <li><span class="pvl-ic">${IC.chart}</span><span><b>Finanzas</b>Lo que entra por barbero, día y mes</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pvl-form">
+        <img class="pvl-logo" src="${LOGO}" alt="Prestige Barbershop" width="96" height="96">
+        <p class="pvl-kick">Acceso del equipo</p>
+        <h1 class="pvl-h">Ingresa al <em>panel</em></h1>
+        <p class="pvl-lead">Dueño, recepción y barberos entran con su correo.</p>
+        <label class="pvl-lbl" for="lgMail">Correo</label>
+        <div class="pvl-campo"><span>${IC.user}</span><input id="lgMail" type="email" autocomplete="username" placeholder="tu@correo.com" value="${esc(correoAdminGuardado())}"></div>
+        <label class="pvl-lbl" for="lgPass">Contraseña</label>
+        <div class="pvl-campo"><span>${IC.lock}</span><input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="pvl-ver" id="lgVer" aria-label="Mostrar contraseña" title="Mostrar u ocultar la contraseña">${IC.eye}</button></div>
+        <button type="button" class="pvl-btn" id="lgOk" title="Entrar al panel (Enter)">Ingresar al panel ${IC.arrowR}</button>
+        <div class="pvl-demo"><span><b>Demo</b>Sirve cualquier correo y contraseña</span><button type="button" id="lgDemo" title="Llena los datos de prueba por ti">Llenar demo</button></div>
+        <p class="pvl-alt">La sesión se mantiene en este dispositivo hasta que cierres sesión. <button type="button" class="link-btn" data-go="inicio" title="Regresa a la página de la barbería">Volver al sitio</button></p>
+      </div>
     </div>
-    <p style="margin-top:22px"><button class="link-btn" data-go="inicio">← Volver al sitio</button></p></div>`;
+  </div>`;
+  $("#lgVer").onclick = ()=>{ const i = $("#lgPass"), ver = i.type === "password"; i.type = ver ? "text" : "password"; $("#lgVer").setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña"); $("#lgVer").classList.toggle("on", ver); };
+  $("#lgDemo").onclick = ()=>{ $("#lgMail").value = "demo@prestige.gt"; $("#lgPass").value = "demo1234"; $("#lgOk").focus(); };
+  $("#lgMail").onkeydown = e=>{ if(e.key === "Enter") $("#lgPass").focus(); };
   if($("#lgMail").value) $("#lgPass").focus();
   const entrar = async ()=>{
     const btn = $("#lgOk"); btn.disabled = true;

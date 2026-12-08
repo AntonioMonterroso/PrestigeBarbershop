@@ -9,7 +9,7 @@ function iniciarTema(){
   b.onclick = ()=>{
     const t = document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro";
     document.documentElement.dataset.tema = t;
-    try{ localStorage.setItem("prestige_tema2", t); }catch(e){}
+    try{ localStorage.setItem("prestige_tema3", t); }catch(e){}
     pintar();
   };
 }
@@ -176,23 +176,7 @@ async function usarMembresia(g){
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-quieroplan]"); if(!b) return;
   const p = (S.planes || []).find(x=> String(x.id) === b.dataset.quieroplan); if(!p) return;
-  const l = leerLocal();
-  openSheet(`<h3>Membresía «${esc(p.nombre)}»</h3><p class="sub">${money(p.precio)} al mes. Déjanos tus datos y en la barbería te la activan en tu próxima visita.</p>
-    <div class="field"><label for="mbNom">Nombre completo</label><input id="mbNom" autocomplete="name" value="${esc(l.nombre || "")}"></div>
-    <div class="field"><label for="mbTel">WhatsApp</label><input id="mbTel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(l.telefono || "")}"></div>
-    <button class="pill pill-white pill-block" id="mbOk">Pedir mi membresía</button>`, sh=>{
-    $("#mbOk", sh).onclick = async ()=>{
-      const nom = $("#mbNom", sh).value.trim(), tel = soloDigitos($("#mbTel", sh).value);
-      if(nom.length < 2) return toast("Escribe tu nombre");
-      if(tel.length < 8) return toast("Revisa tu WhatsApp");
-      $("#mbOk", sh).disabled = true;
-      let {data:cl} = await sb.from("clientes").select("*").eq("telefono", tel).maybeSingle();
-      if(!cl){ const r = await sb.from("clientes").insert({nombre:nom, telefono:tel, codigo_referido:genCodigo(nom)}).select().single(); cl = r.data; }
-      await sb.from("membresias").insert({cliente_id:cl.id, plan_id:p.id, desde:null, hasta:null, usados:0, activa:false, estado:"solicitada"});
-      guardarLocal({nombre:nom, telefono:tel});
-      closeSheet(); toast("¡Listo! Te la activan en la barbería");
-    };
-  });
+  pvMembresia(p);
 });
 
 function tarjetaSellos(cl, pts, meta){

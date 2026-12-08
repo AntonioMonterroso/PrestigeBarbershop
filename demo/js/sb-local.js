@@ -1,6 +1,6 @@
 (function(){
 const KEY = "prestige_demo_v1";
-const VERSION = 1;
+const VERSION = 2;
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const hoyD = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
@@ -127,6 +127,8 @@ function semilla(){
     .forEach(([calificacion, comentario, nombre], i) => db.resenas.push({id:uuid(), cita_id:null, calificacion, comentario, nombre, creado_en:new Date(Date.now() - i * 4 * 864e5).toISOString()}));
   db.membresias.push({id:uuid(), cliente_id:clientes[0].id, plan_id:2, desde:iso(masDias(-10)), hasta:iso(masDias(20)), usados:1, activa:true, creado_en:ahoraIso()});
   db.membresias.push({id:uuid(), cliente_id:clientes[6].id, plan_id:1, desde:iso(masDias(-3)), hasta:iso(masDias(27)), usados:0, activa:true, creado_en:ahoraIso()});
+  db.membresias.push({id:uuid(), cliente_id:clientes[3].id, plan_id:3, desde:iso(masDias(-26)), hasta:iso(masDias(4)), usados:3, activa:true, creado_en:ahoraIso()});
+  db.membresias.push({id:uuid(), cliente_id:clientes[11].id, plan_id:2, desde:null, hasta:null, usados:0, activa:false, estado:"solicitada", barbero_id:b2.id, creado_en:new Date(Date.now() - 864e5).toISOString()});
   db.waitlist.push({id:uuid(), cliente_id:clientes[9].id, fecha_deseada:iso(masDias(1)), hora_desde:null, hora_hasta:null, estado:"esperando", creado_en:ahoraIso()});
   return db;
 }
