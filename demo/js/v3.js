@@ -1204,7 +1204,7 @@ tarjetaSellos = function(cl, pts, meta){
   const link = urlBase() + "#mis-citas", cod = cl.codigo_referido || "";
   return `${pvTarjeta({nombre: primerNombre(cl.nombre), premios, en, meta, codigo: cod, qr: qrUrl(link + "?c=" + encodeURIComponent(cod || cl.telefono || ""), 240), qrg: qrUrl(link + "?c=" + encodeURIComponent(cod || cl.telefono || ""), 640)})}
   <p class="tp-txt">${pts >= meta ? `¡Tienes un premio! ${esc(S.config.premio_texto || "")}. Pídelo en tu próxima visita.` : `Te faltan ${meta - en} ${meta - en === 1 ? "sello" : "sellos"}. ${esc(S.config.premio_texto || "Tu premio te espera")}.`}</p>
-  <div class="tp-wallet"><button class="wal" data-wallet="apple" title="Explica cómo queda la tarjeta en Apple Wallet">${IC.apple}<span><small>Agregar a</small>Apple Wallet</span></button><button class="wal" data-wallet="google" title="Explica cómo queda la tarjeta en Google Wallet"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 7H3V5h18v2zm0 4H3V9h18v2zm-6 4H3v-2h12v2zm6 4H3v-2h18v2z"/></svg><span><small>Agregar a</small>Google Wallet</span></button></div>`;
+  <div class="tp-wallet"><button type="button" class="cl-btn chico linea" data-guardar title="Explica cómo dejar tu tarjeta en la pantalla de inicio del celular">${IC.phoneI} Guardar en mi celular</button></div>`;
 };
 tarjetaMuestra = function(){ return pvTarjeta({nombre: "Tu nombre", premios: 0, en: 7, meta: 10, muestra: true}); };
 
@@ -2019,3 +2019,17 @@ async function pvHojaTemporal(tel){
     pvBloqueClave($("#rcBloque", sh), tel);
   });
 }
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-guardar]"); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const app = typeof esApp === "function" && esApp(), ev = typeof PUSH !== "undefined" ? PUSH.instalar : null;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const pIos = `<li><b>iPhone</b><span>En Safari, toca <i>Compartir</i> abajo y luego <i>Agregar a inicio</i>.</span></li>`;
+  const pAnd = `<li><b>Android</b><span>En Chrome, toca el menú <i>⋮</i> arriba y luego <i>Agregar a la pantalla principal</i>.</span></li>`;
+  const pasos = app ? "" : `<ol class="pvg-pasos">${ios ? pIos + pAnd : pAnd + pIos}</ol>`;
+  openSheet(`<div class="pvg-hoja"><p class="cl-mini">Tu tarjeta de sellos</p><h3>${app ? "Ya la tienes en tu celular" : "Guárdala en tu celular"}</h3><p class="sub">${app ? "Abres Prestige desde tu pantalla de inicio y tu tarjeta está en Mi cuenta. Los sellos se suman solos cuando el barbero marca tu corte como listo." : "Tu tarjeta vive en tu cuenta de Prestige, sin descargar nada. Deja la página en tu pantalla de inicio y la abres con un toque, como una app. Los sellos se suman solos cuando el barbero marca tu corte como listo."}</p>${pasos}</div><div class="sh-actions">${ev && !app ? `<button class="pill pill-white" id="pvgInst" title="Agrega Prestige a la pantalla de inicio">${IC.download} Agregar ahora</button>` : ""}<button class="pill ${ev && !app ? "pill-ghost" : "pill-white"}" id="pvgOk" title="Cierra esta ventana">Entendido</button></div>`, sh=>{
+    $("#pvgOk", sh).onclick = closeSheet;
+    const ins = $("#pvgInst", sh);
+    if(ins) ins.onclick = async ()=>{ PUSH.instalar = null; closeSheet(); try{ ev.prompt(); await ev.userChoice; }catch(er){} };
+  });
+}, true);

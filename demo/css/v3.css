@@ -2200,3 +2200,11 @@ body:not([data-route=admin]) .sh.sh-mas{--sh-b:64px}
 .pv-esc-hero.pv-sin-pin .pv-hero-l,.pv-esc-hero.pv-sin-pin .pv-cifras,.pv-esc-hero.pv-sin-pin .pv-hero-carta{opacity:1}
 .pv-esc-hero.pv-sin-pin .pv-hero-carta{translate:none}
 .pv-esc-hero.pv-sin-pin .pv-hero-sombra{opacity:0}
+.tp-wallet .cl-btn svg{width:18px;height:18px}
+.pvg-pasos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;counter-reset:pvg}
+.pvg-pasos li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:14px 0 0;border-top:1px solid var(--line-2)}
+.pvg-pasos b{font:600 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold,#D1A93F);min-width:64px}
+.pvg-pasos span{font-size:15px;line-height:1.5;color:var(--cream)}
+.pvg-pasos i{font-style:normal;font-weight:600}
+.tp-wallet [data-guardar]{min-height:44px;padding-inline:18px}
+[data-tema=claro] .pvg-pasos b{color:#86671A}

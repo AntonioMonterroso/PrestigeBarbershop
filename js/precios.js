@@ -23,7 +23,7 @@ const PRECIOS = [
       "<b>Todo lo de Reserva en línea</b>",
       "<b>Cada barbero con su agenda</b> y su comisión del mes",
       "<b>«Espacios de hoy» en vivo</b> y la historia de Instagram armada sola",
-      "<b>Tarjeta de sellos digital</b>: diez visitas, una cortesía",
+      "<b>Tarjeta de sellos web</b>, en la cuenta del cliente: diez visitas, una cortesía",
       "<b>La botica</b>: Reuzel y productos para apartar",
       "Lista de espera y aviso cuando se libera un espacio",
       "Reseñas de clientes y caja del día"
@@ -47,7 +47,7 @@ const PRECIOS = [
 const COMPRA_UNICA = { ini: 18000, mes: 400, d: "El sistema Prestige completo queda de la barbería. La mensualidad es solo soporte; el servidor (US$25 al mes) lo paga la barbería directo." };
 
 const EXTRAS = [
-  { id: "wallet", n: "Tarjeta en Apple y Google Wallet", d: "La tarjeta de sellos en la billetera del celular. Necesita la cuenta de desarrollador de Apple (US$99 al año) a nombre de la barbería.", ini: 1200 },
+  { id: "wallet", n: "Conectar su tarjeta Wallet actual", d: "Los sellos se suman solos en la tarjeta que ya usan cuando el barbero marca el corte como listo. Antes revisamos que su app de Wallet lo permita; si no, no se cobra.", ini: 800 },
   { id: "gt", n: "Dominio .com.gt", d: "Además del .com incluido en la mensualidad.", ini: 380, anual: true },
   { id: "capa", n: "Capacitación extra", d: "Otra sesión de 2 horas con el equipo.", ini: 350 }
 ];
@@ -64,6 +64,7 @@ const PASOS = [
 
 const FAQ = [
   ["¿El cliente tiene que descargar una aplicación?", "No. Toca el enlace de Instagram o de WhatsApp, escoge servicio, barbero y hora, y listo. Si quiere, la guarda en la pantalla de inicio como una app."],
+  ["¿Y la tarjeta que ya tenemos en Wallet?", "La pueden seguir usando. La tarjeta de sellos del sistema es web y vive en la cuenta del cliente. Si su app de Wallet permite conectarse, la integramos y los sellos llegan solos a su tarjeta actual."],
   ["¿Y si alguien reserva y no llega?", "Le llega un recordatorio y puede confirmar o mover su cita desde «Mi cuenta». Si cancela, el espacio se libera solo y se avisa a la lista de espera. El panel marca a quien no llegó."],
   ["¿Podemos seguir agendando por WhatsApp?", "Sí. El barbero agrega la cita en el panel en segundos y esa hora se bloquea en la página. Nunca hay dos clientes en la misma silla."],
   ["¿Cada barbero ve solo lo suyo?", "Cada barbero tiene su agenda y su color. El dueño ve todo, con los cortes y la comisión de cada uno en el mes."],
