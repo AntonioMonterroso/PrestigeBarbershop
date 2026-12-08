@@ -1,0 +1,1114 @@
+const PV_PALETAS = [{"k": "oro", "n": "Negro y oro", "g": "o", "f": "#0A0A0A", "a": "#D1A93F"}, {"k": "plata", "n": "Negro y plata", "g": "o", "f": "#0B0B0C", "a": "#B9BEC6"}, {"k": "grafito", "n": "Grafito y blanco", "g": "o", "f": "#121212", "a": "#E8E8E8"}, {"k": "rojo", "n": "Negro y rojo barbero", "g": "o", "f": "#0E0B0B", "a": "#D9534A"}, {"k": "mostaza", "n": "Negro y mostaza", "g": "o", "f": "#0E0D09", "a": "#E0B43A"}, {"k": "cobre", "n": "Carbón y cobre", "g": "o", "f": "#121110", "a": "#C8794A"}, {"k": "chocolate", "n": "Chocolate y caramelo", "g": "o", "f": "#16100C", "a": "#D59A5B"}, {"k": "terracota", "n": "Arena y terracota", "g": "o", "f": "#15110E", "a": "#D98B63"}, {"k": "marino", "n": "Azul marino y oro", "g": "o", "f": "#0A1020", "a": "#D1A93F"}, {"k": "petroleo", "n": "Petróleo y oro", "g": "o", "f": "#071417", "a": "#D1A93F"}, {"k": "verde", "n": "Verde botella y latón", "g": "o", "f": "#0B1410", "a": "#C2A15A"}, {"k": "vino", "n": "Vino y oro", "g": "o", "f": "#160A0D", "a": "#D1A93F"}, {"k": "ciruela", "n": "Ciruela y oro rosa", "g": "o", "f": "#150D17", "a": "#D9A38F"}, {"k": "crema", "n": "Crema", "g": "p", "f": "#FBF6EC", "a": "#E8CFA0"}, {"k": "durazno", "n": "Durazno", "g": "p", "f": "#FDF5F0", "a": "#F2B594"}, {"k": "rosa", "n": "Rosa", "g": "p", "f": "#FCF3F5", "a": "#E9A9B8"}, {"k": "lavanda", "n": "Lavanda", "g": "p", "f": "#F6F4FC", "a": "#B8A9E3"}, {"k": "celeste", "n": "Celeste", "g": "p", "f": "#F2F7FB", "a": "#9FC7E6"}, {"k": "menta", "n": "Menta", "g": "p", "f": "#F1F9F7", "a": "#98D8C8"}, {"k": "salvia", "n": "Salvia", "g": "p", "f": "#F3F7F2", "a": "#A9C4A6"}];
+(()=>{ try{ const k = localStorage.getItem("prestige_paleta"); if(k && k !== "oro" && PV_PALETAS.some(x=> x.k === k)) document.documentElement.dataset.paleta = k; }catch(e){} })();
+const PV_ROMBO = '<i class="pv-rombo" aria-hidden="true"></i>';
+const pvConIntro = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(pvConIntro) document.documentElement.classList.add("pv-intro", "pv-tapa", "pv-logo-viaja", "pv-sin-hdr");
+
+function pvIc(){ return {
+  taza: sv('<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5v2M12 3.5v2"/>'),
+  sello: sv('<circle cx="12" cy="9" r="6"/><path d="M8.5 13.9L7 21l5-2.5 5 2.5-1.5-7.1"/><path d="M9.8 9l1.5 1.5 3-3"/>'),
+  rayo: sv('<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 15l2 2 4-4"/>')
+}; }
+function pvLetras(t){
+  let k = 0;
+  return String(t).split(" ").map(p=> `<b class="pv-pal">${[...p].map(ch=> `<i style="--i:${k++}">${ch}</i>`).join("")}</b>`).join(" ");
+}
+function pvTitulo(grande, cursiva, nivel){
+  const h = nivel || "h2";
+  return `<${h} class="pv-h2" aria-label="${grande}${cursiva ? " " + cursiva : ""}"><span aria-hidden="true">${pvLetras(grande)}</span>${cursiva ? ` <em aria-hidden="true">${cursiva}</em>` : ""}</${h}>`;
+}
+function pvCab(n, kicker, grande, cursiva, texto){
+  return `<header class="pv-cab pv-anim"><p class="pv-kick"><b>${n}</b><i></i>${kicker}</p>${pvTitulo(grande, cursiva)}${texto ? `<p class="pv-txt">${texto}</p>` : ""}</header>`;
+}
+function pvEstado(){
+  const est = estadoHoy(), hh = S.horarios.find(h=> h.dia_semana === new Date().getDay());
+  const rango = hh && hh.activo ? h12(hh.hora_inicio) + " – " + h12(hh.hora_fin) : "";
+  return {abierto:est.abierto, texto: est.abierto ? "Abierto ahora · " + rango : proximaApertura()};
+}
+function pvFrase(t){
+  return t.split("|").map((x, j)=> x.trim().split(" ").map(w=> `<span class="${j === 1 ? "oro" : ""}">${w}</span>`).join(" ")).join(" ");
+}
+
+const PV_BARB_EXTRA = {
+  "Diego": {tags:["Fades", "Texturas", "Clásicos"], nota:"4.9", n:38},
+  "Kevin": {tags:["Barba", "Navaja", "Toalla caliente"], nota:"5.0", n:27},
+  "Andrés": {tags:["Diseños", "Niños", "Líneas"], nota:"4.8", n:31}
+};
+function pvBarbExtra(b){
+  const x = PV_BARB_EXTRA[b.nombre] || {};
+  const tags = b.especialidades || x.tags || String(b.titulo || "").split(/ y |, /).filter(Boolean);
+  return {tags, nota:b.calificacion || x.nota || "", n:b.num_resenas || x.n || 0};
+}
+function pvProximas(bid, n){
+  const out = [];
+  for(const d of diasVentana(7)){
+    if(!d.disponible) continue;
+    for(const x of calcularSlots(d.iso, 45, null, bid)){ if(!x.ocupado){ out.push({iso:d.iso, hora:x.hora}); if(out.length >= n) return out; } }
+  }
+  return out;
+}
+function pvDiaCorto(iso){
+  const t = nombreDia(iso);
+  if(t === "hoy" || t === "mañana") return t.replace(/^./, c=> c.toUpperCase());
+  const d = parseIso(iso);
+  return DIAS[d.getDay()].slice(0, 3) + " " + d.getDate();
+}
+
+function renderInicio(app){
+  const c = S.config, est = pvEstado();
+  const nuevo = Number(c.promo_apertura) && !leerLocal().telefono;
+  const barbs = S.barberos || [];
+  const dias = [1,2,3,4,5,6,0].map(d=> S.horarios.find(h=> h.dia_semana === d)).filter(Boolean);
+  const hoy = new Date().getDay();
+  const res = (S.resenas || []).slice(0, 3);
+  const planes = S.planes || [];
+  const meta = Number(c.puntos_para_premio) || 10;
+  const prin = serviciosPrincipales(), extras = serviciosExtras();
+  const estrella = prin.reduce((a, s)=> !a || Number(s.precio) > Number(a.precio) ? s : a, null);
+  const resto = prin.filter(s=> s !== estrella);
+  const wa = waLink(c.whatsapp, "Hola, quiero agendar en Prestige.");
+  const cinta = [...prin.map(s=> s.nombre.replace(/ Prestige$/, "")), "Toalla caliente", "Reuzel", "Bebida de cortesía"];
+  const letras = "PRESTIGE".split("").map((l, i)=> `<i style="--i:${i}">${l}</i>`).join("");
+  const promedio = S.promedio || "5.0", ic = pvIc();
+  const desde = Math.min(...prin.map(s=> Number(s.precio) || 0));
+
+  app.innerHTML = `<div class="lx pv">
+    <div class="pv-esc-hero" data-esc="pin">
+      <section class="pv-hero">
+        <div class="pv-hero-foto" aria-hidden="true"><img src="${FOTOS.portada}" alt="" fetchpriority="high"></div>
+        <div class="pv-hero-sombra" aria-hidden="true"></div>
+        <div class="pv-hero-in">
+          <div class="pv-hero-l">
+            <p class="pv-estado ${est.abierto ? "on" : ""}"><em></em>${esc(est.texto)}</p>
+            <h1 class="pv-h1" aria-label="Prestige Barbershop"><span class="pv-h1-p" aria-hidden="true">${letras}</span><span class="pv-h1-s" aria-hidden="true"><em>Barbershop</em><small>Retalhuleu · since 2026</small></span></h1>
+            <p class="pv-hero-txt">Corte, barba y una bebida de cortesía en el 2.º nivel de NovaPlaza. Reservas en un minuto y pagas en la barbería.</p>
+            <div class="pv-acc">
+              <button class="lx-btn claro grande pv-luz" data-reservar>Reservar cita ${IC.arrowR}</button>
+              <button class="lx-btn borde grande" data-anchor="servicios">Ver la carta</button>
+            </div>
+            ${nuevo ? `<p class="pv-promo">${PV_ROMBO}Primera visita: <b>${Number(c.promo_apertura)} % menos</b> en tu corte</p>` : ""}
+          </div>
+          <aside class="pv-hero-carta" aria-label="Precios principales">
+            <p class="pv-kick"><i></i>La carta</p>
+            ${prin.slice(0, 4).map(s=>`<button class="pv-hc-fila" data-carta="${s.id}"><span><b>${esc(s.nombre)}</b><small>${durTxt(s.duracion_minutos)}</small></span><em>${money(s.precio)}</em></button>`).join("")}
+            <button class="pv-hc-mas" data-anchor="servicios">Toda la carta ${IC.arrowR}</button>
+          </aside>
+        </div>
+        <div class="pv-cue" aria-hidden="true"><span></span></div>
+        <div class="pv-cifras">
+          <div class="cl-rev" style="--i:0"><b data-cuenta="${promedio}" data-dec="1">${promedio}</b><span>${S.totalResenas || 0} reseñas</span></div>
+          <div class="cl-rev" style="--i:1"><b data-cuenta="${barbs.length}">${barbs.length}</b><span>barberos</span></div>
+          <div class="cl-rev" style="--i:2"><b data-cuenta="${desde}" data-pre="Q ">${money(desde).replace(".00", "")}</b><span>desde</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pv-cinta" aria-hidden="true"><div class="pv-cinta-in">${[0,1].map(()=> `<span>${cinta.map(t=> `<b>${esc(t)}</b>${PV_ROMBO}`).join("")}</span>`).join("")}</div></div>
+
+    <section class="pv-tira" aria-label="Lo que incluye">
+      ${[[ic.rayo, "Reserva en un minuto", "Escoges día, hora y barbero desde el celular."], [ic.taza, "Bebida de cortesía", "Con cualquier servicio. La premium va aparte."], [ic.sello, "Tarjeta de sellos", `${meta} visitas y el siguiente corte va por la casa.`]].map(([i2, t, d], i)=>`<div class="pv-tira-i cl-rev" style="--i:${i}"><span class="pv-ico">${i2}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}
+    </section>
+
+    <section class="pv-frase pv-esc-fija" data-esc="pin" aria-label="La experiencia">
+      <div class="pv-frase-in"><div>
+        <p class="pv-frase-t">${pvFrase("No es solo una barbería. Es la |Experiencia Prestige.| Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.")}</p>
+        <div class="pv-frase-barra" aria-hidden="true"><i></i></div>
+      </div></div>
+    </section>
+
+    <section class="pv-sec" id="servicios">
+      ${pvCab("01", "Servicios", "La carta", "de la casa", "Todo incluye bebida de cortesía. Pagas en la barbería, al terminar.")}
+      ${estrella ? `<button class="pv-dest pv-anim" data-esc="entra" data-carta="${estrella.id}">
+        <span class="pv-dest-foto" aria-hidden="true"><img src="${esc(estrella.foto_url || FOTOS.herramientas)}" alt="" loading="lazy"></span>
+        <span class="pv-dest-in">
+          <span class="pv-chip">La más completa</span>
+          <b class="pv-dest-n">${esc(estrella.nombre)}</b>
+          <small>${esc(estrella.descripcion || "")}</small>
+          <span class="pv-dest-pie"><span class="pv-dur">${IC.clock}${durTxt(estrella.duracion_minutos)}</span><em>${money(estrella.precio)}</em><span class="pv-ir">${IC.arrowR}</span></span>
+        </span>
+      </button>` : ""}
+      <ol class="pv-lista">${resto.map((s, i)=>`<li><button class="pv-item cl-rev" data-carta="${s.id}" style="--i:${i}">
+        <span class="pv-item-foto" aria-hidden="true">${s.foto_url ? `<img src="${esc(s.foto_url)}" alt="" loading="lazy" decoding="async">` : ""}<span class="pv-num">${dos(i + 1)}</span></span>
+        <span class="pv-item-c">
+          <span class="pv-item-l"><b>${esc(s.nombre)}</b><i aria-hidden="true"></i><em>${money(s.precio)}</em></span>
+          <small>${esc(s.descripcion || "")}</small>
+          <span class="pv-dur">${IC.clock}${durTxt(s.duracion_minutos)}</span>
+        </span>
+        <span class="pv-ir">${IC.arrowR}</span>
+      </button></li>`).join("")}</ol>
+      ${extras.length ? `<div class="pv-extras cl-rev"><p class="pv-kick"><i></i>Para sumar a tu servicio</p><div>${extras.map(s=>`<span>${s.foto_url ? `<img class="pv-x-foto" src="${esc(s.foto_url)}" alt="" loading="lazy" decoding="async">` : ""}${esc(s.nombre)}<b>+ ${money(s.precio)}</b></span>`).join("")}</div></div>` : ""}
+    </section>
+
+    <section class="pv-sec" id="barberos">
+      ${pvCab("02", "El equipo", "Barberos", "detrás de la silla", "Escoge con quién, o reserva con el primero que tenga silla libre.")}
+      <div class="pv-barbs" data-esc="entra" data-k="1.1">${barbs.map((b, i)=>{ const x = pvBarbExtra(b), prox = pvProximas(b.id, 3); return `<article class="pv-barb pv-anim" style="--i:${i}">
+        <div class="pv-barb-foto">${b.foto_url ? `<img src="${esc(b.foto_url)}" alt="${esc(b.nombre)}, barbero de Prestige" loading="lazy">` : SILUETA}
+          <span class="pv-barb-telon" aria-hidden="true"></span>
+          <span class="pv-barb-n" aria-hidden="true"><i>N.º</i> ${String(i + 1).padStart(2, "0")}</span>
+          <div class="pv-barb-nom"><small>${esc(b.titulo || "Barbero")}</small><h3 aria-label="${esc(b.nombre)}">${(()=>{ let l = 0; return String(b.nombre || "").split(" ").map(w=> `<span class="pv-bw" aria-hidden="true">${[...w].map(c=> `<span class="pv-bl" style="--l:${l++}">${esc(c)}</span>`).join("")}</span>`).join(" "); })()}</h3></div>
+        </div>
+        <div class="pv-barb-cuerpo">
+          ${x.nota ? `<p class="pv-barb-nota"><span class="pv-estrellas" aria-hidden="true">${Array.from({length:5}, ()=> IC.star).join("")}</span><b>${x.nota}</b>${x.n ? `<span>${x.n} reseñas</span>` : ""}</p>` : ""}
+          ${x.tags.length ? `<ul class="pv-tags" aria-label="Especialidades">${x.tags.map(t=> `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+          <p class="pv-barb-bio">${esc(b.bio || "")}</p>
+        </div>
+        <div class="pv-barb-pie">
+          <p class="pv-kick"><i></i>Próximas horas</p>
+          ${prox.length ? `<div class="pv-prox">${prox.map(p=> `<button data-espacio="${p.iso}|${b.id}|${p.hora}" aria-label="${esc(pvDiaCorto(p.iso))} a las ${h12(p.hora)} con ${esc(b.nombre)}"><small>${esc(pvDiaCorto(p.iso))}</small>${h12(p.hora)}</button>`).join("")}</div>` : `<p class="pv-sin">Sin espacios esta semana</p>`}
+          <button class="lx-btn borde" data-conbarb="${b.id}">Reservar con ${esc(b.nombre)}</button>
+        </div>
+      </article>`; }).join("")}</div>
+      ${res.length ? `<div class="pv-resenas">
+        <div class="pv-nota cl-rev"><b data-cuenta="${promedio}" data-dec="1">${promedio}</b><div class="pv-estrellas" aria-label="${promedio} de 5">${Array.from({length:5}, ()=> IC.star).join("")}</div><small>${S.totalResenas || res.length} reseñas en Google</small></div>
+        ${res.map((r, i)=>`<figure class="pv-resena cl-rev" style="--i:${i + 1}"><blockquote>«${esc(r.comentario)}»</blockquote><figcaption><span>${esc((r.nombre || "C").slice(0, 1))}</span>${esc(r.nombre || "Cliente")}</figcaption></figure>`).join("")}
+      </div>` : ""}
+    </section>
+
+    <div id="clEsp">${espaciosInicioHtml()}</div>
+
+    <section class="pv-club" id="club" data-esc="entra" data-k=".9">
+      <div class="pv-club-in">
+        ${pvCab("04", "Club Prestige", "El club", "para los de siempre", "Una membresía al mes con tus visitas apartadas, y una tarjeta de sellos que te regala el corte.")}
+        ${planes.length ? `<div class="pv-planes" id="membresia" data-esc="entra" data-k="1.1">${planes.map((p, i)=>{ const s = S.servicios.find(x=> x.id === p.servicio_id) || {}, ahorro = (Number(s.precio) || 0) * p.usos_mes - p.precio; return `<article class="pv-plan ${p.destacado ? "dest" : ""} cl-rev" style="--i:${i}">
+          ${p.destacado ? `<span class="pv-chip oro">La más pedida</span>` : `<span class="pv-chip">Membresía</span>`}
+          <h3>${esc(p.nombre)}</h3>
+          <p class="pv-plan-p"><b data-cuenta="${p.precio}" data-dinero="1">${money(p.precio)}</b><span>al mes</span></p>
+          <ul>${[`${p.usos_mes} × ${s.nombre || "servicio"}`, p.extra, "Reservas desde tu celular"].filter(Boolean).map(t=>`<li>${IC.check}<span>${esc(t)}</span></li>`).join("")}</ul>
+          ${ahorro > 0 ? `<p class="pv-ahorro">Ahorras ${money(ahorro)} cada mes</p>` : ""}
+          <button class="lx-btn ${p.destacado ? "claro" : "borde"}" data-quieroplan="${p.id}">Pedir mi membresía</button>
+        </article>`; }).join("")}</div>` : ""}
+        <div class="pv-sellos" id="sellos">
+          <div class="pv-anim">
+            <p class="pv-kick"><i></i>Tarjeta de sellos</p>
+            ${pvTitulo("Cada visita", "suma", "h3")}
+            <p class="pv-txt">Al completar ${meta} sellos, ${esc((c.premio_texto || "tu siguiente corte va por la casa").toLowerCase())}.</p>
+            <ol class="pv-pasos">${["Reservas y vienes a tu cita.", "Al terminar, te cae el sello en el celular.", "Con la tarjeta llena, la cortesía se aplica sola."].map((t, i)=>`<li><span>${dos(i + 1)}</span><p>${t}</p></li>`).join("")}</ol>
+            <button class="lx-btn borde" data-go="mis-citas">Ver mi tarjeta</button>
+          </div>
+          <div class="pv-sellos-t pv-anim" data-esc="entra">${tarjetaMuestra()}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-sec" id="visitanos">
+      ${pvCab("05", "Visítanos", "Visítanos", "2.º nivel, NovaPlaza", "Retalhuleu. Sube al segundo nivel y busca el poste.")}
+      <div class="pv-visita">
+        <figure class="pv-foto"><img src="${FOTOS.sillas}" alt="Sillas de barbero de Prestige" loading="lazy"></figure>
+        <div class="pv-horario cl-rev">
+          <p class="pv-kick"><i></i>Horario</p>
+          ${dias.map(h=>`<p class="${h.dia_semana === hoy ? "hoy" : ""}"><span>${DIAS[h.dia_semana]}${h.dia_semana === hoy ? "<small>hoy</small>" : ""}</span><i aria-hidden="true"></i><b>${h.activo ? h12(h.hora_inicio) + " – " + h12(h.hora_fin) : "Cerrado"}</b></p>`).join("")}
+          <div class="pv-contacto">
+            ${c.maps_link ? `<a class="lx-btn borde" href="${esc(c.maps_link)}" target="_blank" rel="noopener">${IC.pin} Cómo llegar</a>` : ""}
+            ${c.whatsapp ? `<a class="lx-btn borde" href="${waLink(c.whatsapp, "Hola, tengo una consulta.")}" target="_blank" rel="noopener">${IC.wa} WhatsApp</a>` : ""}
+          </div>
+        </div>
+      </div>
+      ${productosActivos().length ? `<div class="pv-botica" id="productos">
+        <div class="pv-botica-cab"><p class="pv-kick"><i></i>Reuzel en la barbería</p><small>Apártalo y lo pagas en tu visita.</small></div>
+        <div class="pv-prods">${productosActivos().map((p, i)=>`<article class="pv-prod cl-rev" style="--i:${i}">
+          <div class="pv-prod-img">${p.foto_url ? `<img src="${esc(p.foto_url)}" alt="${esc(p.nombre)}" loading="lazy">` : IC.box}</div>
+          <h3>${esc(p.nombre.split(" · ")[0])}</h3><small>${esc(p.nombre.split(" · ")[1] || "")}</small>
+          <div class="pv-prod-pie"><b>${money(p.precio)}</b><a href="${waLink(c.whatsapp, "Hola, quiero apartar " + p.nombre + " para mi próxima visita.")}" target="_blank" rel="noopener">Apartar ${IC.arrowR}</a></div>
+        </article>`).join("")}</div>
+      </div>` : ""}
+    </section>
+
+    <section class="pv-final" data-esc="entra" data-k="1.1">
+      <div class="pv-final-foto" aria-hidden="true"><img src="${FOTOS.salon}" alt="" loading="lazy"></div>
+      <div class="pv-final-in pv-anim">
+        <p class="pv-kick"><i></i>Prestige Barbershop</p>
+        ${pvTitulo("Tu silla", "te espera", "h2")}
+        <div class="pv-acc">
+          <button class="lx-btn claro grande pv-luz" data-reservar>Reservar cita ${IC.arrowR}</button>
+          ${wa ? `<a class="lx-btn borde grande" href="${wa}" target="_blank" rel="noopener">${IC.wa} Escríbenos</a>` : ""}
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="lx-flota" id="lxFlota"><button class="lx-btn claro grande" data-reservar>Reservar cita ${IC.arrowR}</button></div>`;
+
+  app.onclick = e=>{
+    const r = e.target.closest("[data-carta]"); if(r){ const s = S.servicios.find(x=> String(x.id) === r.dataset.carta); if(s) iniciarReserva({servicio:s}); return; }
+    const cd = e.target.closest("[data-idia]"); if(cd){ S.cal.dia = cd.dataset.idia; refrescarEspaciosInicio(); return; }
+    const cm = e.target.closest("[data-imes]"); if(cm && !cm.disabled){ S.cal.dir = cm.dataset.imes > S.cal.mes ? "sig" : "ant"; S.cal.mes = cm.dataset.imes; refrescarEspaciosInicio(); return; }
+    const cb = e.target.closest("[data-ibarb]"); if(cb){ S.cal.barb = cb.dataset.ibarb ? Number(cb.dataset.ibarb) : null; S.cal.cambio = "barb"; refrescarEspaciosInicio(); return; }
+    const w = e.target.closest("#agenda [data-wait]"); if(w) abrirEspera(w.dataset.wait);
+  };
+  revelar(app);
+  pvMotor(app);
+  pvPasos();
+  pvRotador();
+  flotante(); avanceScroll();
+}
+
+function espaciosInicioHtml(){
+  if(!(S.barberos || []).length) return "";
+  const st = S.cal || (S.cal = {barb:null});
+  if(!st.dia || !diasVentana(VENTANA_DIAS).some(d=> d.iso === st.dia && d.disponible)) st.dia = diaConEspacios() || null;
+  if(!st.dia) return "";
+  if(!st.mes) st.mes = st.dia.slice(0, 7);
+  const conEsp = iso=> libresDelDia(iso, 45).some(x=> (!st.barb || x.barbero.id === st.barb) && x.horas.length);
+  const lista = libresMapa(st.dia, st.barb);
+  const bb = st.barb ? barberoDe(st.barb) : null;
+  return `<section class="pv-sec pv-agenda" id="agenda" aria-label="Calendario de espacios">
+    ${pvCab("03", "Reserva en línea", "Tu silla", "a un toque", "Los días con punto dorado tienen silla libre. Toca una hora y escoges tu servicio.")}
+    <div class="pv-agenda-in" data-esc="entra">
+      <div class="pv-agenda-cal pv-anim">${calMes({mes:st.mes, sel:st.dia, pref:"i", conEspacio:conEsp})}</div>
+      <div class="pv-agenda-h">
+        <div class="ag-cab"><p class="pv-kick"><i></i>${mayus(fmtFechaLarga(st.dia))}</p><h3><b>${lista.length || "Sin"}</b> ${lista.length === 1 ? "hora libre" : "horas libres"}</h3></div>
+        ${barbTabs(st.barb, "data-ibarb")}
+        <div class="pv-horas pv-anim">${lista.length ? franjasHtml(lista.map(x=> ({hora:x.hora, val:st.dia + "|" + x.bid + "|" + x.hora})), null, "data-espacio") : `<div class="ag-vacio"><p>No quedan espacios${bb ? " con " + esc(bb.nombre) : ""} este día.</p><button class="lx-enlace" data-wait="${st.dia}">Avísame si se libera uno ${IC.arrowR}</button></div>`}</div>
+      </div>
+    </div>
+  </section>`;
+}
+function refrescarEspaciosInicio(){
+  const e = $("#clEsp"); if(!e) return;
+  const y = window.scrollY, f = document.activeElement, clave = f && f.closest && f.closest("#clEsp") ? ["data-idia","data-imes","data-ibarb"].find(a=> f.hasAttribute(a)) : null, val = clave ? f.getAttribute(clave) : null;
+  const dir = S.cal && S.cal.dir;
+  if(S.cal){ S.cal.dir = null; S.cal.cambio = null; }
+  e.innerHTML = espaciosInicioHtml();
+  e.querySelectorAll(".cl-rev").forEach(n=> n.classList.add("in"));
+  e.querySelectorAll(".pv-anim").forEach(n=> n.classList.add("pv-ver", "pv-ya"));
+  pvIndices(e);
+  if(dir){ const g = e.querySelector(".cal-grid"); if(g) g.classList.add("pv-mes-" + dir); }
+  const h = e.querySelector(".pv-horas"); if(h){ h.classList.remove("pv-ya"); h.classList.add("pv-horas-nuevas"); }
+  window.scrollTo(0, y);
+  if(clave){ const n = e.querySelector(`[${clave}="${val}"]`); if(n && !n.disabled) n.focus({preventScroll:true}); }
+  pvMarcarToque(e);
+  pvToque = null;
+  pvEscenasLista();
+}
+
+let pvIO = null;
+function pvIndices(root){
+  $$(".cal-grid .cal-d, .cal-grid .cal-x", root).forEach((d, k)=> d.style.setProperty("--k", k));
+  $$(".ag-h button", root).forEach((d, k)=> d.style.setProperty("--k", Math.min(k, 24)));
+  $$(".pvh-h", root).forEach((d, k)=> d.style.setProperty("--k", Math.min(k, 16)));
+}
+function pvContar(el){
+  const fin = Number(el.dataset.cuenta), dec = Number(el.dataset.dec || 0), pre = el.dataset.pre || "", din = el.dataset.dinero;
+  const fmt = v=> din ? money(v) : pre + v.toFixed(dec);
+  if(REDUCED || !isFinite(fin)){ el.textContent = fmt(fin); return; }
+  const t0 = performance.now(), dur = 1400;
+  const paso = t=>{ const x = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - x, 4); el.textContent = fmt(din ? Math.round(fin * e) : fin * e); if(x < 1) requestAnimationFrame(paso); else el.textContent = fmt(fin); };
+  requestAnimationFrame(paso);
+}
+function pvMotor(app){
+  pvIndices(app);
+  if(pvIO) pvIO.disconnect();
+  const objetivos = [...$$(".pv-anim", app), ...$$("[data-cuenta]", app)];
+  if(!("IntersectionObserver" in window)){ objetivos.forEach(e=> e.classList.add("pv-ver")); }
+  else{
+    pvIO = new IntersectionObserver(ents=> ents.forEach(en=>{
+      if(!en.isIntersecting) return;
+      const el = en.target;
+      if(el.dataset.cuenta !== undefined){ if(!el.dataset.contado){ el.dataset.contado = "1"; pvContar(el); } }
+      else el.classList.add("pv-ver");
+      pvIO.unobserve(el);
+    }), {threshold:0, rootMargin:"0px 0px -4% 0px"});
+    objetivos.forEach(e=> pvIO.observe(e));
+  }
+  pvEscenasLista();
+}
+
+let pvEsc = [], pvFrases = [], pvPedido = 0, pvUltY = window.scrollY, pvVel = 0, pvRate = 1;
+const pvLim = v=> v < 0 ? 0 : v > 1 ? 1 : v;
+function pvAjustarHero(){
+  const w = $(".pv-esc-hero"); if(!w) return;
+  const h = w.querySelector(".pv-hero"), hin = w.querySelector(".pv-hero-in"), cif = w.querySelector(".pv-cifras");
+  const cs = getComputedStyle(h), cc = getComputedStyle(cif);
+  const alto = parseFloat(cs.paddingTop) + hin.offsetHeight + cif.offsetHeight + parseFloat(cc.marginTop) + 8;
+  w.classList.toggle("pv-sin-pin", alto > window.innerHeight);
+}
+function pvEscenasLista(){
+  pvAjustarHero();
+  pvEsc = $$("[data-esc]").map(el=> ({el, tipo:el.dataset.esc, k:Number(el.dataset.k) || .8, v:""}));
+  pvFrases = $$(".pv-frase").map(el=> ({el, pal:el.querySelector(".pv-frase-t").children, n:-1}));
+  if(REDUCED) pvFrases.forEach(f=> [...f.pal].forEach(s=> s.classList.add("on")));
+  pvPedir();
+}
+function pvPedir(){ if(!pvPedido) pvPedido = requestAnimationFrame(pvCuadro); }
+function pvCuadro(){
+  pvPedido = 0;
+  const y = window.scrollY, vh = window.innerHeight;
+  pvVel = pvVel * .85 + (y - pvUltY) * .15; pvUltY = y;
+  if(!REDUCED){
+    for(const s of pvEsc){
+      if(!s.el.isConnected) continue;
+      const r = s.el.getBoundingClientRect();
+      if(r.bottom < -vh * .5 || r.top > vh * 1.5) continue;
+      let v;
+      if(s.tipo === "pin"){ v = pvLim(-r.top / Math.max(r.height - vh, vh * .75)); s.el.style.setProperty("--p", v.toFixed(3)); }
+      else{ v = pvLim((vh - r.top) / (vh * s.k)); if(v.toFixed(3) !== s.v){ s.v = v.toFixed(3); s.el.style.setProperty("--e", s.v); } continue; }
+      if(s.el.classList.contains("pv-frase")){
+        const f = pvFrases.find(x=> x.el === s.el);
+        if(f){ const n = Math.round(pvLim(v * 1.2) * f.pal.length); if(n !== f.n){ f.n = n; for(let i = 0; i < f.pal.length; i++) f.pal[i].classList.toggle("on", i < n); } }
+      }
+    }
+  }
+  pvCinta();
+  pvHeaderListo(y);
+  flotante();
+  if(Math.abs(pvVel) > .3 || Math.abs(pvRate - 1) > .02) pvPedir();
+}
+function pvCinta(){
+  const c = $(".pv-cinta-in");
+  if(!c || REDUCED || !c.getAnimations) return;
+  const a = c.getAnimations()[0]; if(!a) return;
+  const meta = 1 + Math.min(6, Math.abs(pvVel) / 6) * (pvVel < 0 ? -1.6 : 1);
+  pvRate += (meta - pvRate) * .08;
+  if(Math.abs(pvRate - 1) < .02) pvRate = 1;
+  if(Math.abs(pvRate - a.playbackRate) > .01) a.playbackRate = pvRate;
+}
+window.addEventListener("scroll", pvPedir, {passive:true});
+window.addEventListener("resize", ()=>{ pvAjustarHero(); pvPedir(); }, {passive:true});
+
+function flotante(){
+  const f = $("#lxFlota"), h = $(".pv-esc-hero") || $(".lx-hero");
+  if(!f || !h) return;
+  const vh = window.innerHeight, fijo = Math.max(0, h.offsetHeight - vh);
+  f.classList.toggle("ver", window.scrollY > Math.max(fijo * .75, vh * .6));
+}
+
+let pvHdrY = 0, pvHdrAbajo = 0, pvHdrArriba = 0;
+function pvHeaderListo(y){
+  const h = $("#hdr"); if(!h) return;
+  const dy = y - pvHdrY; pvHdrY = y;
+  const quieto = REDUCED || y < 400 || document.body.classList.contains("menu-open") || h.contains(document.activeElement) || ($("#sheetRoot") && $("#sheetRoot").classList.contains("on"));
+  if(quieto){ pvHdrAbajo = pvHdrArriba = 0; h.classList.remove("pv-oculto"); return; }
+  if(dy > 0){ pvHdrAbajo += dy; pvHdrArriba = 0; } else if(dy < 0){ pvHdrArriba -= dy; pvHdrAbajo = 0; }
+  if(pvHdrAbajo > 80) h.classList.add("pv-oculto");
+  else if(pvHdrArriba > 24) h.classList.remove("pv-oculto");
+}
+document.addEventListener("focusin", e=>{ if(e.target.closest && e.target.closest("#hdr")) $("#hdr").classList.remove("pv-oculto"); });
+
+let pvPasosIO = null;
+function pvPasos(){
+  const lis = $$(".pv-pasos li"); if(!lis.length) return;
+  if(REDUCED || !("IntersectionObserver" in window)){ lis.forEach(l=> l.classList.add("pv-on")); return; }
+  if(pvPasosIO) pvPasosIO.disconnect();
+  pvPasosIO = new IntersectionObserver(es=> es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("pv-on"); pvPasosIO.unobserve(e.target); } }), {rootMargin:"-30% 0px -40% 0px"});
+  lis.forEach(l=> pvPasosIO.observe(l));
+}
+
+let pvRotT = 0;
+function pvRotador(){
+  clearInterval(pvRotT);
+  const em = $(".pv-final .pv-h2 em");
+  if(!em || em.querySelector(".pv-rot")) return;
+  const palabras = ["te espera", "está lista", "es tuya"];
+  em.innerHTML = `<span class="pv-rot">${palabras.map((p, i)=>`<span class="${i ? "" : "on"}">${p}</span>`).join("")}</span>`;
+  if(REDUCED) return;
+  const sp = [...em.querySelectorAll(".pv-rot>span")];
+  let i = 0;
+  pvRotT = setInterval(()=>{
+    if(!em.isConnected){ clearInterval(pvRotT); return; }
+    if(document.hidden) return;
+    const r = em.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) return;
+    const v = sp[i]; i = (i + 1) % sp.length;
+    v.classList.add("sale"); v.classList.remove("on"); sp[i].classList.add("on");
+    setTimeout(()=> v.classList.remove("sale"), 600);
+  }, 2800);
+}
+
+let pvToque = null;
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-wsrv],[data-wbarb2],[data-wdia],[data-wmes],[data-whora2],[data-idia],[data-imes],[data-ibarb],[data-wextra]");
+  if(!t){ pvToque = null; return; }
+  const at = [...t.attributes].find(a=> /^data-(wsrv|wbarb2|wdia|wmes|whora2|idia|imes|ibarb|wextra)$/.test(a.name));
+  pvToque = at ? {n:at.name, v:at.value} : null;
+}, true);
+function pvMarcarToque(root){
+  if(!pvToque || REDUCED) return;
+  const el = root.querySelector(`[${pvToque.n}="${CSS.escape(pvToque.v)}"]`);
+  if(el && pvToque.n !== "data-wmes" && pvToque.n !== "data-imes"){ el.classList.remove("pv-pop"); void el.offsetWidth; el.classList.add("pv-pop"); }
+}
+function pvRueda(el){
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodos = []; while(walker.nextNode()) if(/Q\s?\d/.test(walker.currentNode.nodeValue)) nodos.push(walker.currentNode);
+  nodos.forEach(n=>{
+    const frag = document.createElement("span");
+    frag.innerHTML = n.nodeValue.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]).replace(/Q\s?[\d,]+(\.\d+)?/g, m=>{
+      const ch = [...m]; let k = ch.filter(c=> /\d/.test(c)).length;
+      return `<span class="pv-rueda">${ch.map(c=> /\d/.test(c) ? `<i class="d" style="--r:${--k}">${c}</i>` : `<i>${c === " " ? "&nbsp;" : c}</i>`).join("")}</span>`;
+    });
+    n.replaceWith(...frag.childNodes);
+  });
+}
+
+function pvMenuServicios(){
+  const b = S.booking, sel = id=> b.items.some(it=> it.servicio.id === id);
+  const prin = serviciosPrincipales(), extras = serviciosExtras();
+  const estrella = prin.reduce((a, x)=> !a || Number(x.precio) > Number(a.precio) ? x : a, null);
+  const resto = prin.filter(x=> x !== estrella);
+  const grupos = [];
+  resto.forEach(x=>{ const c = x.categoria || "Servicios"; let g = grupos.find(y=> y.c === c); if(!g){ g = {c, l:[]}; grupos.push(g); } g.l.push(x); });
+  const toggle = on=> `<span class="pvs-add" aria-hidden="true">${on ? IC.check : IC.plus}</span>`;
+  let n = 0;
+  const fila = x=>{ n++; const on = sel(x.id); return `<button type="button" class="pvs-fila${on ? " on" : ""}" data-wsrv="${x.id}" aria-pressed="${on}" style="--i:${n}" title="${on ? "Quita" : "Agrega"} ${esc(x.nombre)} a tu orden">
+      <span class="pvs-foto" aria-hidden="true">${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="" decoding="async">` : ""}<span class="pvs-num">${String(n).padStart(2, "0")}</span></span>
+      <span class="pvs-c">
+        <span class="pvs-l"><b>${esc(x.nombre)}</b><i aria-hidden="true"></i><em>${money(x.precio)}</em></span>
+        <small>${esc(x.descripcion || "")}</small>
+        <span class="pvs-dur">${IC.clock}${durTxt(x.duracion_minutos)}</span>
+      </span>
+      ${toggle(on)}
+    </button>`; };
+  const items = b.items, dur = sumaDuracion(items), tot = sumaPrecio(items);
+  const eOn = estrella && sel(estrella.id);
+  return `<div class="pvs">
+    <div class="pvs-menu">
+      ${estrella ? `<button type="button" class="pvs-dest${eOn ? " on" : ""}" data-wsrv="${estrella.id}" aria-pressed="${eOn}" title="${eOn ? "Quita" : "Agrega"} ${esc(estrella.nombre)} a tu orden">
+        <span class="pvs-d-foto" aria-hidden="true"><img src="${esc(estrella.foto_url || FOTOS.herramientas)}" alt=""></span>
+        <span class="pvs-d-in">
+          <span class="pvs-chip">${IC.star} La más completa</span>
+          <b class="pvs-d-n">${esc(estrella.nombre)}</b>
+          <small>${esc(estrella.descripcion || "")}</small>
+          <span class="pvs-d-pie"><span class="pvs-dur">${IC.clock}${durTxt(estrella.duracion_minutos)}</span><em>${money(estrella.precio)}</em><span class="pvs-d-btn">${eOn ? IC.check + " En tu orden" : IC.plus + " Agregar"}</span></span>
+        </span>
+      </button>` : ""}
+      ${grupos.map(g=> `<div class="pvs-grupo">${grupos.length > 1 ? `<p class="pvs-gt">${esc(g.c)}</p>` : ""}<div class="pvs-lista">${g.l.map(fila).join("")}</div></div>`).join("")}
+      ${extras.length ? `<div class="pvs-extras">
+        <p class="pvs-et"><span>Para completar</span><small>Opcional · se suman a tu servicio</small></p>
+        <div class="pvs-ex">${extras.map(x=>{ const on = sel(x.id); return `<button type="button" class="pvs-x${on ? " on" : ""}" data-wsrv="${x.id}" aria-pressed="${on}" title="${on ? "Quita" : "Suma"} ${esc(x.nombre)}">${x.foto_url ? `<span class="pvs-x-foto" aria-hidden="true"><img src="${esc(x.foto_url)}" alt="" decoding="async"></span>` : ""}<span class="pvs-x-t"><b>${esc(x.nombre)}</b><small>+ ${money(x.precio)}</small></span>${toggle(on)}</button>`; }).join("")}</div>
+      </div>` : ""}
+      <p class="pvs-nota">${IC.check}<span>Todo incluye bebida de cortesía. Pagas en la barbería al terminar.</span></p>
+    </div>
+    <aside class="pvs-orden" aria-live="polite">
+      <div class="pvs-o-cab"><img src="${LOGO}" alt=""><p>Tu orden</p></div>
+      ${items.length ? `<ul class="pvs-o-lista">${items.map(it=> `<li><span>${esc(it.servicio.nombre)}</span><b>${money(it.servicio.precio)}</b></li>`).join("")}</ul>
+        <div class="pvs-o-tot"><span>${IC.clock}${durTxt(dur)}</span><div><small>Total</small><b>${money(tot)}</b></div></div>` : `<p class="pvs-o-vacio">Toca un servicio para agregarlo. Aquí ves lo que llevas y cuánto es.</p>`}
+    </aside>
+  </div>`;
+}
+const pvWizardBase = renderWizard;
+let pvBarraTxt = "";
+renderWizard = function(app){
+  const antes = S.lastStep || 0, mesAntes = S.booking && S.booking.calMes;
+  pvWizardBase.apply(this, arguments);
+  const r = app.querySelector(".cl-res"); if(!r) return;
+  if(S.wizardStep === 1){ const wb = app.querySelector("#wBody"); if(wb) wb.innerHTML = pvMenuServicios(); r.classList.add("pv-res-menu"); }
+  if(r.classList.contains("entra")) r.classList.add(S.wizardStep >= antes ? "pv-paso-sig" : "pv-paso-ant");
+  pvBarberos(app);
+  pvIndices(app);
+  const g = app.querySelector(".cal-grid");
+  if(g && pvToque && pvToque.n === "data-wmes" && mesAntes) g.classList.add(S.booking.calMes > mesAntes ? "pv-mes-sig" : "pv-mes-ant");
+  if(pvToque && /data-(wdia|wbarb2|wsrv)/.test(pvToque.n)){ const a = app.querySelector(".ag, .pvh"); if(a) a.classList.add("pv-cascada"); }
+  pvMarcarToque(app);
+  const bi = app.querySelector(".cl-barra-i");
+  if(bi){ const t = bi.textContent; if(pvBarraTxt && t !== pvBarraTxt){ bi.classList.add("pv-cambia"); if(!REDUCED) pvRueda(bi); } pvBarraTxt = t; }
+  pvToque = null;
+};
+
+function h12n(t){ const [h, m] = hhmm(t).split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")}`; }
+function h12s(t){ return Number(hhmm(t).split(":")[0]) < 12 ? "a. m." : "p. m."; }
+function h12(t){ return t ? `${h12n(t)} ${h12s(t)}` : ""; }
+function h12b(t){ return `${h12n(t)}<small class="pv-ampm">${h12s(t)}</small>`; }
+franjasHtml = function(lista, sel, attr){
+  const porHora = new Map();
+  lista.forEach(x=>{ const h = Number(hhmm(x.hora).split(":")[0]); if(!porHora.has(h)) porHora.set(h, []); porHora.get(h).push(x); });
+  const horas = [...porHora.keys()].sort((a, b)=> a - b);
+  const hSel = sel ? Number(hhmm(sel).split(":")[0]) : null;
+  const mins = [...new Set(lista.map(x=> Number(hhmm(x.hora).split(":")[1])))].sort((a, b)=> a - b);
+  let paso = 60; mins.forEach((m, i)=>{ if(i && m - mins[i - 1] < paso) paso = m - mins[i - 1]; }); if(mins.length === 1) paso = mins[0] ? Math.min(mins[0], 30) : 60; if(!(paso > 0) || 60 % paso) paso = 15;
+  const cuartos = Array.from({length:60 / paso}, (_, i)=> i * paso);
+  const G = [["Mañana", h=> h < 12], ["Tarde", h=> h >= 12 && h < 18], ["Noche", h=> h >= 18]];
+  const etH = h=> `${(h % 12) || 12}<small>${h < 12 ? "a. m." : "p. m."}</small>`;
+  const panel = h=> `<div class="pvh-m" data-pvh-m="${h}"${h === hSel ? "" : " hidden"}>
+      <p class="pvh-paso"><span>2</span>¿A qué minuto? · ${(h % 12) || 12} ${h < 12 ? "a. m." : "p. m."}</p>
+      <div class="pvh-ms" style="--n:${cuartos.length}">${cuartos.map(mm=>{ const x = porHora.get(h).find(y=> Number(hhmm(y.hora).split(":")[1]) === mm), t = `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`; return x ? `<button type="button" class="pvh-min${x.hora === sel ? " on" : ""}" ${attr}="${x.val}" aria-pressed="${x.hora === sel}" title="Escoge las ${h12(x.hora)}"><b>:${String(mm).padStart(2, "0")}</b><small>${x.hora === sel ? "Elegida" : h12(x.hora)}</small></button>` : `<span class="pvh-min no" title="Las ${h12(t)} ya están ocupadas"><b>:${String(mm).padStart(2, "0")}</b><small>Ocupada</small></span>`; }).join("")}</div>
+    </div>`;
+  return `<div class="pvh">
+    <p class="pvh-paso"><span>1</span>Escoge la hora</p>
+    <div class="pvh-grupos">${G.map(([n, f])=>{ const hs = horas.filter(f); return hs.length ? `<div class="pvh-g"><p class="pvh-gt">${n}</p><div class="pvh-hs">${hs.map(h=> `<button type="button" class="pvh-h${h === hSel ? " on" : ""}" data-pvh="${h}" aria-pressed="${h === hSel}" aria-expanded="${h === hSel}" title="Muestra aquí abajo los minutos libres de las ${(h % 12) || 12} ${h < 12 ? "a. m." : "p. m."}"><b>${etH(h)}</b><span>${porHora.get(h).length} ${porHora.get(h).length === 1 ? "libre" : "libres"}</span></button>`).join("")}</div><div class="pvh-mins"${hs.includes(hSel) ? "" : " hidden"}>${hs.map(panel).join("")}</div></div>` : ""; }).join("")}</div>
+    ${hSel === null ? `<p class="pvh-ayuda">Toca una hora y sus minutos salen justo debajo.</p>` : ""}
+  </div>`;
+};
+function pvhAcomodar(caja){
+  const b = caja.querySelector(".pvh-h.on"); if(!b) return;
+  const cont = b.closest(".pvh-g") && b.closest(".pvh-g").querySelector(".pvh-mins"); if(!cont || cont.hidden) return;
+  const fila = [...b.parentElement.querySelectorAll(".pvh-h")].filter(x=> x.offsetTop === b.offsetTop);
+  const ult = fila[fila.length - 1];
+  if(ult.nextElementSibling !== cont) ult.after(cont);
+  cont.style.setProperty("--x", `${Math.round(b.getBoundingClientRect().left + b.offsetWidth / 2 - cont.getBoundingClientRect().left)}px`);
+}
+addEventListener("resize", ()=> document.querySelectorAll(".pvh").forEach(pvhAcomodar));
+new MutationObserver(ls=>{ if(ls.some(l=> [...l.addedNodes].some(n=> n.nodeType === 1 && (n.matches(".pvh") || n.querySelector(".pvh"))))) requestAnimationFrame(()=> document.querySelectorAll(".pvh").forEach(pvhAcomodar)); }).observe(document.documentElement, {childList:true, subtree:true});
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-pvh]"); if(!b) return;
+  const caja = b.closest(".pvh"); if(!caja) return;
+  e.stopPropagation();
+  const h = b.dataset.pvh;
+  caja.querySelectorAll("[data-pvh]").forEach(x=>{ const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); x.setAttribute("aria-expanded", on); });
+  let abierto = null;
+  caja.querySelectorAll("[data-pvh-m]").forEach(x=>{ const on = x.dataset.pvhM === h; x.hidden = !on; if(on){ abierto = x; if(!REDUCED){ x.classList.remove("pvh-entra"); void x.offsetWidth; x.classList.add("pvh-entra"); } } });
+  caja.querySelectorAll(".pvh-mins").forEach(x=> x.hidden = !(abierto && x.contains(abierto)));
+  pvhAcomodar(caja);
+  const ay = caja.querySelector(".pvh-ayuda"); if(ay) ay.remove();
+  if(abierto) requestAnimationFrame(()=> abierto.scrollIntoView({block:"nearest", behavior: REDUCED ? "auto" : "smooth"}));
+}, true);
+function pvMin(t){ const [h, m] = hhmm(t).split(":").map(Number); return (h || 0) * 60 + (m || 0); }
+function pvFalta(c){
+  const d = parseIso(c.fecha), m = pvMin(c.hora_inicio); d.setHours(Math.floor(m / 60), m % 60, 0, 0);
+  const min = Math.round((d - new Date()) / 60000), hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const dias = Math.round((parseIso(c.fecha) - hoy) / 86400000);
+  if(min <= 0) return "Es ahora: te estamos esperando";
+  if(dias === 0){ const h = Math.floor(min / 60), r = min % 60; return `Hoy, en ${h ? h + " h " : ""}${r ? r + " min" : ""}`.trim(); }
+  if(dias === 1) return `Mañana a las ${h12(c.hora_inicio)}`;
+  return `En ${dias} días · ${DIAS[parseIso(c.fecha).getDay()]} a las ${h12(c.hora_inicio)}`;
+}
+function pvCodigo(c){
+  const id = String(c.citaId || (c.visita && c.visita.id) || "");
+  const n = /^\d+$/.test(id) ? id.padStart(4, "0") : id.replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
+  return "PB-" + (n || "0000");
+}
+renderConfirmacion = function(app){
+  const c = S.lastCita; if(!c) return go("inicio", {replace:true});
+  const cfg = S.config, d = parseIso(c.fecha);
+  const nombres = c.items.map(it=> it.servicio.nombre).join(" + ");
+  const total = c.items.reduce((t, it)=> t + (Number(it.servicio.precio) || 0), 0), desde = c.items.some(it=> esDesde(it.servicio));
+  const dur = Math.max(0, pvMin(c.hora_fin) - pvMin(c.hora_inicio));
+  const durTxt = dur >= 60 ? `${Math.floor(dur / 60)} h${dur % 60 ? " " + (dur % 60) + " min" : ""}` : `${dur} min`;
+  const cod = pvCodigo(c), b = c.barbero;
+  const wa = waLink(cfg.whatsapp, `Hola, soy ${c.cliente.nombre}. Acabo de reservar ${nombres} el ${fmtFechaLarga(c.fecha)} a las ${h12(c.hora_inicio)}${b ? " con " + b.nombre : ""}. Código ${cod}.`);
+  const benef = c.membresia ? `<p class="pvc-benef">${IC.check}<span>Se descuenta de tu membresía «${esc(c.membresia)}»</span></p>` : c.descuento_pct ? `<p class="pvc-benef">${IC.gift}<span>Primera visita: ${c.descuento_pct} % menos en tu corte</span></p>` : "";
+  app.innerHTML = `<div class="cl-pag cl-conf pv-conf">
+    <header class="pvc-cab">
+      <span class="pvc-sello" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37.5 19"/></svg></span>
+      <p class="cl-mini">Reserva confirmada</p>
+      <h1 class="cl-h2">Tu silla está <em>lista, ${esc(primerNombre(c.cliente.nombre))}</em></h1>
+      <p class="pvc-falta">${IC.clock || ""}<span>${esc(pvFalta(c))}</span></p>
+    </header>
+    <div class="pvc-grid">
+      <article class="pvc-ticket" aria-label="Tu boleto de cita">
+        <div class="pvc-t-foto"><img src="${FOTOS.sillas}" alt="" aria-hidden="true"><img class="pvc-t-logo" src="${LOGO}" alt="Prestige Barbershop"></div>
+        <div class="pvc-t-cuando">
+          <div class="pvc-dia"><small>${esc(mayus(DIAS[d.getDay()]))}</small><b>${String(d.getDate()).padStart(2, "0")}</b><span>${esc(MESES[d.getMonth()].slice(0, 3).toUpperCase())}</span></div>
+          <div class="pvc-hora"><b>${h12b(c.hora_inicio)}</b><span>a ${h12(c.hora_fin)} · ${durTxt}</span></div>
+        </div>
+        <dl class="pvc-datos">
+          <div><dt>Servicio</dt><dd>${esc(nombres)}</dd></div>
+          <div><dt>Barbero</dt><dd class="pvc-barb">${b && b.foto_url ? `<img src="${esc(b.foto_url)}" alt="">` : ""}${b ? esc(b.nombre) : "El primero libre"}</dd></div>
+          <div><dt>Dónde</dt><dd>2.º nivel, NovaPlaza</dd></div>
+          <div><dt>${c.membresia ? "Pago" : "Total"}</dt><dd class="pvc-total">${c.membresia ? "Membresía" : total > 0 ? (desde ? "Desde " : "") + money(total) : "A cotizar"}</dd></div>
+        </dl>
+        ${benef}
+        <div class="pvc-corte" aria-hidden="true"></div>
+        <div class="pvc-talon">
+          <div><small>Código de tu cita</small><b>${cod}</b></div>
+          <button type="button" class="pvc-copiar" data-copiar="${cod}" title="Copia el código de tu cita para mostrarlo en recepción">${IC.copy}<span>Copiar</span></button>
+        </div>
+      </article>
+      <aside class="pvc-lado">
+        <h2 class="pvc-h">Qué sigue</h2>
+        <ol class="pvc-pasos">
+          <li><i>01</i><div><b>Guárdala en tu calendario</b><span>Así te llega el aviso a tiempo.</span>
+            <div class="pvc-cal"><a class="cl-btn linea" href="${gcalLink(c, nombres)}" target="_blank" rel="noopener" title="Abre Google Calendar con tu cita lista para guardar">${IC.cal} Google</a><a class="cl-btn linea" href="${icsHref(c, nombres)}" download="cita-prestige.ics" title="Baja el archivo de la cita para el calendario de tu iPhone o Mac">${IC.apple} Apple</a></div></div></li>
+          <li><i>02</i><div><b>Llega 5 minutos antes</b><span>${esc(cfg.direccion || "2.º nivel, NovaPlaza · Retalhuleu")}. Muestra tu código en recepción.</span>
+            ${cfg.maps_link ? `<a class="pvc-link" href="${esc(cfg.maps_link)}" target="_blank" rel="noopener" title="Abre el mapa hasta la barbería">${IC.pin} Cómo llegar</a>` : ""}</div></li>
+          <li><i>03</i><div><b>Siéntate y relájate</b><span>Tu bebida de cortesía te espera. Pagas en la barbería al terminar.</span></div></li>
+        </ol>
+        <div class="pvc-acc">
+          <button class="cl-btn oro" data-go="mis-citas" title="Abre tu cuenta: tus citas, tu tarjeta de sellos y tu membresía">Ver mi cuenta</button>
+          ${wa ? `<a class="cl-btn linea" href="${wa}" target="_blank" rel="noopener" title="Abre WhatsApp con el mensaje de tu cita ya escrito">${IC.wa} Avisar por WhatsApp</a>` : ""}
+        </div>
+        <p class="cl-nota">¿Cambio de planes? Mueve o cancela tu cita desde «Mi cuenta» hasta ${horasCambio()} horas antes.</p>
+      </aside>
+    </div>
+  </div>`;
+  const cp = app.querySelector(".pvc-copiar");
+  if(cp) cp.addEventListener("click", ()=>{
+    const t = cp.dataset.copiar, ok = ()=>{ cp.classList.add("ok"); cp.querySelector("span").textContent = "Copiado"; setTimeout(()=>{ cp.classList.remove("ok"); cp.querySelector("span").textContent = "Copiar"; }, 1800); };
+    if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok, ()=> toast(t)); else toast(t);
+  });
+};
+
+function pvBarbFoto(nombre){ const b = (S.barberos || []).find(x=> x.nombre === nombre); return b && b.foto_url ? b.foto_url : ""; }
+let pvRelojT = 0;
+function pvRelojes(){
+  const els = $$(".pvm-reloj[data-hasta]");
+  if(!els.length){ clearInterval(pvRelojT); pvRelojT = 0; return; }
+  els.forEach(el=>{
+    let ms = Math.max(0, new Date(el.dataset.hasta) - new Date());
+    const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60, sg = Math.floor(ms / 1000) % 60;
+    const v = d ? [[d, d === 1 ? "día" : "días"], [h, "h"], [m, "min"]] : [[h, "h"], [m, "min"], [sg, "seg"]];
+    el.innerHTML = v.map(([n, t])=> `<span><b>${String(n).padStart(2, "0")}</b><small>${t}</small></span>`).join("");
+  });
+}
+function pvAnillo(n, meta){
+  const r = 54, L = 2 * Math.PI * r, seg = L / meta, gap = meta > 14 ? 2 : 4;
+  return `<svg class="pvm-anillo" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="pvmOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="pvm-st1"/><stop offset=".5" class="pvm-st2"/><stop offset="1" class="pvm-st3"/></linearGradient></defs>${Array.from({length:meta}, (_, i)=> `<circle cx="64" cy="64" r="${r}" class="${i < n ? "on" : ""}" style="--i:${i};stroke-dasharray:${(seg - gap).toFixed(2)} ${(L - seg + gap).toFixed(2)};stroke-dashoffset:${(-i * seg).toFixed(2)}"/>`).join("")}</svg>`;
+}
+renderMisCitas = function(app){
+  const l0 = leerLocal();
+  if(l0.telefono && !S.omitirAuto && !S.misCitasRefrescando){
+    S.misCitasRefrescando = true;
+    if(!S.cliente) app.innerHTML = `<div class="cl-pag pv-cuenta"><div class="pvm-cargando"><p class="cl-mini">Mi cuenta</p><h1 class="cl-h2">Un <em>momento…</em></h1></div></div>`;
+    buscarCliente(l0.telefono, true).finally(()=>{ S.misCitasRefrescando = false; S.omitirAuto = true; if(S.route === "mis-citas") renderMisCitas($("#app")); });
+    if(!S.cliente) return;
+  }
+  if(!S.cliente){
+    app.innerHTML = `<div class="cl-pag pv-cuenta pvm-entrar">
+      <div class="pvm-ent-foto" aria-hidden="true"><img src="${FOTOS.salon}" alt=""></div>
+      <div class="pvm-ent-caja">
+        <img class="pvm-ent-logo" src="${LOGO}" alt="Prestige Barbershop">
+        <p class="cl-mini">Mi cuenta</p>
+        <h1 class="cl-h2">Tus citas, tu tarjeta <em>y tu membresía</em></h1>
+        <p class="cl-lead">Escribe el WhatsApp con el que reservaste. Nada de contraseñas.</p>
+        <div class="cl-campo"><label for="mcTel">WhatsApp</label><input id="mcTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 5555 1234" value="${esc(l0.telefono || "")}"></div>
+        <button class="cl-btn oro ancho" id="mcGo" title="Busca tus citas con este número (Enter)">Entrar</button>
+        <p class="cl-nota">¿Primera vez? <button class="cl-link" data-reservar title="Abre la reserva para escoger servicio, barbero y hora">Reserva aquí</button> · Para probar la demo usa <b>5555 1234</b>.</p>
+      </div>
+    </div>`;
+    const ir = ()=> buscarCliente($("#mcTel").value);
+    $("#mcGo").onclick = ir; $("#mcTel").onkeydown = e=>{ if(e.key === "Enter") ir(); };
+    return;
+  }
+  const cl = S.cliente, hoy = isoDate(new Date()), cfg = S.config;
+  const grupos = agruparCitas(S.citasCliente);
+  const prox = grupos.filter(g=> g.estado === "confirmada" && g.fecha >= hoy).sort((a,b)=> (a.fecha + a.hora_inicio).localeCompare(b.fecha + b.hora_inicio));
+  const hechas = grupos.filter(g=> g.estado === "completada").sort((a,b)=> b.fecha.localeCompare(a.fecha));
+  const m = S.membresiaCliente, meta = Number(cfg.puntos_para_premio) || 10, pts = Number(cl.puntos_actuales) || 0;
+  const enCiclo = pts >= meta ? meta : pts % meta, premios = Math.floor(pts / meta), faltan = meta - enCiclo;
+  const hr = new Date().getHours(), saludo = hr < 12 ? "Buenos días" : hr < 19 ? "Buenas tardes" : "Buenas noches";
+  const nivel = m ? "Círculo Prestige" : hechas.length >= 10 ? "Cliente frecuente" : "Cliente Prestige";
+  const nb = g=> (S.citasCliente.find(x=> x.visita_id === g.key && x.barberos) || {}).barberos;
+  const totalG = g=> g.items.reduce((t, it)=> t + (Number(it.precio) || 0), 0);
+  const p0 = prox[0];
+  const cuenta = {};
+  [...hechas, ...prox].forEach(g=>{ const b = nb(g); if(b && b.nombre) cuenta[b.nombre] = (cuenta[b.nombre] || 0) + (g.estado === "completada" ? 1 : 0); });
+  const favN = Object.keys(cuenta).sort((x, y)=> cuenta[y] - cuenta[x])[0];
+  const favB = favN ? (S.barberos || []).find(x=> x.nombre === favN) : null, favC = favN ? cuenta[favN] : 0;
+  const boleto = g=>{
+    const d = parseIso(g.fecha), pc = puedeCambiar(g), b = nb(g), foto = b ? pvBarbFoto(b.nombre) : "", t = totalG(g);
+    const dur = Math.max(0, pvMin(g.hora_fin) - pvMin(g.hora_inicio)), cod = pvCodigo({citaId:g.key});
+    return `<article class="pvm-boleto${g.confirmo ? " ok" : ""}" aria-label="Cita del ${esc(fmtFechaLarga(g.fecha))}">
+      <div class="pvm-b-talon">
+        <small>${esc(mayus(DIAS[d.getDay()]))}</small><b>${String(d.getDate()).padStart(2, "0")}</b><span>${esc(MESES[d.getMonth()].slice(0, 3).toUpperCase())}</span>
+        <button type="button" class="pvm-b-cod" data-mcqr="${g.key}" title="Muestra el código QR de tu cita para enseñarlo en recepción">${IC.qr}<span>${cod}</span></button>
+      </div>
+      <div class="pvm-b-cuerpo">
+        <div class="pvm-b-fila">
+          <span class="pvm-b-falta"><i aria-hidden="true"></i>${esc(pvFalta(g))}</span>
+          <span class="pvm-estado ${g.confirmo ? "ok" : ""}">${g.confirmo ? IC.check + " Confirmada" : "Falta confirmar"}</span>
+        </div>
+        <div class="pvm-b-medio">
+          <div class="pvm-b-hora"><b>${h12b(g.hora_inicio)}</b><span>a ${h12(g.hora_fin)}${dur ? `<br>${dur} min` : ""}</span></div>
+          <div class="pvm-reloj" data-hasta="${g.fecha}T${hhmm(g.hora_inicio)}:00" aria-label="Tiempo que falta para tu cita"></div>
+        </div>
+        <h3 class="pvm-b-srv">${esc(nombresGrupo(g))}</h3>
+        <div class="pvm-b-pie">
+          <div class="pvm-b-barb">${foto ? `<img src="${esc(foto)}" alt="">` : `<span class="pvm-b-ini">${IC.scissors}</span>`}<div><small>Tu barbero</small><b>${b ? esc(b.nombre) : "El primero libre"}</b></div></div>
+          ${t > 0 ? `<div class="pvm-b-total"><small>Total</small><b>${money(t)}</b></div>` : ""}
+        </div>
+        <div class="pvm-b-acc">
+          ${g.confirmo ? "" : `<button class="cl-btn oro" data-mcconf="${g.key}" title="Le avisa a la barbería que sí vienes">${IC.check} Confirmar asistencia</button>`}
+          ${pc ? `<button class="cl-btn linea chico" data-mcmov="${g.key}" title="Abre los horarios libres para mover esta cita">Cambiar hora</button><button class="cl-link rojo" data-mccan="${g.key}" title="Pregunta antes de cancelar y deja el espacio libre">Cancelar</button>` : `<p class="pvm-aviso">${IC.clock} Faltan menos de ${horasCambio()} h: para cambiarla escríbenos por WhatsApp.</p>`}
+        </div>
+      </div>
+    </article>`;
+  };
+  const wa = waLink(cfg.whatsapp, `Hola, soy ${cl.nombre}. Quiero consultar sobre mi cita.`);
+  const extras = [
+    cfg.referidos_activo && cl.codigo_referido ? `<article class="pvm-lujo">
+      <span class="pvm-l-ic">${IC.gift}</span>
+      <h3 class="pvm-l-t">Invita a un amigo</h3>
+      <p class="pvm-l-s">Pásale tu código. Cuando venga, los dos ganan.</p>
+      <div class="pvm-codigo"><b>${esc(cl.codigo_referido)}</b><button class="pvm-copiar" id="mcCopy" title="Copia tu código para mandarlo por WhatsApp">${IC.copy}<span>Copiar</span></button></div>
+    </article>` : "",
+    cl.tiene_cumple ? "" : `<article class="pvm-lujo">
+      <span class="pvm-l-ic">${IC.cal}</span>
+      <h3 class="pvm-l-t">Tu cumpleaños <small>opcional</small></h3>
+      <p class="pvm-l-s">Ese mes te tenemos un detalle de la casa.</p>
+      <div class="cl-cumple">${selectCumple("mcCumD","mcCumM")}<button class="pvm-copiar" id="mcCumOk" title="Guarda tu día y mes de cumpleaños">${IC.check}<span>Guardar</span></button></div>
+    </article>`,
+  ].filter(Boolean).join("");
+  app.innerHTML = `<div class="cl-pag cl-cuenta pv-cuenta">
+    <div class="cl-pag-top"><button class="cl-volver" data-go="inicio" title="Regresa a la página de inicio">${IC.arrowL}<span>Inicio</span></button></div>
+
+    <header class="pvm-hero">
+      <img class="pvm-h-foto" src="${FOTOS.sillas}" alt="" aria-hidden="true">
+      <span class="pvm-h-marco" aria-hidden="true"></span>
+      <div class="pvm-h-top"><img src="${LOGO}" alt="Prestige Barbershop"><span class="pvm-nivel">${IC.star}<span>${nivel}</span></span></div>
+      <div class="pvm-h-txt">
+        <p class="pvm-h-saludo">${saludo}</p>
+        <h1 class="pvm-nombre"><span>${esc(primerNombre(cl.nombre))}</span><em>${p0 ? "tu silla te espera" : hechas.length ? "qué gusto verte" : "bienvenido a la casa"}</em></h1>
+        <p class="pvm-h-sub">${p0 ? `${IC.clock}<span>Próxima cita: <b>${esc(pvFalta(p0))}</b></span>` : hechas.length ? `${IC.scissors}<span>Tu último corte fue el ${esc(fmtFecha(hechas[0].fecha))}</span>` : `${IC.scissors}<span>Tu primera silla te espera</span>`}</p>
+      </div>
+      ${cfg.fidelidad_activa ? `<div class="pvm-h-sellos" title="Cada corte suma un sello. Al llegar a ${meta} te ganas: ${esc(cfg.premio_texto || "tu premio")}">
+        <div class="pvm-anillo-caja">${pvAnillo(enCiclo, meta)}<div class="pvm-an-txt"><b data-cuenta="${enCiclo}">${enCiclo}</b><span>de ${meta} sellos</span></div></div>
+        <p class="pvm-an-pie"><span class="pvm-an-m">${enCiclo} de ${meta} sellos</span>${enCiclo >= meta ? "¡Tienes un premio listo!" : `Faltan <b>${faltan}</b> para tu premio`}</p>
+      </div>` : ""}
+      <dl class="pvm-h-cifras">
+        <div><dt>Visitas</dt><dd data-cuenta="${hechas.length}">${hechas.length}</dd></div>
+        <div><dt>Citas próximas</dt><dd data-cuenta="${prox.length}">${prox.length}</dd></div>
+        <div><dt>Premios</dt><dd data-cuenta="${premios}">${premios}</dd></div>
+        <div><dt>Membresía</dt><dd class="pvm-txt">${m ? esc(m.plan.nombre) : "Sin plan"}</dd></div>
+      </dl>
+    </header>
+
+    <nav class="pvm-rapidos" aria-label="Accesos rápidos">
+      <button type="button" data-reservar title="Abre la reserva para escoger servicio, barbero y hora"><span class="pvm-r-ic">${IC.plus}</span><span class="pvm-r-t"><b>Reservar</b><small>${prox.length ? "Otra silla" : "Tu próxima silla"}</small></span></button>
+      ${hechas.length ? `<button type="button" id="mcRepetir2" title="Abre la reserva con tu último servicio y barbero ya escogidos"><span class="pvm-r-ic">${IC.scissors}</span><span class="pvm-r-t"><b>Repetir</b><small>${esc(nombresGrupo(hechas[0]))}</small></span></button>` : ""}
+      ${cfg.maps_link ? `<a href="${esc(cfg.maps_link)}" target="_blank" rel="noopener" title="Abre el mapa hasta la barbería"><span class="pvm-r-ic">${IC.pin}</span><span class="pvm-r-t"><b>Cómo llegar</b><small>NovaPlaza, 2.º nivel</small></span></a>` : ""}
+      ${wa ? `<a href="${wa}" target="_blank" rel="noopener" title="Abre WhatsApp con la barbería"><span class="pvm-r-ic">${IC.wa}</span><span class="pvm-r-t"><b>WhatsApp</b><small>Te respondemos rápido</small></span></a>` : ""}
+    </nav>
+
+    <div class="pvm-grid">
+      <div class="pvm-main">
+        <section class="pvm-sec">
+          <h2 class="pvm-h">Próximas citas</h2>
+          ${prox.length ? prox.map(boleto).join("") : `<div class="pvm-vacio">
+            <span class="pvm-l-ic">${IC.scissors}</span>
+            <p class="pvm-v-t">No tienes citas próximas</p>
+            <p class="pvm-v-s">Escoge tu barbero y la hora que te quede. Toma menos de un minuto.</p>
+            <button class="cl-btn oro" data-reservar title="Abre la reserva para escoger servicio, barbero y hora">Reservar mi silla</button>
+          </div>`}
+        </section>
+
+        ${hechas.length ? `<section class="pvm-sec">
+          <h2 class="pvm-h">Tus visitas</h2>
+          <ol class="pvm-hist">${hechas.slice(0, 8).map(g=>{ const b = nb(g), t = totalG(g); return `<li><div><time>${esc(mayus(fmtFecha(g.fecha)))}</time><b>${esc(nombresGrupo(g))}</b>${b ? `<span>con ${esc(b.nombre)}</span>` : ""}</div>${t > 0 ? `<em>${money(t)}</em>` : ""}</li>`; }).join("")}</ol>
+          <button class="cl-btn linea chico" id="mcRepetir" title="Abre la reserva con tu último servicio y barbero ya escogidos">Repetir mi último servicio</button>
+        </section>` : ""}
+
+        ${extras ? `<section class="pvm-sec">
+          <h2 class="pvm-h">Beneficios</h2>
+          <div class="pvm-extras">${extras}</div>
+        </section>` : ""}
+      </div>
+
+      <aside class="pvm-lado">
+        ${favB ? `<section class="pvm-sec">
+          <h2 class="pvm-h">Tu barbero</h2>
+          <article class="pvm-barbero">
+            ${favB.foto_url ? `<div class="pvm-bb-foto"><img src="${esc(favB.foto_url)}" alt="${esc(favB.nombre)}"></div>` : ""}
+            <div class="pvm-bb-txt">
+              <small>De tu confianza</small>
+              <b>${esc(favB.nombre)}</b>
+              <span>${favC ? `${favC} ${favC === 1 ? "corte" : "cortes"} contigo` : "Tu próxima cita es con él"}</span>
+              <button class="cl-btn linea chico" data-mcbarb="${esc(favB.nombre)}" title="Abre la reserva con ${esc(favB.nombre)} ya escogido">Reservar con ${esc(primerNombre(favB.nombre))}</button>
+            </div>
+          </article>
+        </section>` : ""}
+        ${m ? `<section class="pvm-sec">
+          <h2 class="pvm-h">Tu membresía</h2>
+          <article class="cl-metal oro mia"><div class="cl-metal-top"><span class="cl-chip-tarj"></span><img src="${LOGO}" alt=""></div>
+            <p class="cl-mini">El Círculo Prestige</p><h3>${esc(m.plan.nombre)}</h3>
+            <p class="cl-metal-precio"><b>${m.quedan}</b><span>de ${m.plan.usos_mes} visitas este mes</span></p>
+            <div class="cl-uso"><i style="--w:${Math.round(m.quedan / m.plan.usos_mes * 100)}%"></i></div>
+            <p class="cl-mini">Vence el ${fmtFechaLarga(m.hasta)}</p></article>
+        </section>` : ""}
+
+        ${cfg.fidelidad_activa ? `<section class="pvm-sec">
+          <h2 class="pvm-h">Tu tarjeta</h2>
+          ${tarjetaSellos(cl, pts, meta)}
+        </section>` : ""}
+      </aside>
+    </div>
+
+    <p class="cl-pie-links"><button class="cl-link" id="mcOtro" title="Sale de esta cuenta para entrar con otro WhatsApp">Entrar con otro número</button>${DIAMANTE}<button class="cl-link" id="mcOlvidar" title="Borra tu número de este dispositivo">Olvidar este dispositivo</button></p>
+  </div>`;
+
+  const grupo = k=> grupos.find(g=> g.key === k);
+  app.onclick = async e=>{
+    const cf = e.target.closest("[data-mcconf]");
+    if(cf){ cf.disabled = true; const [{data}] = await Promise.all([sb.rpc("cita_accion", {p_telefono:cl.telefono, p_visita:cf.dataset.mcconf, p_accion:"confirmar"}), pvCortar(cf.closest(".pvm-boleto"))]); if(data && data.ok) toast("Gracias, te esperamos"); else toast(mensajeReserva((data || {}).error)); S.omitirAuto = true; return buscarCliente(cl.telefono, true); }
+    const qr = e.target.closest("[data-mcqr]");
+    if(qr){
+      const g = grupo(qr.dataset.mcqr), cod = pvCodigo({citaId:g.key});
+      return openSheet(`<div class="pvm-qr-sh"><p class="cl-mini">Muéstralo en recepción</p><h3>${cod}</h3><div class="pvm-qr-img"><img src="${qrUrl(urlBase() + "#mis-citas?cita=" + cod, 320)}" alt="Código QR de tu cita ${cod}"></div><p class="sub">${esc(nombresGrupo(g))} · ${esc(fmtFechaLarga(g.fecha))} a las ${h12(g.hora_inicio)}</p></div><div class="sh-actions"><button class="pill pill-white" id="qrOk" title="Cierra el código">Listo</button></div>`, sh=> $("#qrOk", sh).onclick = closeSheet);
+    }
+    const fb = e.target.closest("[data-mcbarb]");
+    if(fb){
+      S.booking = nuevaReserva();
+      S.booking.barbero = (S.barberos || []).find(x=> x.nombre === fb.dataset.mcbarb) || null;
+      S.wizardStep = 0; S.lastStep = 0; return go("agendar");
+    }
+    const mv = e.target.closest("[data-mcmov]");
+    if(mv) return hojaReprogramar(grupo(mv.dataset.mcmov), cl, ()=> buscarCliente(cl.telefono, true));
+    const cn = e.target.closest("[data-mccan]");
+    if(cn){
+      const g = grupo(cn.dataset.mccan);
+      openSheet(`<h3>¿Cancelar tu cita?</h3><p class="sub">${esc(nombresGrupo(g))}, ${fmtFechaLarga(g.fecha)} a las ${h12(g.hora_inicio)}. El espacio queda libre para otro cliente.</p>
+        <div class="sh-actions"><button class="pill pill-ghost" id="cnNo" title="Cierra sin cancelar">Mejor no</button><button class="pill pill-white" id="cnSi" title="Cancela la cita y libera el espacio">Sí, cancelar</button></div>`, sh=>{
+        $("#cnNo", sh).onclick = closeSheet;
+        $("#cnSi", sh).onclick = async ()=>{ const {data} = await sb.rpc("cita_accion", {p_telefono:cl.telefono, p_visita:g.key, p_accion:"cancelar"}); closeSheet(); toast(data && data.ok ? "Cita cancelada" : mensajeReserva((data || {}).error)); S.citasAt = 0; buscarCliente(cl.telefono, true); };
+      });
+    }
+  };
+  const repetir = ()=>{
+    const u = hechas[0];
+    S.booking = nuevaReserva();
+    S.booking.items = u.items.map(it=>{ const s = S.servicios.find(x=> x.id === it.servicio_id); return s ? {clave:uid(), servicio:s, etiqueta:""} : null; }).filter(Boolean);
+    const b0 = nb(u); if(b0) S.booking.barbero = (S.barberos || []).find(x=> x.nombre === b0.nombre) || null;
+    S.wizardStep = 2; S.lastStep = 0; go("agendar");
+  };  [$("#mcRepetir"), $("#mcRepetir2")].forEach(x=>{ if(x) x.onclick = repetir; });
+  clearInterval(pvRelojT); pvRelojes(); if($(".pvm-reloj")) pvRelojT = setInterval(pvRelojes, 1000);
+
+  const cp = $("#mcCopy"); if(cp) cp.onclick = ()=> navigator.clipboard && navigator.clipboard.writeText(cl.codigo_referido).then(()=> toast("Código copiado"));
+  const cumOk = $("#mcCumOk"); if(cumOk) cumOk.onclick = async ()=>{
+    const cu = leerCumple("mcCumD","mcCumM"); if(!cu.ok) return toast(cu.msg); if(!cu.d) return toast("Elige el día y el mes");
+    const {data} = await sb.rpc("guardar_cumple", {p_telefono:cl.telefono, p_dia:cu.d, p_mes:cu.m});
+    toast(data ? "Guardado. ¡Gracias!" : "No se pudo guardar"); guardarLocal({cumple:true}); buscarCliente(cl.telefono, true);
+  };
+  $("#mcOtro").onclick = ()=>{ S.cliente = null; S.omitirAuto = true; renderMisCitas(app); };
+  app.querySelectorAll("[data-cuenta]").forEach(pvContar);
+  $("#mcOlvidar").onclick = ()=>{ try{ localStorage.removeItem("prestige_cliente"); }catch(err){} S.cliente = null; S.citasCliente = []; S.omitirAuto = true; toast("Listo, este dispositivo ya no te recuerda"); renderMisCitas(app); };
+};
+
+function pvTemaColor(){
+  const m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#0A0A0A");
+}
+function pvTemaTransicion(){
+  const b = document.getElementById("temaBtn"); if(!b || b.dataset.pv) return;
+  b.dataset.pv = "1";
+  const orig = b.onclick;
+  b.onclick = e=>{
+    if(!orig) return;
+    if(!document.startViewTransition || REDUCED){ orig.call(b, e); pvTemaColor(); return; }
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(()=>{ orig.call(b, e); pvTemaColor(); });
+    vt.ready.then(()=> document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]}, {duration:700, easing:"cubic-bezier(.23,1,.32,1)", pseudoElement:"::view-transition-new(root)"})).catch(()=>{});
+  };
+}
+
+function pvRuta(){
+  const app = $("#app"); if(!app || REDUCED) return;
+  app.classList.remove("pv-ruta"); void app.offsetWidth; app.classList.add("pv-ruta");
+}
+let pvPieIO = null;
+function pvPie(){
+  const p = $(".lx-pie"); if(!p) return;
+  if(REDUCED || !("IntersectionObserver" in window)){ p.classList.add("pv-ver"); return; }
+  if(p.classList.contains("pv-ver")) return;
+  p.classList.add("pv-anim");
+  if(pvPieIO) pvPieIO.disconnect();
+  pvPieIO = new IntersectionObserver(en=>{ if(en.some(x=> x.isIntersecting)){ p.classList.add("pv-ver"); pvPieIO.disconnect(); } }, {threshold:.2});
+  pvPieIO.observe(p);
+}
+
+function pvSplash(){
+  if(!pvConIntro) return;
+  const raiz = document.documentElement, d = document.createElement("div"), HD = "img/logo-vec.svg";
+  d.id = "pvSplash"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = `<div class="pvs-fondo"></div><div class="pvs-marca"><img class="pvs-base" src="${HD}" alt=""><img class="pvs-lleno" src="${HD}" alt=""></div>`;
+  document.body.appendChild(d);
+  raiz.classList.remove("pv-tapa");
+  const marca = d.querySelector(".pvs-marca"), base = d.querySelector(".pvs-base");
+  let visto = false, hecho = false;
+  const mostrar = ()=>{ if(visto) return; visto = true; requestAnimationFrame(()=>{
+    d.classList.add("visible");
+    const anims = d.getAnimations ? d.getAnimations({subtree:true}) : [];
+    if(anims.length) Promise.all(anims.map(x=> x.finished)).then(()=> setTimeout(salir, 100), ()=>{});
+    else setTimeout(salir, 1000);
+  }); };
+  if(base.complete && base.naturalWidth) mostrar(); else{ base.addEventListener("load", mostrar); base.addEventListener("error", mostrar); }
+  setTimeout(mostrar, 1500);
+  const fin = ()=>{ raiz.classList.remove("pv-logo-viaja"); d.remove(); };
+  const salir = ()=>{
+    if(hecho) return; hecho = true;
+    if(d.getAnimations) d.getAnimations({subtree:true}).forEach(x=>{ try{ x.finish(); }catch(e){} });
+    d.classList.add("fuera");
+    setTimeout(()=> raiz.classList.remove("pv-intro"), 120);
+    const meta = document.querySelector("#brandHome .lg-o"), b = meta && meta.getBoundingClientRect();
+    if(!marca.animate){ setTimeout(fin, 900); return; }
+    if(!b || !b.width || b.bottom < 4 || b.top > innerHeight){
+      const sale = marca.animate([{opacity:1, transform:"none"}, {opacity:0, transform:"scale(1.06)"}], {duration:520, easing:"cubic-bezier(.23,1,.32,1)", fill:"forwards"});
+      sale.onfinish = fin; setTimeout(fin, 1200); return;
+    }
+    const a = marca.getBoundingClientRect(), w0 = marca.offsetWidth || a.width;
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2, k = b.width / w0;
+    const cx = x0 + (x1 - x0) * .15, cy = y0 - (y0 - y1) * .08, cuadros = [];
+    for(let i = 0; i <= 32; i++){
+      const t = i / 32, e = t * t * t * (t * (t * 6 - 15) + 10), u = 1 - e, f = 1 - Math.pow(1 - t, 3);
+      const x = u * u * x0 + 2 * u * e * cx + e * e * x1, y = u * u * y0 + 2 * u * e * cy + e * e * y1, s = 1 + (k - 1) * (e * .55 + f * .45);
+      cuadros.push({transform:`translate(${(x - x0).toFixed(2)}px, ${(y - y0).toFixed(2)}px) scale(${s.toFixed(4)})`});
+    }
+    const vuelo = marca.animate(cuadros, {duration:720, easing:"linear", fill:"forwards"});
+    vuelo.onfinish = fin;
+    setTimeout(fin, 1600);
+  };
+  d.addEventListener("click", salir);
+  setTimeout(salir, 4000);
+}
+
+function pvPaleta(){
+  if(document.getElementById("pvPaleta")) return;
+  const raiz = document.documentElement, w = document.createElement("div");
+  w.id = "pvPaleta";
+  const actual = ()=> raiz.dataset.paleta || "oro";
+  w.innerHTML = `<button type="button" class="pp-btn" aria-expanded="false" aria-controls="ppPanel" aria-label="Colores de la página" title="Cambiar los colores de la página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.6 3.2l.3.4A1.5 1.5 0 0 1 12.5 22Z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="11" cy="6.8" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/><circle cx="17.3" cy="11.6" r="1.2"/></svg></button><div class="pp-panel" id="ppPanel" role="dialog" aria-label="Colores de la página" hidden><h2>Colores</h2><p>20 combinaciones; cada una se ve en claro y en oscuro.</p><div class="pp-lista">${PV_PALETAS.map((x,i)=>`${i === 0 || PV_PALETAS[i-1].g !== x.g ? `<span class="pp-grupo">${x.g === "p" ? "Pastel" : "Clásicos"}</span>` : ""}<button type="button" class="pp-op" data-paleta="${x.k}" aria-pressed="${x.k === actual()}" title="Usar ${x.n}"><span class="pp-mu" style="--f:${x.f};--a:${x.a}" aria-hidden="true"></span><span>${x.n}</span></button>`).join("")}</div></div>`;
+  document.body.appendChild(w);
+  const btn = w.querySelector(".pp-btn"), panel = w.querySelector(".pp-panel");
+  const abrir = si=>{ panel.hidden = !si; btn.setAttribute("aria-expanded", String(si)); if(si){ const o = panel.querySelector('[aria-pressed="true"]'); if(o) o.focus({preventScroll:true}); } };
+  btn.addEventListener("click", ()=> abrir(panel.hidden));
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape" && !panel.hidden){ abrir(false); btn.focus({preventScroll:true}); } });
+  document.addEventListener("pointerdown", e=>{ if(!panel.hidden && !w.contains(e.target)) abrir(false); });
+  panel.addEventListener("click", e=>{
+    const o = e.target.closest(".pp-op"); if(!o) return;
+    const k = o.dataset.paleta;
+    const aplicar = ()=>{ if(k === "oro") delete raiz.dataset.paleta; else raiz.dataset.paleta = k; pvTemaColor(); };
+    try{ localStorage.setItem("prestige_paleta", k); }catch(err){}
+    panel.querySelectorAll(".pp-op").forEach(x=> x.setAttribute("aria-pressed", String(x === o)));
+    if(document.startViewTransition && !REDUCED) document.startViewTransition(aplicar); else aplicar();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  pvSplash();
+  pvPaleta();
+  if(typeof render === "function"){
+    const base = render;
+    render = function(){ const out = base.apply(this, arguments); pvRuta(); pvPie(); pvEscenasLista(); return out; };
+  }
+  pvTemaTransicion(); pvTemaColor();
+  setTimeout(()=>{ pvTemaTransicion(); pvPie(); }, 400);
+});
+
+pasoBar = function(st, total){
+  const N = ["Servicio", "Barbero y hora", "Tus datos"];
+  return `<ol class="pvp" aria-label="Paso ${st} de ${total}">${Array.from({length:total}, (_, i)=>{ const c = i + 1 < st ? "hecho" : i + 1 === st ? "ahora" : ""; return `<li class="${c}"${i + 1 === st ? ' aria-current="step"' : ""}><span class="pvp-n">${i + 1 < st ? IC.check : i + 1}</span><span class="pvp-t">${N[i] || ""}</span></li>`; }).join("")}</ol>`;
+};
+function pvBarberos(app){
+  const box = app.querySelector(".cl-barberos"); if(!box) return;
+  box.classList.add("pvb");
+  const ok = `<span class="pvb-ok" aria-hidden="true">${IC.check}</span>`;
+  box.querySelectorAll(".cl-bb").forEach(bt=>{
+    const x = (S.barberos || []).find(y=> String(y.id) === bt.dataset.wbarb2);
+    if(!x){
+      bt.classList.add("pvb-any");
+      bt.title = "Te agenda con el primer barbero que esté libre";
+      bt.innerHTML = `<span class="pvb-tag">Más horarios</span><span class="pvb-caras" aria-hidden="true">${(S.barberos || []).slice(0, 3).map(y=> y.foto_url ? `<img src="${esc(y.foto_url)}" alt="" decoding="async">` : `<i>${esc((y.nombre || "?")[0])}</i>`).join("")}</span><span class="pvb-tx"><b>Cualquiera</b><small>El primero libre</small></span>${ok}`;
+    } else {
+      bt.title = `Agenda con ${x.nombre} y ve solo sus horarios`;
+      bt.innerHTML = `${x.foto_url ? `<img class="pvb-foto" src="${esc(x.foto_url)}" alt="" decoding="async">` : `<span class="pvb-foto pvb-ini">${esc((x.nombre || "?")[0])}</span>`}<span class="pvb-tx"><b>${esc(x.nombre)}</b><small>${esc(x.titulo || "")}</small></span>${ok}`;
+    }
+  });
+}
+function pvTarjeta(o){
+  const {nombre, premios, en, meta, codigo, qr} = o;
+  return `<div class="tarjeta-pr pvt${o.muestra ? " muestra" : ""}" aria-label="${o.muestra ? "Tarjeta de sellos de muestra" : `Tarjeta de sellos: ${en} de ${meta}`}">
+    <div class="pvt-top"><img class="pvt-logo" src="${LOGO}" alt="Prestige Barbershop"><div class="pvt-tipo"><small>Tarjeta de sellos</small><b>Club Prestige</b></div></div>
+    <div class="pvt-cuenta"><b>${en}</b><span>de ${meta}<small>${en === 1 ? "sello" : "sellos"}</small></span><em>${en >= meta ? "Premio listo" : `Faltan ${meta - en}`}</em></div>
+    <ol class="pvt-sellos">${Array.from({length:meta}, (_, i)=>{ const on = i < en, ult = i === meta - 1; return `<li class="${on ? "on" : ""}${ult ? " premio" : ""}" style="--i:${i}">${ult ? IC.gift : on ? IC.scissors : `<span>${i + 1}</span>`}</li>`; }).join("")}</ol>
+    <div class="pvt-pie">
+      <dl><div><dt>Nombre</dt><dd>${esc(nombre)}</dd></div><div><dt>Premios</dt><dd>${premios}</dd></div>${codigo ? `<div><dt>Código</dt><dd>${esc(codigo)}</dd></div>` : ""}</dl>
+      ${qr ? `<div class="pvt-qr"><img src="${qr}" alt="Código QR de tu tarjeta" loading="lazy"><small>Muéstralo en caja</small></div>` : ""}
+    </div>
+  </div>`;
+}
+tarjetaSellos = function(cl, pts, meta){
+  const premios = Math.floor(pts / meta), en = pts >= meta ? meta : pts % meta;
+  const link = urlBase() + "#mis-citas", cod = cl.codigo_referido || "";
+  return `${pvTarjeta({nombre: primerNombre(cl.nombre), premios, en, meta, codigo: cod, qr: qrUrl(link + "?c=" + encodeURIComponent(cod || cl.telefono || ""), 240)})}
+  <p class="tp-txt">${pts >= meta ? `¡Tienes un premio! ${esc(S.config.premio_texto || "")}. Pídelo en tu próxima visita.` : `Te faltan ${meta - en} ${meta - en === 1 ? "sello" : "sellos"}. ${esc(S.config.premio_texto || "Tu premio te espera")}.`}</p>
+  <div class="tp-wallet"><button class="wal" data-wallet="apple" title="Explica cómo queda la tarjeta en Apple Wallet">${IC.apple}<span><small>Agregar a</small>Apple Wallet</span></button><button class="wal" data-wallet="google" title="Explica cómo queda la tarjeta en Google Wallet"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 7H3V5h18v2zm0 4H3V9h18v2zm-6 4H3v-2h12v2zm6 4H3v-2h18v2z"/></svg><span><small>Agregar a</small>Google Wallet</span></button></div>`;
+};
+tarjetaMuestra = function(){ return pvTarjeta({nombre: "Tu nombre", premios: 0, en: 7, meta: 10, muestra: true}); };
+
+function pvCortar(bo){
+  if(!bo) return Promise.resolve();
+  if(REDUCED){ bo.classList.add("ok"); return new Promise(r=> setTimeout(r, 250)); }
+  const c = document.createElement("span"); c.className = "pvm-corte"; c.setAttribute("aria-hidden", "true");
+  c.innerHTML = `<i></i><b>${IC.scissors}</b>`;
+  const t = bo.querySelector(".pvm-b-talon"), h = matchMedia("(max-width:560px)").matches;
+  if(t){ if(h){ c.style.top = `${t.offsetHeight - 1}px`; c.style.setProperty("--d", `${bo.offsetWidth}px`); } else { c.style.left = `${t.offsetWidth - 1}px`; c.style.setProperty("--d", `${bo.offsetHeight}px`); } }
+  bo.appendChild(c);
+  void bo.offsetWidth;
+  bo.classList.add("cortando");
+  return new Promise(r=> setTimeout(()=>{ bo.classList.add("ok", "cortado"); setTimeout(r, 650); }, 820));
+}
+const PV_NAV = ["hoy", "agenda", "clientes", "espera", "finanzas"];
+const PV_ICN = {hoy:"home", agenda:"cal", clientes:"users", espera:"clock", finanzas:"chart"};
+const PV_OA = {Recordar:"Manda el recordatorio por WhatsApp", Listo:"Marca la cita como terminada y suma su sello", "Confirmó":"Marca que el cliente confirmó que viene", Mover:"Cambia el día o la hora de la cita", Nombre:"Corrige el nombre del cliente", "No vino":"Marca que el cliente no llegó", Cancelar:"Cancela la cita"};
+function pvPanelInstalar(){
+  const pvMarcarBase = marcarNav;
+  marcarNav = function(){
+    const nav = document.getElementById("admTabs");
+    if(nav && !nav.classList.contains("pvn")){
+      nav.classList.add("pvn");
+      nav.setAttribute("aria-label", "Secciones del panel");
+      nav.innerHTML = `${PV_NAV.map(k=>{ const t = TABS.find(x=> x[0] === k); return t ? `<button type="button" data-tab="${k}" title="Abre ${t[1]}">${IC[PV_ICN[k]]}<span>${t[1]}</span></button>` : ""; }).join("")}<button type="button" class="pvn-mas" data-pvmas title="Muestra las demás secciones del panel">${IC.grid}<span>Más</span><i aria-hidden="true">${IC.chevR}</i></button>`;
+      nav.addEventListener("click", e=>{ if(e.target.closest("[data-pvmas]")) hojaMas(); });
+    }
+    pvMarcarBase.apply(this, arguments);
+    if(nav){
+      const k = S.adminTab, m = nav.querySelector(".pvn-mas"), fuera = !PV_NAV.includes(k);
+      if(m){ m.classList.toggle("on", fuera); m.querySelector("span").textContent = fuera ? (TABS.find(x=> x[0] === k) || ["", "Más"])[1] : "Más"; }
+    }
+  };
+  const pvOrdBase = ordHtml;
+  ordHtml = function(g, i, opt={}){
+    let h = pvOrdBase.apply(this, arguments);
+    h = h.replace(/<div class="ord-time"><b>[^<]*<\/b><span>[^<]*<\/span><\/div>/, `<div class="ord-time"><b>${h12n(g.hora_inicio)}</b><small>${h12s(g.hora_inicio)}</small><span>a ${h12n(g.hora_fin)}</span></div>`);
+    h = h.replace(/class="oa([^"]*)"([^>]*)>(<svg[\s\S]*?<\/svg>)<span>([^<]*)<\/span>/g, (m, c, r, svg, t)=>{ const tt = PV_OA[t] || (t.startsWith("Fotos") ? "Ve las fotos de referencia" : t); return `class="oa${c}"${r} title="${tt}" aria-label="${t}">${svg}<span>${t}</span>`; });
+    return h;
+  };
+  const pvHoyBase = tabHoy;
+  tabHoy = async function(box){
+    await pvHoyBase.apply(this, arguments);
+    box.classList.add("pvhoy");
+    const dc = box.querySelector(".day-card"), al = box.querySelector(".alerts"), nx = box.querySelector(".next-card"), filtro = box.querySelector("#barbF");
+    if(filtro && dc){ filtro.classList.add("pvhoy-fil"); box.insertBefore(filtro, dc); }
+    if(nx && dc) dc.after(nx);
+    if(al){
+      const sec = document.createElement("section"); sec.className = "pvhoy-at";
+      sec.innerHTML = `<header class="grp-hd"><h3>Para atender</h3></header>`;
+      al.querySelectorAll(".alert-pill").forEach(b=>{ b.insertAdjacentHTML("beforeend", `<i class="pvhoy-ir" aria-hidden="true">${IC.chevR}</i>`); b.title = "Abre esto para atenderlo"; });
+      al.before(sec); sec.appendChild(al);
+      if(nx || dc) (nx || dc).after(sec);
+    }
+    const qh = [...box.querySelectorAll("h3.side-h")].find(x=> /Accesos/.test(x.textContent)), q = box.querySelector(".quick");
+    if(qh && q){
+      const sec = document.createElement("section"); sec.className = "pvhoy-q";
+      sec.innerHTML = `<header class="grp-hd"><h3>Accesos rápidos</h3></header>`;
+      qh.remove(); q.before(sec); sec.appendChild(q);
+      const T = {qkCita:"Agenda una cita a mano", qkVenta:"Registra la venta de un producto", qkGasto:"Anota un gasto del negocio", qkBloq:"Cierra un día o unas horas", qkServ:"Crea un servicio nuevo", qkQr:"Muestra el QR para que agenden solos", qkHist:"Crea la imagen de espacios libres para historias", qkMemb:"Abre las membresías"};
+      q.querySelectorAll("button").forEach(b=>{ const s = b.querySelector("svg"); if(s && !s.parentElement.classList.contains("pvq-i")){ const w = document.createElement("span"); w.className = "pvq-i"; s.before(w); w.appendChild(s); } if(T[b.id]) b.title = T[b.id]; });
+    }
+    const cum = [...box.querySelectorAll("section.grp")].find(x=> /cumpleaños/i.test(x.textContent));
+    const at = box.querySelector(".pvhoy-at"), qs = box.querySelector(".pvhoy-q");
+    if(qs){ const ref = at || nx || dc; if(ref) ref.after(qs); }
+    if(cum && qs) qs.after(cum);
+  };
+  const pvAgendaBase = tabAgenda;
+  tabAgenda = async function(box){
+    await pvAgendaBase.apply(this, arguments);
+    box.classList.add("pvag");
+    const st = box.querySelector("#agStrip"), nav = box.querySelector(".ag-nav");
+    if(nav && st) st.before(nav);
+    if(nav){
+      const acc = document.createElement("div"); acc.className = "pvag-acc";
+      const inp = nav.querySelector("#agDate"), rec = nav.querySelector("#agRec"), nue = nav.querySelector("#agNew");
+      if(inp){
+        const cal = document.createElement("label"); cal.className = "pvag-cal"; cal.title = "Elige cualquier fecha del calendario";
+        cal.innerHTML = `${IC.cal}<span>Ir a fecha</span>`;
+        inp.before(cal); cal.appendChild(inp);
+        cal.addEventListener("click", e=>{ if(e.target === inp) return; e.preventDefault(); try{ inp.showPicker(); }catch(_){ inp.focus(); inp.click(); } });
+        acc.appendChild(cal);
+      }
+      if(rec){ rec.title = "Manda recordatorio a las citas de este día"; acc.appendChild(rec); }
+      if(nue){ nue.title = "Agenda una cita a mano"; acc.appendChild(nue); }
+      nav.appendChild(acc);
+      const p = nav.querySelector("#agPrev"), n = nav.querySelector("#agNext"), d = nav.querySelector(".ag-day");
+      if(p) p.title = "Día anterior"; if(n) n.title = "Día siguiente";
+      if(p && n && d){ const w = document.createElement("div"); w.className = "pvag-dia"; p.before(w); w.append(p, d, n); }
+    }
+    if(st){
+      const f = parseIso(S.agFecha), lun = new Date(f.getFullYear(), f.getMonth(), f.getDate() - ((f.getDay() + 6) % 7)), hoy = isoDate(new Date());
+      st.className = "pvag-sem";
+      st.innerHTML = Array.from({length:7}, (_, i)=>{ const d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), iso = isoDate(d); return `<button type="button" class="${iso === S.agFecha ? "on" : ""}${iso === hoy ? " hoy" : ""}" data-agd="${iso}" aria-pressed="${iso === S.agFecha}" title="Ver las citas del ${fmtFechaLarga(iso)}"><span>${DIAS_C[d.getDay()]}</span><b>${d.getDate()}</b>${iso === hoy ? "<i>Hoy</i>" : ""}</button>`; }).join("");
+      const sem = document.createElement("div"); sem.className = "pvag-semw";
+      st.before(sem);
+      sem.innerHTML = `<button type="button" class="circ" data-pvsem="-7" aria-label="Semana anterior" title="Semana anterior">${IC.chevL}</button>`;
+      sem.appendChild(st);
+      sem.insertAdjacentHTML("beforeend", `<button type="button" class="circ" data-pvsem="7" aria-label="Semana siguiente" title="Semana siguiente">${IC.chevR}</button>`);
+      sem.addEventListener("click", e=>{ const b = e.target.closest("[data-pvsem]"); if(!b) return; const d = parseIso(S.agFecha); d.setDate(d.getDate() + Number(b.dataset.pvsem)); S.agFecha = isoDate(d); pintarTab(); });
+    }
+  };
+}
+document.addEventListener("DOMContentLoaded", pvPanelInstalar);
