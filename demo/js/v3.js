@@ -324,7 +324,7 @@ function pvAjustarHero(){
   const h = w.querySelector(".pv-hero"), hin = w.querySelector(".pv-hero-in"), cif = w.querySelector(".pv-cifras");
   const cs = getComputedStyle(h), cc = getComputedStyle(cif);
   const alto = parseFloat(cs.paddingTop) + hin.offsetHeight + cif.offsetHeight + parseFloat(cc.marginTop) + 8;
-  w.classList.toggle("pv-sin-pin", alto > window.innerHeight);
+  w.classList.toggle("pv-sin-pin", window.innerWidth < 768 || alto > window.innerHeight);
   pvHz();
 }
 function pvHz(){

@@ -2196,3 +2196,7 @@ body:not([data-route=admin]) .sh.sh-mas{--sh-b:64px}
 #sheetRoot .sh.sh-qr .sh-actions{width:min(360px,100%);align-self:center}
 @media(max-width:480px){.cl-res-top>.cl-mini{display:none}.pvp{justify-content:flex-end}.pvp li{gap:7px}.pvp li+li::before{width:14px;margin:0 4px 0 2px}}
 @media(max-width:360px){.cl-res-top .cl-volver span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.pv-esc-hero.pv-sin-pin .pv-hero-foto img,.pv-esc-hero.pv-sin-pin .pv-hero-l,.pv-esc-hero.pv-sin-pin .pv-cifras{transform:none;will-change:auto}
+.pv-esc-hero.pv-sin-pin .pv-hero-l,.pv-esc-hero.pv-sin-pin .pv-cifras,.pv-esc-hero.pv-sin-pin .pv-hero-carta{opacity:1}
+.pv-esc-hero.pv-sin-pin .pv-hero-carta{translate:none}
+.pv-esc-hero.pv-sin-pin .pv-hero-sombra{opacity:0}

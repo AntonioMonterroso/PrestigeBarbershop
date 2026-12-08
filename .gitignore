@@ -4,3 +4,4 @@ img/logo-trans.png
 .DS_Store
 *.pdf
 documento/
+!propuesta.pdf
