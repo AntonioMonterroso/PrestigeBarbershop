@@ -2194,3 +2194,5 @@ body:not([data-route=admin]) .sh.sh-mas{--sh-b:64px}
 @media(min-width:720px){.sh-cerrar{top:28px;right:32px}}
 @media(prefers-reduced-motion:reduce){#sheetRoot .sh,#sheetRoot.show .sh,#sheetRoot.on:not(.show) .sh{transform:none;transition:opacity .25s ease}.sh-cerrar{transform:none}}
 #sheetRoot .sh.sh-qr .sh-actions{width:min(360px,100%);align-self:center}
+@media(max-width:480px){.cl-res-top>.cl-mini{display:none}.pvp{justify-content:flex-end}.pvp li{gap:7px}.pvp li+li::before{width:14px;margin:0 4px 0 2px}}
+@media(max-width:360px){.cl-res-top .cl-volver span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
