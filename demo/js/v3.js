@@ -1228,36 +1228,36 @@ async function pvCorteFrente(cl){
   const tij = c.querySelector("b"), luz = c.querySelector(".pvf-luz"), guia = c.querySelector(".pvf-guia");
   const ha = c.querySelector(".pvf-hoja.a"), hb = c.querySelector(".pvf-hoja.b");
   const eje = (v)=> h ? `translate3d(${v}px,0,0)` : `translate3d(0,${v}px,0) rotate(90deg)`;
-  guia.animate([{opacity:0}, {opacity:1}], {duration:260, easing:EO, fill:"forwards"});
-  await tij.animate([{transform:eje(-26) + " scale(.9)", opacity:0}, {transform:eje(-4) + " scale(1)", opacity:1}], {duration:340, easing:EO, fill:"forwards"}).finished.catch(()=>{});
-  const dur = Math.max(900, Math.min(1300, largo * 3.4)), golpes = Math.max(4, Math.round(dur / 210));
+  guia.animate([{opacity:0}, {opacity:1}], {duration:200, easing:EO, fill:"forwards"});
+  await tij.animate([{transform:eje(-26) + " scale(.9)", opacity:0}, {transform:eje(-4) + " scale(1)", opacity:1}], {duration:260, easing:EO, fill:"forwards"}).finished.catch(()=>{});
+  const dur = Math.max(680, Math.min(980, largo * 2.55)), golpes = Math.max(4, Math.round(dur / 210));
   const abre = [{transform:"rotate(0deg)"}, {transform:"rotate(-14deg)"}, {transform:"rotate(0deg)"}], cierra = [{transform:"rotate(0deg)"}, {transform:"rotate(14deg)"}, {transform:"rotate(0deg)"}];
   ha.animate(abre, {duration:dur / golpes, iterations:golpes, easing:"cubic-bezier(.45,0,.55,1)"});
   hb.animate(cierra, {duration:dur / golpes, iterations:golpes, easing:"cubic-bezier(.45,0,.55,1)"});
   luz.animate([{transform:h ? "scaleX(0)" : "scaleY(0)"}, {transform:"none"}], {duration:dur, easing:EIO, fill:"forwards"});
   if(talon) talon.animate([{transform:"none"}, {transform:h ? "translate3d(0,-1.5px,0)" : "translate3d(-1.5px,0,0)"}, {transform:"none"}], {duration:dur, easing:EIO});
   await tij.animate([{transform:eje(-4)}, {transform:eje(largo - 10)}], {duration:dur, easing:EIO, fill:"forwards"}).finished.catch(()=>{});
-  tij.animate([{transform:eje(largo - 10), opacity:1}, {transform:eje(largo + 22) + " scale(.92)", opacity:0}], {duration:320, easing:EO, fill:"forwards"});
+  tij.animate([{transform:eje(largo - 10), opacity:1}, {transform:eje(largo + 22) + " scale(.92)", opacity:0}], {duration:240, easing:EO, fill:"forwards"});
   cl.classList.add("ok");
   if(talon){
     const fin = getComputedStyle(talon).transform;
-    talon.animate([{transform:"none"}, {transform:h ? "translate3d(0,-11px,0) rotate(-1.2deg)" : "translate3d(-11px,0,0) rotate(-1.4deg)", offset:.55}, {transform:fin}], {duration:720, easing:EO});
+    talon.animate([{transform:"none"}, {transform:h ? "translate3d(0,-11px,0) rotate(-1.2deg)" : "translate3d(-11px,0,0) rotate(-1.4deg)", offset:.55}, {transform:fin}], {duration:540, easing:EO});
   }
-  if(cuerpo) cuerpo.animate([{transform:"none"}, {transform:h ? "translate3d(0,2px,0)" : "translate3d(2px,0,0)", offset:.4}, {transform:"none"}], {duration:560, easing:EO});
-  luz.animate([{opacity:1}, {opacity:0}], {duration:420, delay:120, easing:EO, fill:"forwards"});
-  guia.animate([{opacity:1}, {opacity:0}], {duration:300, easing:EO, fill:"forwards"});
-  await espera(360);
+  if(cuerpo) cuerpo.animate([{transform:"none"}, {transform:h ? "translate3d(0,2px,0)" : "translate3d(2px,0,0)", offset:.4}, {transform:"none"}], {duration:420, easing:EO});
+  luz.animate([{opacity:1}, {opacity:0}], {duration:320, delay:90, easing:EO, fill:"forwards"});
+  guia.animate([{opacity:1}, {opacity:0}], {duration:220, easing:EO, fill:"forwards"});
+  await espera(270);
   const s = document.createElement("span"); s.className = "pvf-sello";
   s.innerHTML = `${IC.check}<b>Confirmada</b><small>Prestige</small>`;
   (cuerpo || cl).appendChild(s);
   pvConfirmado(cl);
   const giro = h ? -9 : -11;
-  s.animate([{opacity:0, transform:`rotate(${giro - 6}deg) scale(1.45)`, filter:"blur(3px)"}, {opacity:1, transform:`rotate(${giro}deg) scale(.97)`, filter:"blur(0)", offset:.7}, {opacity:1, transform:`rotate(${giro}deg) scale(1)`, filter:"blur(0)"}], {duration:460, easing:EO, fill:"forwards"});
-  await espera(300);
-  if(cuerpo) cuerpo.animate([{transform:"none"}, {transform:"translate3d(0,1.5px,0) scale(.995)", offset:.35}, {transform:"none"}], {duration:320, easing:EO});
+  s.animate([{opacity:0, transform:`rotate(${giro - 6}deg) scale(1.45)`, filter:"blur(3px)"}, {opacity:1, transform:`rotate(${giro}deg) scale(.97)`, filter:"blur(0)", offset:.7}, {opacity:1, transform:`rotate(${giro}deg) scale(1)`, filter:"blur(0)"}], {duration:340, easing:EO, fill:"forwards"});
+  await espera(220);
+  if(cuerpo) cuerpo.animate([{transform:"none"}, {transform:"translate3d(0,1.5px,0) scale(.995)", offset:.35}, {transform:"none"}], {duration:240, easing:EO});
   const onda = document.createElement("i"); onda.className = "pvf-onda"; s.appendChild(onda);
-  onda.animate([{opacity:.55, transform:"scale(1)"}, {opacity:0, transform:"scale(1.6)"}], {duration:700, easing:EO, fill:"forwards"});
-  await espera(820);
+  onda.animate([{opacity:.55, transform:"scale(1)"}, {opacity:0, transform:"scale(1.6)"}], {duration:520, easing:EO, fill:"forwards"});
+  await espera(620);
   c.remove();
 }
 async function pvConfirmarFrente(bo, trabajo, recargar){
@@ -1276,8 +1276,8 @@ async function pvConfirmarFrente(bo, trabajo, recargar){
   const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
   const tf = (x, y, s, g = 0)=> `perspective(1400px) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotateX(${g.toFixed(2)}deg) scale(${s.toFixed(4)})`;
   const centro = tf(dx, dy, k), S0 = "drop-shadow(0 2px 4px rgba(0,0,0,.2))", S1 = "drop-shadow(0 22px 26px rgba(0,0,0,.4))", S2 = "drop-shadow(0 44px 54px rgba(0,0,0,.5))";
-  fondo.animate([{opacity:0}, {opacity:1}], {duration:620, easing:EO, fill:"forwards"});
-  foco.animate([{opacity:0, transform:"scale(.85)"}, {opacity:1, transform:"scale(1)"}], {duration:1100, delay:260, easing:EO, fill:"forwards"});
+  fondo.animate([{opacity:0}, {opacity:1}], {duration:460, easing:EO, fill:"forwards"});
+  foco.animate([{opacity:0, transform:"scale(.85)"}, {opacity:1, transform:"scale(1)"}], {duration:820, delay:200, easing:EO, fill:"forwards"});
   const viaje = [];
   for(let i = 0; i <= 30; i++){
     const t = i / 30, e = t < .2 ? 0 : (u=> u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2)((t - .2) / .8);
@@ -1286,8 +1286,8 @@ async function pvConfirmarFrente(bo, trabajo, recargar){
     viaje.push({transform:tf(dx * e, dy * e - 8 * alza * (1 - e), s, g), filter:t < .2 ? S1 : S2});
   }
   viaje[0].filter = S0;
-  await cl.animate(viaje, {duration:1050, easing:"linear", fill:"forwards"}).finished.catch(()=>{});
-  await espera(140);
+  await cl.animate(viaje, {duration:790, easing:"linear", fill:"forwards"}).finished.catch(()=>{});
+  await espera(100);
   const [res] = await Promise.all([trabajo, pvCorteFrente(cl)]);
   let nb = null;
   try{ nb = await recargar(); }catch(e){ console.error(e); }
@@ -1297,25 +1297,25 @@ async function pvConfirmarFrente(bo, trabajo, recargar){
     nb.style.visibility = "hidden";
     const ks = b2.width / r.width, tx = b2.left + b2.width / 2 - (r.left + r.width / 2), ty = b2.top + b2.height / 2 - (r.top + r.height / 2);
     const talon = cl.querySelector(".pvm-b-talon");
-    if(sello) sello.animate([{opacity:1}, {opacity:0}], {duration:360, easing:EO, fill:"forwards"});
+    if(sello) sello.animate([{opacity:1}, {opacity:0}], {duration:270, easing:EO, fill:"forwards"});
     cl.classList.add("pvm-junta");
-    if(talon) talon.animate([{transform:getComputedStyle(talon).transform}, {transform:"none"}], {duration:560, delay:60, easing:EIO, fill:"forwards"});
-    foco.animate([{opacity:1}, {opacity:0}], {duration:420, easing:EO, fill:"forwards"});
-    fondo.animate([{opacity:1}, {opacity:0}], {duration:860, delay:240, easing:EO, fill:"forwards"});
+    if(talon) talon.animate([{transform:getComputedStyle(talon).transform}, {transform:"none"}], {duration:420, delay:40, easing:EIO, fill:"forwards"});
+    foco.animate([{opacity:1}, {opacity:0}], {duration:320, easing:EO, fill:"forwards"});
+    fondo.animate([{opacity:1}, {opacity:0}], {duration:640, delay:180, easing:EO, fill:"forwards"});
     const vuelta = [];
     for(let i = 0; i <= 30; i++){
       const t = i / 30, e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       vuelta.push({transform:tf(dx + (tx - dx) * e, dy + (ty - dy) * e - 10 * Math.sin(Math.PI * e), k + (ks - k) * e, -4 * Math.sin(Math.PI * e)), filter:t > .85 ? S0 : S2});
     }
-    await espera(220);
-    await cl.animate(vuelta, {duration:940, easing:"linear", fill:"forwards"}).finished.catch(()=>{});
+    await espera(160);
+    await cl.animate(vuelta, {duration:700, easing:"linear", fill:"forwards"}).finished.catch(()=>{});
     llega(nb);
-    await cl.animate([{opacity:1}, {opacity:0}], {duration:200, easing:EO, fill:"forwards"}).finished.catch(()=>{});
+    await cl.animate([{opacity:1}, {opacity:0}], {duration:150, easing:EO, fill:"forwards"}).finished.catch(()=>{});
   }else{
     llega(nb);
-    foco.animate([{opacity:1}, {opacity:0}], {duration:420, easing:EO, fill:"forwards"});
-    fondo.animate([{opacity:1}, {opacity:0}], {duration:600, delay:80, easing:EO, fill:"forwards"});
-    await cl.animate([{transform:centro, opacity:1}, {transform:tf(dx, dy - 12, k * .97), opacity:0}], {duration:480, easing:EO, fill:"forwards"}).finished.catch(()=>{});
+    foco.animate([{opacity:1}, {opacity:0}], {duration:320, easing:EO, fill:"forwards"});
+    fondo.animate([{opacity:1}, {opacity:0}], {duration:450, delay:60, easing:EO, fill:"forwards"});
+    await cl.animate([{transform:centro, opacity:1}, {transform:tf(dx, dy - 12, k * .97), opacity:0}], {duration:360, easing:EO, fill:"forwards"}).finished.catch(()=>{});
   }
   capa.remove();
   return res;
@@ -1333,8 +1333,8 @@ function pvCortar(bo){
   return new Promise(r=> setTimeout(()=>{
     bo.classList.add("ok", "cortado");
     pvConfirmado(bo);
-    setTimeout(()=>{ document.documentElement.classList.add("pvm-quieto"); setTimeout(()=> document.documentElement.classList.remove("pvm-quieto"), 1200); r(); }, 1100);
-  }, 800));
+    setTimeout(()=>{ document.documentElement.classList.add("pvm-quieto"); setTimeout(()=> document.documentElement.classList.remove("pvm-quieto"), 1200); r(); }, 820);
+  }, 600));
 }
 const PV_NAV = ["hoy", "agenda", "clientes", "espera", "finanzas"];
 const PV_ICN = {hoy:"home", agenda:"cal", clientes:"users", espera:"clock", finanzas:"chart"};

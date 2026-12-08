@@ -1,7 +1,7 @@
 const WA_ANTONIO = "50237645139";
 const IVA = 0.12;
-const VALIDA = "21 de diciembre de 2026";
-const FECHA_PROPUESTA = "7 de diciembre de 2026";
+const VALIDA = "23 de diciembre de 2026";
+const FECHA_PROPUESTA = "9 de diciembre de 2026";
 
 const PRECIOS = [
   {

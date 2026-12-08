@@ -1175,9 +1175,9 @@ button.pvm-b-cod svg{flex:none;width:12px;height:12px}
 .pvm-corte i{position:absolute;inset:0;background:var(--a-d2,#EBCB76);box-shadow:0 0 10px rgba(var(--acc-rgb),.8);transform:scaleY(0);transform-origin:50% 0;border-radius:2px}
 .pvm-corte b{position:absolute;left:50%;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:var(--metal);color:#141414;box-shadow:0 8px 18px -6px rgba(0,0,0,.55);transform:translateY(-12px) rotate(90deg);opacity:0}
 .pvm-corte b svg{width:16px;height:16px}
-.cortando .pvm-corte i{animation:pvm-corte-l .8s cubic-bezier(.77,0,.175,1) forwards}
-.cortando .pvm-corte b{animation:pvm-corte-t .8s cubic-bezier(.77,0,.175,1) forwards}
-.cortando .pvm-corte b svg{animation:pvm-snip .16s ease-in-out 5 alternate}
+.cortando .pvm-corte i{animation:pvm-corte-l .6s cubic-bezier(.77,0,.175,1) forwards}
+.cortando .pvm-corte b{animation:pvm-corte-t .6s cubic-bezier(.77,0,.175,1) forwards}
+.cortando .pvm-corte b svg{animation:pvm-snip .12s ease-in-out 5 alternate}
 .cortado .pvm-corte{opacity:0;transition:opacity .3s var(--pv-ease)}
 @media(prefers-reduced-motion:no-preference){
   .pvm-boleto.cortado .pvm-b-talon{animation:pvm-suelta .6s cubic-bezier(.65,0,.35,1)}
