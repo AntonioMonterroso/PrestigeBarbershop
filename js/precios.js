@@ -17,7 +17,7 @@ const PRECIOS = [
     ]
   },
   {
-    id: "pro", n: "Barbería Pro", tipo: "Página + sistema", ini: 2000, mes: 650, rec: true,
+    id: "pro", n: "Barbería Pro", tipo: "Página + sistema", ini: 2500, mes: 700, rec: true,
     para: "Para un equipo de varios barberos que quiere la agenda llena.",
     x: [
       "<b>Todo lo de Reserva en línea</b>",
@@ -30,7 +30,7 @@ const PRECIOS = [
     ]
   },
   {
-    id: "completo", n: "Prestige completo", tipo: "Sistema completo", ini: 2500, mes: 850,
+    id: "completo", n: "Prestige completo", tipo: "Sistema completo", ini: 3500, mes: 850,
     para: "Para los clientes de siempre: membresía, campañas y reportes.",
     x: [
       "<b>Todo lo de Barbería Pro</b>",
