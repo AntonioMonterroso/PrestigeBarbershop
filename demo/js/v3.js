@@ -791,7 +791,7 @@ function pvAnillo(n, meta){
 }
 renderMisCitas = function(app){
   const l0 = leerLocal();
-  if(l0.telefono && !S.omitirAuto && !S.misCitasRefrescando){
+  if(l0.telefono && l0.sesion && l0.sesion === soloDigitos(l0.telefono) && !S.omitirAuto && !S.misCitasRefrescando){
     S.misCitasRefrescando = true;
     if(!S.cliente) app.innerHTML = `<div class="cl-pag pv-cuenta"><div class="pvm-cargando"><p class="cl-mini">Mi cuenta</p><h1 class="cl-h2">Un <em>momento…</em></h1></div></div>`;
     buscarCliente(l0.telefono, true).finally(()=>{ S.misCitasRefrescando = false; S.omitirAuto = true; if(S.route === "mis-citas") renderMisCitas($("#app")); });
@@ -815,18 +815,28 @@ renderMisCitas = function(app){
           <img class="pvl-logo" src="${LOGO}" alt="Prestige Barbershop" width="96" height="96">
           <p class="pvl-kick">Mi cuenta</p>
           <h1 class="pvl-h">Bienvenido <em>de vuelta</em></h1>
-          <p class="pvl-lead">Entra con el WhatsApp con el que reservaste. Nada de contraseñas.</p>
+          <p class="pvl-lead" id="mcLead">Entra con el WhatsApp con el que reservaste y tu contraseña.</p>
           <label class="pvl-lbl" for="mcTel">Tu WhatsApp</label>
-          <div class="pvl-campo"><span>${IC.wa}+502</span><input id="mcTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="5555 1234" value="${esc(l0.telefono || "")}"></div>
-          <button type="button" class="pvl-btn" id="mcGo" title="Busca tus citas con este número (Enter)">Entrar a mi cuenta ${IC.arrowR}</button>
-          <div class="pvl-demo"><span><b>Demo</b>Prueba con el 5555 1234</span><button type="button" id="mcDemo" title="Escribe el número de prueba por ti">Usar este número</button></div>
+          <div class="pvl-campo"><span>${IC.wa}+502</span><input id="mcTel" type="tel" inputmode="tel" autocomplete="username" placeholder="5555 1234" value="${esc(l0.telefono || "")}"></div>
+          <div id="mcClaves">
+            <label class="pvl-lbl" for="mcClave">Tu contraseña</label>
+            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave" type="password" autocomplete="current-password" placeholder="Tu contraseña"><button type="button" class="pvl-ver" data-ver="mcClave" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
+          </div>
+          <div id="mcNueva" hidden>
+            <label class="pvl-lbl" for="mcClave1">Crea tu contraseña</label>
+            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave1" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button type="button" class="pvl-ver" data-ver="mcClave1" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
+            <label class="pvl-lbl" for="mcClave2">Repítela</label>
+            <div class="pvl-campo"><span>${IC.lock}</span><input id="mcClave2" type="password" autocomplete="new-password" placeholder="Igual que arriba"><button type="button" class="pvl-ver" data-ver="mcClave2" aria-label="Mostrar contraseña" title="Muestra u oculta la contraseña">${IC.eye}</button></div>
+          </div>
+          <p class="pvl-err" id="mcErr" role="alert" hidden></p>
+          <button type="button" class="pvl-btn" id="mcGo" title="Entra a tu cuenta (Enter)">Entrar a mi cuenta ${IC.arrowR}</button>
+          <p class="pvl-olv"><button type="button" class="cl-link" id="mcOlv" title="Pide a la barbería que te restablezca la contraseña por WhatsApp">¿Olvidaste tu contraseña?</button></p>
+          <div class="pvl-demo"><span><b>Demo</b>5555 1234 · contraseña demo1234</span><button type="button" id="mcDemo" title="Escribe el número y la contraseña de prueba por ti">Llenar demo</button></div>
           <p class="pvl-alt">¿Primera vez? <button type="button" class="cl-link" data-reservar title="Abre la reserva para escoger servicio, barbero y hora">Reserva tu primera cita</button></p>
         </div>
       </div>
     </div>`;
-    $("#mcDemo").onclick = ()=>{ $("#mcTel").value = "5555 1234"; $("#mcTel").focus(); };
-    const ir = ()=> buscarCliente($("#mcTel").value);
-    $("#mcGo").onclick = ir; $("#mcTel").onkeydown = e=>{ if(e.key === "Enter") ir(); };
+    pvLoginClave(app);
     return;
   }
   const cl = S.cliente, hoy = isoDate(new Date()), cfg = S.config;
@@ -973,13 +983,26 @@ renderMisCitas = function(app){
       </aside>
     </div>
 
-    <p class="cl-pie-links"><button class="cl-link" id="mcOtro" title="Sale de esta cuenta para entrar con otro WhatsApp">Entrar con otro número</button>${DIAMANTE}<button class="cl-link" id="mcOlvidar" title="Borra tu número de este dispositivo">Olvidar este dispositivo</button></p>
+    <p class="cl-pie-links"><button class="cl-link" id="mcOtro" title="Sale de esta cuenta para entrar con otro WhatsApp">Entrar con otro número</button>${DIAMANTE}<button class="cl-link" id="mcOlvidar" title="Borra tu número de este dispositivo">Olvidar este dispositivo</button>${DIAMANTE}<button class="cl-link" id="mcCambiarClave" title="Cambia la contraseña de tu cuenta">Cambiar contraseña</button></p>
   </div>`;
 
   const grupo = k=> grupos.find(g=> g.key === k);
   app.onclick = async e=>{
     const cf = e.target.closest("[data-mcconf]");
-    if(cf){ cf.disabled = true; const [{data}] = await Promise.all([sb.rpc("cita_accion", {p_telefono:cl.telefono, p_visita:cf.dataset.mcconf, p_accion:"confirmar"}), pvCortar(cf.closest(".pvm-boleto"))]); if(data && data.ok) toast("Gracias, te esperamos"); else toast(mensajeReserva((data || {}).error)); S.omitirAuto = true; return buscarCliente(cl.telefono, true); }
+    if(cf){
+      cf.disabled = true;
+      const key = cf.dataset.mcconf, y = scrollY;
+      const res = await pvConfirmarFrente(cf.closest(".pvm-boleto"), sb.rpc("cita_accion", {p_telefono:cl.telefono, p_visita:key, p_accion:"confirmar"}), async ()=>{
+        S.omitirAuto = true;
+        await buscarCliente(cl.telefono, true);
+        window.scrollTo({top:y, behavior:"instant"});
+        const q = document.querySelector(`[data-mcqr="${CSS.escape(key)}"]`), nb = q && q.closest(".pvm-boleto");
+        if(nb) nb.classList.add("pvm-llega");
+      });
+      const data = res && res.data;
+      if(data && data.ok) toast("Gracias, te esperamos"); else toast(mensajeReserva((data || {}).error));
+      return;
+    }
     const qr = e.target.closest("[data-mcqr]");
     if(qr){
       const g = grupo(qr.dataset.mcqr), cod = pvCodigo({citaId:g.key});
@@ -989,7 +1012,7 @@ renderMisCitas = function(app){
     if(fb){
       S.booking = nuevaReserva();
       S.booking.barbero = (S.barberos || []).find(x=> x.nombre === fb.dataset.mcbarb) || null;
-      S.wizardStep = 0; S.lastStep = 0; return go("agendar");
+      S.wizardStep = 1; S.lastStep = 0; return go("agendar");
     }
     const mv = e.target.closest("[data-mcmov]");
     if(mv) return hojaReprogramar(grupo(mv.dataset.mcmov), cl, ()=> buscarCliente(cl.telefono, true));
@@ -1026,7 +1049,8 @@ renderMisCitas = function(app){
     const {data} = await sb.rpc("guardar_cumple", {p_telefono:cl.telefono, p_dia:cu.d, p_mes:cu.m});
     toast(data ? "Guardado. ¡Gracias!" : "No se pudo guardar"); guardarLocal({cumple:true}); buscarCliente(cl.telefono, true);
   };
-  $("#mcOtro").onclick = ()=>{ S.cliente = null; S.omitirAuto = true; renderMisCitas(app); };
+  $("#mcOtro").onclick = ()=>{ guardarLocal({sesion:""}); S.cliente = null; S.omitirAuto = true; renderMisCitas(app); };
+  const cc = $("#mcCambiarClave"); if(cc) cc.onclick = ()=> pvCambiarClave(cl);
   app.querySelectorAll("[data-cuenta]").forEach(pvContar);
   $("#mcOlvidar").onclick = ()=>{ try{ localStorage.removeItem("prestige_cliente"); }catch(err){} S.cliente = null; S.citasCliente = []; S.omitirAuto = true; toast("Listo, este dispositivo ya no te recuerda"); renderMisCitas(app); };
 };
@@ -1049,6 +1073,11 @@ function pvTemaTransicion(){
   };
 }
 
+let pvRutaAnt = null;
+function pvLogoLento(){
+  const ant = pvRutaAnt; pvRutaAnt = S.route;
+  if(S.route === "inicio" && ant && ant !== "inicio" && !REDUCED){ const h = document.documentElement; h.classList.add("pv-logo-lento"); clearTimeout(pvLogoLento.t); pvLogoLento.t = setTimeout(()=> h.classList.remove("pv-logo-lento"), 1900); }
+}
 function pvRuta(){
   const app = $("#app"); if(!app || REDUCED) return;
   app.classList.remove("pv-ruta"); void app.offsetWidth; app.classList.add("pv-ruta");
@@ -1136,7 +1165,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
   pvPaleta();
   if(typeof render === "function"){
     const base = render;
-    render = function(){ const out = base.apply(this, arguments); pvRuta(); pvPie(); pvEscenasLista(); return out; };
+    render = function(){ pvLogoLento(); const out = base.apply(this, arguments); pvRuta(); pvPie(); pvEscenasLista(); return out; };
   }
   pvTemaTransicion(); pvTemaColor();
   setTimeout(()=>{ pvTemaTransicion(); pvPie(); }, 400);
@@ -1188,6 +1217,32 @@ function pvConfirmado(bo){
   if(e){ e.classList.add("ok", "pvm-pop"); e.innerHTML = IC.check + " Confirmada"; }
   const b = bo.querySelector("[data-mcconf]");
   if(b){ b.classList.add("pvm-hecho"); b.innerHTML = IC.check + " Confirmada"; b.title = "Tu asistencia ya está confirmada"; }
+}
+async function pvConfirmarFrente(bo, trabajo, recargar){
+  if(!bo || REDUCED || !bo.animate){ const [res] = await Promise.all([trabajo, pvCortar(bo)]); await recargar(); return res; }
+  const EO = "cubic-bezier(.23,1,.32,1)", EIO = "cubic-bezier(.65,0,.35,1)";
+  const r = bo.getBoundingClientRect();
+  const capa = document.createElement("div"); capa.className = "pvm-frente"; capa.setAttribute("aria-hidden", "true");
+  const fondo = document.createElement("div"); fondo.className = "pvm-frente-f"; capa.appendChild(fondo);
+  const cl = bo.cloneNode(true); cl.classList.add("pvm-clon"); cl.querySelectorAll("[id]").forEach(x=> x.removeAttribute("id"));
+  cl.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+  capa.appendChild(cl); document.body.appendChild(capa);
+  bo.style.visibility = "hidden";
+  const k = Math.min(1.05, (innerWidth - 32) / r.width, (innerHeight - 48) / r.height);
+  const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+  const centro = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+  fondo.animate([{opacity:0}, {opacity:1}], {duration:460, easing:EO, fill:"forwards"});
+  const sube = cl.animate([{transform:"translate3d(0,0,0) scale(1)", filter:"drop-shadow(0 0 0 rgba(0,0,0,0))"}, {transform:centro, filter:"drop-shadow(0 40px 60px rgba(0,0,0,.55))"}], {duration:640, easing:EIO, fill:"forwards"});
+  await sube.finished.catch(()=>{});
+  const [res] = await Promise.all([trabajo, pvCortar(cl)]);
+  await new Promise(x=> setTimeout(x, 260));
+  try{ await recargar(); }catch(e){ console.error(e); }
+  await new Promise(x=> setTimeout(x, 380));
+  const sale = cl.animate([{transform:centro, opacity:1}, {transform:`translate3d(${dx.toFixed(1)}px,${(dy - 14).toFixed(1)}px,0) scale(${(k * .97).toFixed(4)})`, opacity:0}], {duration:460, easing:EO, fill:"forwards"});
+  fondo.animate([{opacity:1}, {opacity:0}], {duration:560, delay:80, easing:EO, fill:"forwards"});
+  await sale.finished.catch(()=>{});
+  setTimeout(()=> capa.remove(), 160);
+  return res;
 }
 function pvCortar(bo){
   if(!bo) return Promise.resolve();
@@ -1647,44 +1702,46 @@ async function pvClub(box){
   });
 }
 
+function pvCumDias(m){ return m ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] : 31; }
 function pvCumPintar(w){
   const sd = document.getElementById(w.dataset.d), sm = document.getElementById(w.dataset.m);
   if(!sd || !sm) return;
-  const m = Number(sm.value) || 0, d = Number(sd.value) || 0;
-  const max = m ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] : 31;
-  if(d > max){ sd.value = ""; }
-  const dv = Number(sd.value) || 0;
-  w.querySelector(".pvcum-dias").innerHTML = Array.from({length:max}, (_, i)=> `<button type="button" data-cd="${i + 1}" class="${dv === i + 1 ? "on" : ""}" title="Día ${i + 1}">${i + 1}</button>`).join("");
-  w.querySelectorAll("[data-cm]").forEach(b=> b.classList.toggle("on", Number(b.dataset.cm) === m));
-  const v = w.querySelector(".pvcum-v b");
-  v.textContent = dv && m ? `${dv} de ${MESES[m - 1]}` : m ? `${MESES[m - 1]} · escoge el día` : dv ? `Día ${dv} · escoge el mes` : "Escoge tu fecha";
-  w.classList.toggle("lleno", !!(dv && m));
+  const m = Number(sm.value) || 0;
+  if(Number(sd.value) > pvCumDias(m)) sd.value = "";
+  const d = Number(sd.value) || 0;
+  const [fd, fm] = w.querySelectorAll(".pvcum-f");
+  fd.querySelector("b").textContent = d || "—"; fd.classList.toggle("lleno", !!d);
+  fm.querySelector("b").textContent = m ? MESES[m - 1] : "—"; fm.classList.toggle("lleno", !!m);
+  const lado = w.querySelector(".pvcum-pop").dataset.lado, l = w.querySelector(".pvcum-lista");
+  if(lado === "d"){ l.className = "pvcum-lista dias"; l.setAttribute("aria-label", "Día"); l.innerHTML = Array.from({length:pvCumDias(m)}, (_, i)=> `<button type="button" role="option" aria-selected="${d === i + 1}" data-cd="${i + 1}" class="${d === i + 1 ? "on" : ""}" title="Día ${i + 1}">${i + 1}</button>`).join(""); }
+  if(lado === "m"){ l.className = "pvcum-lista meses"; l.setAttribute("aria-label", "Mes"); l.innerHTML = MESES.map((n, i)=> `<button type="button" role="option" aria-selected="${m === i + 1}" data-cm="${i + 1}" class="${m === i + 1 ? "on" : ""}" title="${n}">${n}</button>`).join(""); }
 }
-function pvCumAbrir(w, si){
-  document.querySelectorAll(".pvcum.abierto").forEach(o=>{ if(o !== w){ o.classList.remove("abierto"); o.querySelector(".pvcum-b").setAttribute("aria-expanded", "false"); } });
-  if(si) pvCumPintar(w);
-  w.classList.toggle("abierto", si);
-  w.querySelector(".pvcum-b").setAttribute("aria-expanded", si ? "true" : "false");
+function pvCumAbrir(w, lado){
+  document.querySelectorAll(".pvcum.abierto").forEach(o=>{ if(o !== w) pvCumAbrir(o, ""); });
+  const pop = w.querySelector(".pvcum-pop");
+  pop.dataset.lado = lado || "";
+  w.classList.toggle("abierto", !!lado);
+  w.querySelectorAll(".pvcum-f").forEach(f=>{ const on = f.dataset.abre === lado; f.classList.toggle("on", on); f.setAttribute("aria-expanded", on ? "true" : "false"); });
+  if(lado){ pvCumPintar(w); const sel = w.querySelector(".pvcum-lista .on") || w.querySelector(".pvcum-lista button"); if(sel && !REDUCED && sel.parentElement.animate) sel.parentElement.animate([{opacity:0, transform:"translate3d(0,-4px,0)"}, {opacity:1, transform:"none"}], {duration:200, easing:"cubic-bezier(.23,1,.32,1)"}); }
 }
 document.addEventListener("click", e=>{
   const w = e.target.closest(".pvcum");
-  if(!w){ document.querySelectorAll(".pvcum.abierto").forEach(o=> pvCumAbrir(o, false)); return; }
+  if(!w){ document.querySelectorAll(".pvcum.abierto").forEach(o=> pvCumAbrir(o, "")); return; }
   const sd = document.getElementById(w.dataset.d), sm = document.getElementById(w.dataset.m);
-  if(e.target.closest(".pvcum-b")) return pvCumAbrir(w, !w.classList.contains("abierto"));
+  const f = e.target.closest(".pvcum-f");
+  if(f){ const lado = f.dataset.abre; return pvCumAbrir(w, w.querySelector(".pvcum-pop").dataset.lado === lado ? "" : lado); }
   const bm = e.target.closest("[data-cm]");
-  if(bm){ sm.value = bm.dataset.cm; sm.dispatchEvent(new Event("change", {bubbles:true})); return pvCumPintar(w); }
+  if(bm){ sm.value = bm.dataset.cm; sm.dispatchEvent(new Event("change", {bubbles:true})); pvCumPintar(w); return setTimeout(()=> pvCumAbrir(w, sd.value ? "" : "d"), 120); }
   const bd = e.target.closest("[data-cd]");
-  if(bd){ sd.value = bd.dataset.cd; sd.dispatchEvent(new Event("change", {bubbles:true})); pvCumPintar(w); if(sm.value) setTimeout(()=> pvCumAbrir(w, false), 160); return; }
-  if(e.target.closest(".pvcum-limpiar")){ sd.value = ""; sm.value = ""; return pvCumPintar(w); }
-  if(e.target.closest(".pvcum-ok")){ pvCumAbrir(w, false); w.querySelector(".pvcum-b").focus(); }
+  if(bd){ sd.value = bd.dataset.cd; sd.dispatchEvent(new Event("change", {bubbles:true})); pvCumPintar(w); return setTimeout(()=> pvCumAbrir(w, sm.value ? "" : "m"), 120); }
 });
 document.addEventListener("focusin", e=>{
-  if(e.target.classList && e.target.classList.contains("pvcum-nat")){ const w = e.target.closest(".pvcum"); w.querySelector(".pvcum-b").focus(); pvCumAbrir(w, true); }
+  if(e.target.classList && e.target.classList.contains("pvcum-nat")){ const w = e.target.closest(".pvcum"); const lado = e.target.id === w.dataset.m ? "m" : "d"; w.querySelector(`.pvcum-f[data-abre="${lado}"]`).focus(); pvCumAbrir(w, lado); }
 });
 document.addEventListener("keydown", e=>{
   if(e.key !== "Escape") return;
   const w = document.querySelector(".pvcum.abierto");
-  if(w){ e.stopPropagation(); pvCumAbrir(w, false); w.querySelector(".pvcum-b").focus(); }
+  if(w){ e.stopPropagation(); const lado = w.querySelector(".pvcum-pop").dataset.lado; pvCumAbrir(w, ""); const f = w.querySelector(`.pvcum-f[data-abre="${lado}"]`); if(f) f.focus(); }
 }, true);
 document.addEventListener("click", e=>{
   const q = e.target.closest(".pvt-qr[data-qrg]");
@@ -1733,7 +1790,7 @@ function pvmbFiesta(c){
 
 function pvYo(){
   const b = document.getElementById("hdrYo"); if(!b) return;
-  const l = leerLocal(), n = l.nombre ? primerNombre(l.nombre) : "";
+  const l = leerLocal(), n = l.nombre && l.sesion ? primerNombre(l.nombre) : "";
   b.innerHTML = n ? `<b>${esc(n[0].toUpperCase())}</b>` : IC.user;
   b.classList.toggle("con", !!n);
   b.setAttribute("aria-label", n ? `Mi cuenta de ${n}` : "Mi cuenta");
@@ -1746,3 +1803,78 @@ document.addEventListener("DOMContentLoaded", ()=>{
   guardarLocal = o=>{ g(o); pvYo(); };
 });
 document.addEventListener("click", e=>{ if(e.target.closest("#mcOlvidar")) setTimeout(pvYo, 0); });
+
+async function pvHash(tel, clave){
+  const t = new TextEncoder().encode(soloDigitos(tel) + ":" + clave);
+  if(!(window.crypto && crypto.subtle)) return Array.from(t).map(x=> x.toString(16)).join("");
+  const h = await crypto.subtle.digest("SHA-256", t);
+  return [...new Uint8Array(h)].map(x=> x.toString(16).padStart(2, "0")).join("");
+}
+function pvLoginClave(app){
+  let modo = "entrar", nombre = "";
+  const err = t=>{ const e = $("#mcErr"); e.textContent = t || ""; e.hidden = !t; if(t && !REDUCED && e.animate) e.animate([{opacity:0, transform:"translate3d(0,-4px,0)"}, {opacity:1, transform:"none"}], {duration:220, easing:"cubic-bezier(.23,1,.32,1)"}); };
+  const btn = $("#mcGo");
+  const ponerModo = m=>{
+    modo = m;
+    $("#mcClaves").hidden = m !== "entrar"; $("#mcNueva").hidden = m !== "crear";
+    $("#mcLead").textContent = m === "crear" ? `Hola${nombre ? ", " + primerNombre(nombre) : ""}. Es tu primera vez entrando: crea una contraseña para que solo tú veas tu cuenta.` : "Entra con el WhatsApp con el que reservaste y tu contraseña.";
+    btn.innerHTML = (m === "crear" ? "Crear y entrar" : "Entrar a mi cuenta") + " " + IC.arrowR;
+    const f = $(m === "crear" ? "#mcClave1" : "#mcClave"); if(f && window.innerWidth > 720) f.focus();
+    if(!REDUCED){ const bloque = $(m === "crear" ? "#mcNueva" : "#mcClaves"); if(bloque.animate) bloque.animate([{opacity:0, transform:"translate3d(0,6px,0)"}, {opacity:1, transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"}); }
+  };
+  const ocupado = si=>{ btn.disabled = si; btn.classList.toggle("cargando", si); };
+  const entrar = async ()=>{
+    err("");
+    const tel = soloDigitos($("#mcTel").value);
+    if(tel.length < 8){ err("Escribe tu número de WhatsApp completo."); return $("#mcTel").focus(); }
+    ocupado(true);
+    try{
+      const {data:est} = await sb.rpc("cliente_clave_estado", {p_telefono:tel});
+      if(!est || !est.existe){ err("No encontramos una cuenta con ese número. Si es tu primera vez, reserva tu primera cita."); return; }
+      nombre = est.nombre || "";
+      if(modo === "entrar" && !est.tiene_clave){ ponerModo("crear"); return; }
+      if(modo === "crear"){
+        const a = $("#mcClave1").value, b = $("#mcClave2").value;
+        if(a.length < 6){ err("La contraseña necesita al menos 6 caracteres."); return $("#mcClave1").focus(); }
+        if(a !== b){ err("Las dos contraseñas no coinciden."); return $("#mcClave2").focus(); }
+        const {data:ok} = await sb.rpc("cliente_crear_clave", {p_telefono:tel, p_hash:await pvHash(tel, a)});
+        if(!ok){ err("Esta cuenta ya tiene contraseña. Entra con ella."); ponerModo("entrar"); return; }
+        toast("Contraseña creada");
+      }else{
+        const c = $("#mcClave").value;
+        if(!c){ err("Escribe tu contraseña."); return $("#mcClave").focus(); }
+        const {data:ok} = await sb.rpc("cliente_entrar", {p_telefono:tel, p_hash:await pvHash(tel, c)});
+        if(!ok){ err("La contraseña no es correcta."); const f = $("#mcClave"); f.select(); if(!REDUCED && f.parentElement.animate) f.parentElement.animate([{transform:"translate3d(0,0,0)"}, {transform:"translate3d(-6px,0,0)"}, {transform:"translate3d(5px,0,0)"}, {transform:"translate3d(-3px,0,0)"}, {transform:"none"}], {duration:320, easing:"cubic-bezier(.23,1,.32,1)"}); return; }
+      }
+      guardarLocal({telefono:tel, sesion:tel, nombre:nombre || leerLocal().nombre || ""});
+      S.omitirAuto = true;
+      await buscarCliente(tel);
+    }catch(e){ console.error(e); err("No se pudo entrar. Revisa tu conexión e intenta de nuevo."); }
+    finally{ if(btn.isConnected) ocupado(false); }
+  };
+  btn.onclick = entrar;
+  app.querySelectorAll(".pvl-form input").forEach(i=> i.addEventListener("keydown", e=>{ if(e.key === "Enter") entrar(); }));
+  $("#mcTel").addEventListener("input", ()=>{ if(modo === "crear") ponerModo("entrar"); err(""); });
+  app.querySelectorAll("[data-ver]").forEach(b=> b.onclick = ()=>{ const i = document.getElementById(b.dataset.ver), ver = i.type === "password"; i.type = ver ? "text" : "password"; b.classList.toggle("on", ver); b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña"); i.focus(); });
+  $("#mcDemo").onclick = ()=>{ $("#mcTel").value = "5555 1234"; ponerModo("entrar"); $("#mcClave").value = "demo1234"; err(""); btn.focus(); };
+  $("#mcOlv").onclick = ()=>{ const t = soloDigitos($("#mcTel").value); window.open(waLink(S.config.whatsapp, `Hola, olvidé la contraseña de mi cuenta en la página${t.length >= 8 ? ` (mi número es ${t})` : ""}. ¿Me ayudan a restablecerla?`), "_blank", "noopener"); };
+}
+function pvCambiarClave(cl){
+  openSheet(`<h3>Cambiar contraseña</h3><p class="sub">Escribe la actual y luego la nueva.</p>
+    <div class="field"><label for="ccA">Contraseña actual</label><input id="ccA" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="ccN">Nueva contraseña</label><input id="ccN" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+    <div class="field"><label for="ccR">Repite la nueva</label><input id="ccR" type="password" autocomplete="new-password"></div>
+    <p class="pvl-err" id="ccErr" role="alert" hidden></p>
+    <div class="sh-actions"><button class="pill pill-ghost" id="ccNo" title="Cierra sin cambiar nada">Cancelar</button><button class="pill pill-white" id="ccSi" title="Guarda la nueva contraseña">Guardar</button></div>`, sh=>{
+    const err = t=>{ const e = $("#ccErr", sh); e.textContent = t || ""; e.hidden = !t; };
+    $("#ccNo", sh).onclick = closeSheet;
+    $("#ccSi", sh).onclick = async ()=>{
+      const a = $("#ccA", sh).value, n = $("#ccN", sh).value, r = $("#ccR", sh).value;
+      if(n.length < 6) return err("La nueva necesita al menos 6 caracteres.");
+      if(n !== r) return err("Las dos nuevas no coinciden.");
+      const {data:ok} = await sb.rpc("cliente_cambiar_clave", {p_telefono:cl.telefono, p_hash:await pvHash(cl.telefono, a), p_nuevo:await pvHash(cl.telefono, n)});
+      if(!ok) return err("La contraseña actual no es correcta.");
+      closeSheet(); toast("Contraseña cambiada");
+    };
+  });
+}

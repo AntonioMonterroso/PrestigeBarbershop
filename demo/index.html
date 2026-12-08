@@ -22,10 +22,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<script src="js/sb-local.js?v=1208zn"></script>
-<script src="js/prestige.js?v=1208zn"></script>
-<script src="js/club.js?v=1208zn"></script>
-<script src="js/v3.js?v=1208zn"></script>
+<script src="js/sb-local.js?v=1208zr"></script>
+<script src="js/prestige.js?v=1208zr"></script>
+<script src="js/club.js?v=1208zr"></script>
+<script src="js/v3.js?v=1208zr"></script>
 
 
 <style>
@@ -1152,8 +1152,8 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/prestige.css">
-<link rel="stylesheet" href="css/club.css?v=1208zn">
-<link rel="stylesheet" href="css/v3.css?v=1208zn">
+<link rel="stylesheet" href="css/club.css?v=1208zr">
+<link rel="stylesheet" href="css/v3.css?v=1208zr">
 </head>
 <body data-route="inicio">
 
@@ -2622,14 +2622,11 @@ function selectCumple(idD, idM, d, m){
   return `<div class="cum-sel pvcum" data-d="${idD}" data-m="${idM}">
     <select id="${idD}" class="pvcum-nat" tabindex="-1" aria-hidden="true">${`<option value="">Día</option>` + Array.from({length:31}, (_,i)=>`<option value="${i+1}" ${nd===i+1?"selected":""}>${i+1}</option>`).join("")}</select>
     <select id="${idM}" class="pvcum-nat" tabindex="-1" aria-hidden="true">${`<option value="">Mes</option>` + MESES.map((n,i)=>`<option value="${i+1}" ${nm===i+1?"selected":""}>${n}</option>`).join("")}</select>
-    <button type="button" class="pvcum-b" aria-expanded="false" title="Escoge el día y el mes de tu cumpleaños"><span class="pvcum-ic">${IC.cal}</span><span class="pvcum-v"><small>Día y mes</small><b>${nd && nm ? `${nd} de ${MESES[nm-1]}` : "Escoge tu fecha"}</b></span><span class="pvcum-ch">${IC.chevR}</span></button>
-    <div class="pvcum-pop"><div class="pvcum-in">
-      <p class="pvcum-t">Mes</p>
-      <div class="pvcum-meses">${MESES.map((n,i)=>`<button type="button" data-cm="${i+1}" class="${nm===i+1?"on":""}" title="${n}">${n.slice(0,3)}</button>`).join("")}</div>
-      <p class="pvcum-t">Día</p>
-      <div class="pvcum-dias"></div>
-      <div class="pvcum-pie"><button type="button" class="pvcum-limpiar" title="Borra la fecha escogida">Borrar</button><button type="button" class="pvcum-ok" title="Cierra el selector">Listo</button></div>
-    </div></div>
+    <div class="pvcum-campos">
+      <button type="button" class="pvcum-f" data-abre="d" aria-haspopup="listbox" aria-expanded="false" title="Escoge el día de tu cumpleaños"><small>Día</small><b>${nd || "—"}</b><span class="pvcum-ch">${IC.chevR}</span></button>
+      <button type="button" class="pvcum-f" data-abre="m" aria-haspopup="listbox" aria-expanded="false" title="Escoge el mes de tu cumpleaños"><small>Mes</small><b>${nm ? MESES[nm-1] : "—"}</b><span class="pvcum-ch">${IC.chevR}</span></button>
+    </div>
+    <div class="pvcum-pop" data-lado=""><div class="pvcum-in"><div class="pvcum-lista" role="listbox"></div></div></div>
   </div>`;
 }
 function leerCumple(idD, idM){

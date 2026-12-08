@@ -394,6 +394,29 @@ const RPC = {
     return {ok:true, cliente:{id:cli.id, nombre:cli.nombre, codigo_referido:cli.codigo_referido}, visita_id:visita.id, cita_id:nuevas[0].id, citas:nuevas.map(c => c.id),
       hora_fin:hora(cursor), productos:prods.map(([p, n]) => ({producto_id:p.id, cantidad:n, precio_unit:p.precio})), barbero:{id:barbero.id, nombre:barbero.nombre}, descuento_pct:descuento, membresia:visita.membresia_id ? memb.plan.nombre : null};
   },
+  cliente_clave_estado({p_telefono}){
+    const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
+    if(!c) return {existe:false};
+    return {existe:true, tiene_clave:!!(c.clave_hash || c.telefono === "55551234"), nombre:c.nombre};
+  },
+  cliente_entrar({p_telefono, p_hash}){
+    const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
+    if(!c) return false;
+    const h = c.clave_hash || (c.telefono === "55551234" ? "009598da2bee5197367d700834abfb2d884c456cea0ccf2ce5d6c4fc41eabf68" : null);
+    return !!h && h === p_hash;
+  },
+  cliente_crear_clave({p_telefono, p_hash}){
+    const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
+    if(!c || c.clave_hash || c.telefono === "55551234" || !p_hash) return false;
+    c.clave_hash = p_hash; return true;
+  },
+  cliente_cambiar_clave({p_telefono, p_hash, p_nuevo}){
+    const c = DB.clientes.find(x => x.telefono === tel(p_telefono));
+    if(!c || !p_nuevo) return false;
+    const h = c.clave_hash || (c.telefono === "55551234" ? "009598da2bee5197367d700834abfb2d884c456cea0ccf2ce5d6c4fc41eabf68" : null);
+    if(!h || h !== p_hash) return false;
+    c.clave_hash = p_nuevo; return true;
+  },
   mis_datos({p_telefono}){
     const t = tel(p_telefono); if(t.length < 8) return null;
     const cli = DB.clientes.find(c => c.telefono === t); if(!cli) return null;
