@@ -1880,6 +1880,9 @@ document.addEventListener("DOMContentLoaded", ()=>{
       const out = abre.apply(this, arguments);
       const sh = document.querySelector("#sheetRoot .sh");
       if(sh){
+        const root = sh.parentNode, x0 = sh.querySelector(".sh-x");
+        if(root && x0){ const x = document.createElement("button"); x.type = "button"; x.className = "circ sh-cerrar"; x.setAttribute("aria-label", "Cerrar"); x.title = "Cierra esta ventana (Esc)"; x.innerHTML = x0.innerHTML; x.onclick = ()=> closeSheet(); root.appendChild(x); }
+        sh.addEventListener("click", e=>{ if(e.target === sh) closeSheet(); });
         const ver = ()=>{ const m = sh.scrollHeight - sh.clientHeight; sh.classList.toggle("sh-arriba", sh.scrollTop > 4); sh.classList.toggle("sh-mas", m > 4 && sh.scrollTop < m - 4); };
         sh.addEventListener("scroll", ver, {passive:true});
         if("ResizeObserver" in window){ const ro = new ResizeObserver(ver); ro.observe(sh); Array.from(sh.children).forEach(x=> ro.observe(x)); }

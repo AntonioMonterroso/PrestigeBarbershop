@@ -2173,3 +2173,24 @@ body:not([data-route=admin]) .sh.sh-mas{--sh-b:64px}
   [data-tema=claro] body:not([data-route=admin]) .sh{box-shadow:inset 0 0 0 1px rgba(20,20,20,.06),0 70px 130px -40px rgba(0,0,0,.35),0 24px 50px -26px rgba(0,0,0,.2)}
   body:not([data-route=admin]) .sh-x{top:20px;right:20px}
 }
+
+#sheetRoot .sh-back{background:rgba(7,7,7,.9);-webkit-backdrop-filter:blur(28px) saturate(1.1);backdrop-filter:blur(28px) saturate(1.1)}
+[data-tema=claro] #sheetRoot .sh-back{background:rgba(246,242,234,.95)}
+#sheetRoot:has(.sh-qr) .sh-back{background:rgba(5,5,5,.95)}
+#sheetRoot .sh{position:absolute;inset:0;left:0;right:0;top:0;bottom:0;width:auto;height:100%;max-height:none;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:84px max(22px,calc((100% - 560px)/2)) calc(44px + env(safe-area-inset-bottom,0px));background:none;border-radius:0;box-shadow:none;opacity:0;transform:translateY(18px);transition:transform .55s var(--pv-ease),opacity .4s var(--pv-ease);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--sh-a,0px),#000 calc(100% - var(--sh-b,0px)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--sh-a,0px),#000 calc(100% - var(--sh-b,0px)),transparent 100%)}
+#sheetRoot .sh::-webkit-scrollbar{display:none;width:0;height:0}
+#sheetRoot.show .sh{opacity:1;transform:none}
+#sheetRoot.on:not(.show) .sh{transform:translateY(10px);transition-duration:.3s,.28s}
+#sheetRoot .sh::before,#sheetRoot .sh::after{content:"";display:block;flex:1 0 0px;width:auto;height:auto;min-height:0;margin:0;border-radius:0;background:none}
+#sheetRoot .sh>*{flex-shrink:0}
+#sheetRoot .sh>.sh-x{display:none}
+#sheetRoot .sh.sh-arriba{--sh-a:84px}
+#sheetRoot .sh.sh-mas{--sh-b:72px}
+#sheetRoot .sh.sh-qr{background:none}
+.sh-cerrar{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:18px;z-index:2;opacity:0;transform:scale(.95);transition:opacity .35s var(--pv-ease),transform .35s var(--pv-ease)}
+#sheetRoot.show .sh-cerrar{opacity:1;transform:none}
+.sh-cerrar:active{transform:scale(.97)}
+#sheetRoot:has(.sh-qr) .sh-cerrar{color:#F5F2EC;border-color:rgba(245,242,236,.28);background:transparent}
+@media(min-width:720px){.sh-cerrar{top:28px;right:32px}}
+@media(prefers-reduced-motion:reduce){#sheetRoot .sh,#sheetRoot.show .sh,#sheetRoot.on:not(.show) .sh{transform:none;transition:opacity .25s ease}.sh-cerrar{transform:none}}
+#sheetRoot .sh.sh-qr .sh-actions{width:min(360px,100%);align-self:center}
