@@ -120,16 +120,16 @@ function renderInicio(app){
 
     <section class="pv-sec" id="servicios">
       ${pvCab("01", "Servicios", "La carta", "de la casa", "Todo incluye bebida de cortesía. Pagas en la barbería, al terminar.")}
+      <p class="pv-carta-ayuda cl-rev"><span class="pve-fino">Pasa el puntero sobre un servicio para ver qué incluye</span><span class="pve-toque">Mantén presionado un servicio para ver qué incluye</span></p>
       ${estrella ? `<button class="pv-dest pv-anim" data-esc="entra" data-carta="${estrella.id}">
         <span class="pv-dest-foto" aria-hidden="true"><img src="${esc(estrella.foto_url || FOTOS.herramientas)}" alt="" loading="lazy"></span>
         <span class="pv-dest-in">
           <span class="pv-chip">La más completa</span>
           <b class="pv-dest-n">${esc(estrella.nombre)}</b>
-          <small>${esc(estrella.descripcion || "")}</small>
+          ${estrella.descripcion ? `<span class="pv-item-dw"><span><small>${esc(estrella.descripcion)}</small></span></span>` : ""}
           <span class="pv-dest-pie"><span class="pv-dur">${IC.clock}${durTxt(estrella.duracion_minutos)}</span><em>${money(estrella.precio)}</em><span class="pv-ir">${IC.arrowR}</span></span>
         </span>
       </button>` : ""}
-      <p class="pv-carta-ayuda cl-rev">${IC.info || ""}<span class="pve-fino">Pasa el puntero sobre un servicio para ver qué incluye</span><span class="pve-toque">Mantén presionado un servicio para ver qué incluye</span></p>
       <ol class="pv-lista">${resto.map((s, i)=>`<li><button class="pv-item cl-rev" data-carta="${s.id}" style="--i:${i}">
         <span class="pv-item-foto" aria-hidden="true">${s.foto_url ? `<img src="${esc(s.foto_url)}" alt="" loading="lazy" decoding="async">` : ""}<span class="pv-num">${dos(i + 1)}</span></span>
         <span class="pv-item-c">
@@ -1673,15 +1673,15 @@ document.addEventListener("click", e=>{
   const soltar = ()=>{ clearTimeout(t); t = 0; if(it){ it.classList.remove("ver"); it = null; } };
   document.addEventListener("pointerdown", e=>{
     if(e.pointerType === "mouse") return;
-    const b = e.target.closest(".pv-item"); if(!b || !b.querySelector(".pv-item-dw")) return;
+    const b = e.target.closest(".pv-item,.pv-dest"); if(!b || !b.querySelector(".pv-item-dw")) return;
     sostenido = false; x0 = e.clientX; y0 = e.clientY;
     t = setTimeout(()=>{ it = b; b.classList.add("ver"); sostenido = true; if(navigator.vibrate) navigator.vibrate(8); }, 380);
   }, {passive:true});
   document.addEventListener("pointermove", e=>{ if(t && !it && Math.hypot(e.clientX - x0, e.clientY - y0) > 10){ clearTimeout(t); t = 0; } }, {passive:true});
   document.addEventListener("pointerup", soltar, {passive:true});
   document.addEventListener("pointercancel", soltar, {passive:true});
-  document.addEventListener("contextmenu", e=>{ if(e.target.closest(".pv-item")) e.preventDefault(); });
-  document.addEventListener("click", e=>{ if(sostenido && e.target.closest(".pv-item")){ sostenido = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("contextmenu", e=>{ if(e.target.closest(".pv-item,.pv-dest")) e.preventDefault(); });
+  document.addEventListener("click", e=>{ if(sostenido && e.target.closest(".pv-item,.pv-dest")){ sostenido = false; e.preventDefault(); e.stopPropagation(); } }, true);
 })();
 
 function pvIrConfirmacion(){

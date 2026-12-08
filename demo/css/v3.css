@@ -2012,3 +2012,11 @@ a.pvr-b{padding:0;width:40px}
 .pvc-carta{padding:18px 20px}
 @container (max-width:939px){.pvc-carta{gap:14px}.pvc-carta>b{font-size:22px}.pvc-carta-top img{width:36px}}
 .sh .pvqr h3{justify-self:center;width:100%;padding:0 44px;text-align:center}
+.pv-carta-ayuda{margin:0 0 14px}
+.pv-carta-ayuda+.pv-dest+.pv-lista,.pv-dest+.pv-lista{margin-top:32px}
+.pv-dest .pv-item-dw{margin-top:-8px}
+.pv-dest.ver .pv-item-dw,.pv-dest:focus-visible .pv-item-dw{grid-template-rows:1fr;margin-top:0}
+.pv-dest.ver .pv-item-dw small,.pv-dest:focus-visible .pv-item-dw small{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){.pv-dest:hover .pv-item-dw{grid-template-rows:1fr;margin-top:0}.pv-dest:hover .pv-item-dw small{opacity:1;transform:none}}
+.pv-dest{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pv-dest .pv-item-dw,.pv-dest .pv-item-dw small{transition-delay:0s}
