@@ -2034,3 +2034,77 @@ document.addEventListener("click", e=>{
     if(ins) ins.onclick = async ()=>{ PUSH.instalar = null; closeSheet(); try{ ev.prompt(); await ev.userChoice; }catch(er){} };
   });
 }, true);
+const PVF = [["barbero", "Barbero"], ["dia", "Día"], ["hora", "Hora"]];
+const PVF_TIT = {barbero:["¿Con <em>quién?</em>", "Escoge tu barbero o deja que te toque el primero libre."], dia:["¿Qué <em>día?</em>", "Los días con punto tienen espacio."], hora:["¿A qué <em>hora?</em>", "Lo que ves libre, está libre."]};
+let pvfFuerza = null, pvfKAntes = -1;
+const pvWizardSinFases = renderWizard;
+renderWizard = function(app){
+  const antes = S.lastStep || 0, t = pvToque, bk = S.booking;
+  let dir = 0;
+  if(S.wizardStep === 2 && bk){
+    if(pvfFuerza !== null){ dir = pvfFuerza; pvfFuerza = null; }
+    else if(antes !== 2){ bk.sub = antes === 3 && bk.hora ? "hora" : "barbero"; dir = antes === 3 ? -1 : 1; pvfKAntes = -1; }
+    else if(t && t.n === "data-wbarb2"){ bk.sub = "dia"; dir = 1; }
+    else if(t && t.n === "data-wdia"){ bk.sub = "hora"; dir = 1; }
+    if(!bk.sub) bk.sub = "barbero";
+  }
+  pvWizardSinFases.apply(this, arguments);
+  if(S.wizardStep === 2 && S.booking) pvFases(app, dir);
+};
+function pvfIr(app, sub, dir){
+  S.booking.sub = sub; pvfFuerza = dir;
+  renderWizard(app);
+  window.scrollTo({top:0, behavior:"instant"});
+}
+function pvFases(app, dir){
+  const bk = S.booking, wb = app.querySelector("#wBody"); if(!wb) return;
+  const barb = wb.querySelector(".cl-barberos"), dos = wb.querySelector(".cal-dos"); if(!barb || !dos) return;
+  const sub = bk.sub, k = PVF.findIndex(x=> x[0] === sub);
+  const f = bk.fecha ? parseIso(bk.fecha) : null;
+  const val = [bk.barbero ? bk.barbero.nombre : "Cualquiera", f ? `${DIAS_C[f.getDay()]} ${f.getDate()} ${MES_C[f.getMonth()]}` : "", bk.hora ? h12(bk.hora) : ""];
+  const cont = document.createElement("div");
+  cont.className = "pvf";
+  cont.innerHTML = `<nav class="pvf-ind" aria-label="Partes de este paso"><ol>${PVF.map(([id, n], i)=>{
+    const c = i < k ? "hecho" : i === k ? "ahora" : "", off = id === "hora" && !bk.fecha;
+    const ttl = i === k ? `Estás escogiendo ${n.toLowerCase()}` : i < k ? `Cambiar ${n.toLowerCase()}` : `Ir a ${n.toLowerCase()}`;
+    return `<li class="${c}"><button type="button" data-pvf="${id}" ${off ? "disabled" : ""} ${i === k ? 'aria-current="step"' : ""} title="${ttl}"><span class="pvf-n" aria-hidden="true">${i < k ? IC.check : i + 1}</span><span class="pvf-t"><small>${n}</small>${i < k && val[i] ? `<b>${esc(val[i])}</b>` : ""}</span></button></li>`;
+  }).join("")}</ol><span class="pvf-riel" aria-hidden="true"><i></i></span></nav>`;
+  const pane = document.createElement("section");
+  pane.className = `pvf-pane pvf-${sub}${dir > 0 ? " pvf-sig" : dir < 0 ? " pvf-ant" : ""}`;
+  pane.setAttribute("aria-label", PVF[k][1]);
+  const sinTitulo = nodos=> [...nodos].filter(n=> !(n.nodeType === 1 && n.matches(".cl-mini")));
+  if(sub === "barbero") pane.append(barb);
+  else if(sub === "dia") pane.append(...sinTitulo(dos.children[0].childNodes));
+  else pane.append(...sinTitulo(dos.children[1].childNodes));
+  cont.append(pane);
+  wb.replaceChildren(cont);
+  barb.querySelectorAll(".cl-bb").forEach((b, i)=> b.style.setProperty("--k", i));
+  if(sub === "hora" && dir){ const a = pane.querySelector(".ag, .pvh"); if(a) a.classList.add("pv-cascada"); }
+  const h1 = app.querySelector(".cl-res .cl-h2"), lead = app.querySelector(".cl-res .cl-lead");
+  if(h1){ h1.innerHTML = PVF_TIT[sub][0]; if(dir){ h1.classList.remove("pvf-tit"); void h1.offsetWidth; h1.classList.add("pvf-tit"); } }
+  if(lead) lead.textContent = PVF_TIT[sub][1];
+  const fill = cont.querySelector(".pvf-riel i"), hasta = (k + 1) / PVF.length, desde = pvfKAntes < 0 ? hasta : (pvfKAntes + 1) / PVF.length;
+  fill.style.transform = `scaleX(${hasta})`;
+  if(desde !== hasta && !REDUCED && fill.animate) fill.animate([{transform:`scaleX(${desde})`}, {transform:`scaleX(${hasta})`}], {duration:560, easing:"cubic-bezier(.23,1,.32,1)"});
+  pvfKAntes = k;
+  cont.querySelector(".pvf-ind").addEventListener("click", e=>{
+    const b = e.target.closest("[data-pvf]"); if(!b || b.disabled) return;
+    const j = PVF.findIndex(x=> x[0] === b.dataset.pvf); if(j === k) return;
+    pvfIr(app, b.dataset.pvf, j > k ? 1 : -1);
+  });
+  const back = app.querySelector("#wBack");
+  if(back && k > 0){ back.onclick = ()=> pvfIr(app, PVF[k - 1][0], -1); back.title = `Volver a escoger ${PVF[k - 1][1].toLowerCase()}`; }
+  const nx = app.querySelector("#wNext"), bi = app.querySelector(".cl-barra-i");
+  if(nx && sub !== "hora"){
+    const sig = PVF[k + 1][0], puede = sub === "barbero" || !!bk.fecha;
+    nx.disabled = !puede; nx.textContent = sub === "barbero" ? "Escoger día" : "Ver horas";
+    nx.title = sub === "barbero" ? "Sigue con el día de tu cita" : "Muestra las horas libres de ese día";
+    nx.onclick = ()=> pvfIr(app, sig, 1);
+    if(bi){
+      bi.classList.toggle("apagado", !puede);
+      bi.innerHTML = sub === "barbero" ? `<b>${bk.barbero ? "Con " + esc(bk.barbero.nombre) : "Con el primero libre"}</b><span>Toca un barbero para seguir</span>` : `<b>${f ? esc(mayus(fmtFechaLarga(bk.fecha))) : "Escoge un día"}</b><span>Toca un día para ver sus horas</span>`;
+      pvBarraTxt = bi.textContent;
+    }
+  }
+  if(dir) requestAnimationFrame(()=> window.scrollTo({top:0, behavior:"instant"}));
+}
