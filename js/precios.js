@@ -5,7 +5,7 @@ const FECHA_PROPUESTA = "7 de diciembre de 2026";
 
 const PRECIOS = [
   {
-    id: "reserva", n: "Reserva en línea", tipo: "Página + reservas", ini: 1800, mes: 450,
+    id: "reserva", n: "Reserva en línea", tipo: "Página + reservas", ini: 1200, mes: 450,
     para: "Para que el cliente aparte su silla sin escribir.",
     x: [
       "Página de lujo con la carta, el equipo y la ubicación",
@@ -17,7 +17,7 @@ const PRECIOS = [
     ]
   },
   {
-    id: "pro", n: "Barbería Pro", tipo: "Página + sistema", ini: 3900, mes: 650, rec: true,
+    id: "pro", n: "Barbería Pro", tipo: "Página + sistema", ini: 2000, mes: 650, rec: true,
     para: "Para un equipo de varios barberos que quiere la agenda llena.",
     x: [
       "<b>Todo lo de Reserva en línea</b>",
@@ -30,7 +30,7 @@ const PRECIOS = [
     ]
   },
   {
-    id: "completo", n: "Prestige completo", tipo: "Sistema completo", ini: 6500, mes: 950,
+    id: "completo", n: "Prestige completo", tipo: "Sistema completo", ini: 2500, mes: 850,
     para: "Para los clientes de siempre: membresía, campañas y reportes.",
     x: [
       "<b>Todo lo de Barbería Pro</b>",
@@ -52,7 +52,7 @@ const EXTRAS = [
   { id: "capa", n: "Capacitación extra", d: "Otra sesión de 2 horas con el equipo.", ini: 350 }
 ];
 
-const MES_INCLUYE = ["Servidor y base de datos", "Dominio .com y certificado https", "Respaldo diario", "Soporte por WhatsApp y ajustes pequeños"];
+const MES_INCLUYE = ["Servidor y base de datos", "Dominio .com y certificado https", "Soporte por WhatsApp y ajustes pequeños"];
 
 const PASOS = [
   ["Su material", "Una reunión en la barbería. Nos pasan fotos, precios, horarios y el nombre de cada barbero."],
@@ -70,7 +70,7 @@ const FAQ = [
   ["¿Cada barbero ve solo lo suyo?", "Cada barbero tiene su agenda y su color. El dueño ve todo, con los cortes y la comisión de cada uno en el mes."],
   ["¿Podemos cambiar precios, horarios y promociones?", "Sí, desde el panel y cuando quieran. Lo que cambian se ve al momento en la página."],
   ["¿De quién son los datos?", "De la barbería: sus clientes, su dominio y su historial. Si un día se van, se los entregamos completos."],
-  ["¿Qué incluye la mensualidad?", "El servidor, el dominio .com, el certificado https, el respaldo diario y el soporte por WhatsApp. Sin comisión por cita ni por venta."],
+  ["¿Qué incluye la mensualidad?", "El servidor, el dominio .com, el certificado https y el soporte por WhatsApp. Sin comisión por cita ni por venta."],
   ["¿Podemos empezar con un plan y subir después?", "Sí. Lo que pagaron de arranque se abona al plan nuevo y no se rehace nada."],
   ["¿Cuánto tarda?", "De dos a tres semanas desde que tenemos fotos, precios y horarios."],
   ["¿Cómo se paga?", "La mitad del arranque al aprobar y la otra mitad al publicar. La mensualidad empieza el mes en que se publica."]
