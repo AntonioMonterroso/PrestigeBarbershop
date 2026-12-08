@@ -110,7 +110,7 @@ function renderInicio(app){
     </section>
 
     <section class="pv-frase pv-esc-fija" data-esc="pin" aria-label="La experiencia">
-      <div class="pv-frase-in"><div>
+      <div class="pv-frase-in"><img class="pv-frase-foto" src="${FOTOS.salon}" alt="" loading="lazy" decoding="async"><div class="pv-frase-c">
         <p class="pv-frase-t">${pvFrase("No es solo una barbería. Es la |Experiencia Prestige.| Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.")}</p>
         <div class="pv-frase-barra" aria-hidden="true"><i></i></div>
       </div></div>
@@ -1010,9 +1010,15 @@ tarjetaSellos = function(cl, pts, meta){
 };
 tarjetaMuestra = function(){ return pvTarjeta({nombre: "Tu nombre", premios: 0, en: 7, meta: 10, muestra: true}); };
 
+function pvConfirmado(bo){
+  const e = bo.querySelector(".pvm-estado");
+  if(e){ e.classList.add("ok", "pvm-pop"); e.innerHTML = IC.check + " Confirmada"; }
+  const b = bo.querySelector("[data-mcconf]");
+  if(b){ b.classList.add("pvm-hecho"); b.innerHTML = IC.check + " Confirmada"; b.title = "Tu asistencia ya está confirmada"; }
+}
 function pvCortar(bo){
   if(!bo) return Promise.resolve();
-  if(REDUCED){ bo.classList.add("ok"); return new Promise(r=> setTimeout(r, 250)); }
+  if(REDUCED){ bo.classList.add("ok"); pvConfirmado(bo); return new Promise(r=> setTimeout(r, 400)); }
   const c = document.createElement("span"); c.className = "pvm-corte"; c.setAttribute("aria-hidden", "true");
   c.innerHTML = `<i></i><b>${IC.scissors}</b>`;
   const t = bo.querySelector(".pvm-b-talon"), h = matchMedia("(max-width:560px)").matches;
@@ -1020,7 +1026,11 @@ function pvCortar(bo){
   bo.appendChild(c);
   void bo.offsetWidth;
   bo.classList.add("cortando");
-  return new Promise(r=> setTimeout(()=>{ bo.classList.add("ok", "cortado"); setTimeout(r, 650); }, 820));
+  return new Promise(r=> setTimeout(()=>{
+    bo.classList.add("ok", "cortado");
+    pvConfirmado(bo);
+    setTimeout(()=>{ document.documentElement.classList.add("pvm-quieto"); setTimeout(()=> document.documentElement.classList.remove("pvm-quieto"), 1200); r(); }, 1100);
+  }, 800));
 }
 const PV_NAV = ["hoy", "agenda", "clientes", "espera", "finanzas"];
 const PV_ICN = {hoy:"home", agenda:"cal", clientes:"users", espera:"clock", finanzas:"chart"};

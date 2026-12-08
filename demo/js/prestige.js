@@ -9,7 +9,7 @@ function iniciarTema(){
   b.onclick = ()=>{
     const t = document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro";
     document.documentElement.dataset.tema = t;
-    try{ localStorage.setItem("prestige_tema", t); }catch(e){}
+    try{ localStorage.setItem("prestige_tema2", t); }catch(e){}
     pintar();
   };
 }
