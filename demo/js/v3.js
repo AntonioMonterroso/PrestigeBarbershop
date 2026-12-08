@@ -74,7 +74,7 @@ function renderInicio(app){
   const desde = Math.min(...prin.map(s=> Number(s.precio) || 0));
 
   app.innerHTML = `<div class="lx pv">
-    <div class="pv-esc-hero pv-sin-pin">
+    <div class="pv-esc-hero" data-esc="pin">
       <section class="pv-hero">
         <div class="pv-hero-foto" aria-hidden="true"><img src="${FOTOS.portada}" alt="" fetchpriority="high"></div>
         <div class="pv-hero-sombra" aria-hidden="true"></div>
@@ -110,7 +110,7 @@ function renderInicio(app){
       ${[[ic.rayo, "Reserva en un minuto", "Escoges día, hora y barbero desde el celular."], [ic.taza, "Bebida de cortesía", "Con cualquier servicio. La premium va aparte."], [ic.sello, "Tarjeta de sellos", `${meta} visitas y el siguiente corte va por la casa.`]].map(([i2, t, d], i)=>`<div class="pv-tira-i cl-rev" style="--i:${i}"><span class="pv-ico">${i2}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}
     </section>
 
-    <section class="pv-frase" aria-label="La experiencia">
+    <section class="pv-frase pv-esc-fija" data-esc="pin" aria-label="La experiencia">
       <div class="pv-frase-in"><img class="pv-frase-foto" src="${FOTOS.salon}" alt="" loading="lazy" decoding="async"><div class="pv-frase-c">
         <p class="pv-frase-t">${pvFrase("No es solo una barbería. Es la |Experiencia Prestige.")}</p>
         <p class="pv-frase-s">${pvFrase("Un espacio pensado para que te relajes, disfrutes el ambiente y vivas un servicio que va mucho más allá del corte.", 9)}</p>
@@ -321,44 +321,47 @@ function pvAjustarHero(){
   const h = w.querySelector(".pv-hero"), hin = w.querySelector(".pv-hero-in"), cif = w.querySelector(".pv-cifras");
   const cs = getComputedStyle(h), cc = getComputedStyle(cif);
   const alto = parseFloat(cs.paddingTop) + hin.offsetHeight + cif.offsetHeight + parseFloat(cc.marginTop) + 8;
-  w.classList.add("pv-sin-pin");
+  w.classList.toggle("pv-sin-pin", alto > window.innerHeight);
 }
-let pvIOFrase = null;
+const PV_ESC_OBJ = ".pv-hero-foto img,.pv-hero-sombra,.pv-hero-l,.pv-hero-carta,.pv-cifras,.pv-cue,.pv-frase-t,.pv-frase-barra i,:scope>.pv-barb,:scope>.pv-plan,:scope>.pv-agenda-h,.tarjeta-pr.muestra,.pv-final-foto img,.pv-final-in";
 function pvEscenasLista(){
   pvAjustarHero();
-  pvEsc = [];
+  pvEsc = $$("[data-esc]").map(el=>{
+    const obj = [...el.querySelectorAll(PV_ESC_OBJ)].filter(o=> o.parentElement.closest("[data-esc]") === el);
+    if(el.matches(".pv-dest,.pv-club")) obj.unshift(el);
+    const pal = el.classList.contains("pv-frase") ? el.querySelectorAll(".pv-frase-t span, .pv-frase-s span") : null;
+    return {el, tipo:el.dataset.esc, k:Number(el.dataset.k) || .8, obj, pal, n:-1, cur:null, v:""};
+  });
   pvFrases = [];
-  const fr = $$(".pv-frase:not(.pv-lee)");
-  if(REDUCED || !("IntersectionObserver" in window)) fr.forEach(el=> el.classList.add("pv-lee"));
-  else{
-    if(!pvIOFrase) pvIOFrase = new IntersectionObserver(es=> es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("pv-lee"); pvIOFrase.unobserve(e.target); } }), {threshold:.25});
-    fr.forEach(el=> pvIOFrase.observe(el));
-  }
+  if(REDUCED) pvEsc.forEach(s=>{ if(s.pal) [...s.pal].forEach(x=> x.classList.add("on")); });
   pvPedir();
 }
 function pvPedir(){ if(!pvPedido) pvPedido = requestAnimationFrame(pvCuadro); }
-function pvCuadro(){
+let pvT = 0;
+function pvCuadro(t){
   pvPedido = 0;
+  const ahora = t || performance.now(), dt = pvT ? Math.min(64, Math.max(1, ahora - pvT)) : 16.7; pvT = ahora;
+  const a = 1 - Math.pow(.84, dt / 16.7);
   const y = window.scrollY, vh = window.innerHeight;
   pvVel = pvVel * .85 + (y - pvUltY) * .15; pvUltY = y;
+  let sigue = false;
   if(!REDUCED){
     for(const s of pvEsc){
       if(!s.el.isConnected) continue;
       const r = s.el.getBoundingClientRect();
-      if(r.bottom < -vh * .5 || r.top > vh * 1.5) continue;
-      let v;
-      if(s.tipo === "pin"){ v = pvLim(-r.top / Math.max(r.height - vh, vh * .75)); s.el.style.setProperty("--p", v.toFixed(3)); }
-      else{ v = pvLim((vh - r.top) / (vh * s.k)); if(v.toFixed(3) !== s.v){ s.v = v.toFixed(3); s.el.style.setProperty("--e", s.v); } continue; }
-      if(s.el.classList.contains("pv-frase")){
-        const f = pvFrases.find(x=> x.el === s.el);
-        if(f){ const n = Math.round(pvLim(v * 1.2) * f.pal.length); if(n !== f.n){ f.n = n; for(let i = 0; i < f.pal.length; i++) f.pal[i].classList.toggle("on", i < n); } }
-      }
+      if(r.bottom < -vh * .5 || r.top > vh * 1.5){ s.cur = null; continue; }
+      const meta = s.tipo === "pin" ? pvLim(-r.top / Math.max(r.height - vh, vh * .75)) : pvLim((vh - r.top) / (vh * s.k));
+      if(s.cur === null) s.cur = meta; else s.cur += (meta - s.cur) * a;
+      if(Math.abs(meta - s.cur) < .0006) s.cur = meta; else sigue = true;
+      const v = s.cur.toFixed(4);
+      if(v !== s.v){ s.v = v; const nom = s.tipo === "pin" ? "--p" : "--e"; for(const o of s.obj) o.style.setProperty(nom, v); }
+      if(s.pal){ const n = Math.round(pvLim(s.cur * 1.2) * s.pal.length); if(n !== s.n){ s.n = n; for(let i = 0; i < s.pal.length; i++) s.pal[i].classList.toggle("on", i < n); } }
     }
   }
   pvCinta();
   pvHeaderListo(y);
   flotante();
-  if(Math.abs(pvVel) > .3 || Math.abs(pvRate - 1) > .02) pvPedir();
+  if(sigue || Math.abs(pvVel) > .3 || Math.abs(pvRate - 1) > .02) pvPedir(); else pvT = 0;
 }
 function pvCinta(){
   const c = $(".pv-cinta-in");
