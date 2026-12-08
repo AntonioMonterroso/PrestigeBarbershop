@@ -1741,3 +1741,8 @@ function pvYo(){
 document.addEventListener("DOMContentLoaded", pvYo);
 window.addEventListener("storage", pvYo);
 window.addEventListener("hashchange", pvYo);
+document.addEventListener("DOMContentLoaded", ()=>{
+  const g = guardarLocal;
+  guardarLocal = o=>{ g(o); pvYo(); };
+});
+document.addEventListener("click", e=>{ if(e.target.closest("#mcOlvidar")) setTimeout(pvYo, 0); });
