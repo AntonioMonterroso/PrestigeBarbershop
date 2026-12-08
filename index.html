@@ -107,6 +107,9 @@ figcaption b{display:block;margin-bottom:2px;font:700 8.5px/1 var(--ui);letter-s
 .doble{display:grid;gap:16px;margin:22px 0 0}
 .doble figure{display:grid;grid-template-columns:1fr 1.85in;gap:18px;align-items:center}
 .doble .vitrina{margin:0}
+.cuatro{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;margin:20px 0 0}
+.cuatro figure{display:grid;gap:10px;align-content:start;margin:0}
+.cuatro .vitrina{margin:0}
 .prueba{display:grid;grid-template-columns:1fr 1fr 1fr 1.25in;gap:12px;margin:auto 0 0;align-items:stretch}
 .prueba div{padding:14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:10.5px;line-height:1.45;color:var(--text2)}
 .prueba div i{display:block;font:italic 400 22px/1 var(--serif);color:var(--plata);margin-bottom:6px}
@@ -247,10 +250,12 @@ tr.rec td{background:rgba(221,225,231,.05)}
 <section class="hoja">
   <p class="kick"><i>03</i>La demo · lo que ve la barbería</p>
   <h2>El día completo, <em>de un vistazo.</em></h2>
-  <p class="lead">El panel del equipo: agenda por barbero, clientes, lista de espera, recepción, Club Prestige y finanzas.</p>
-  <div class="doble">
-    <figure><div class="vitrina"><img src="documento/capturas/panel-agenda.png" alt="Agenda del panel"></div><figcaption><b>Agenda</b>Cada cita con su barbero, su teléfono y lo que pidió. Recordar, confirmar, mover o marcar que no vino, con un toque.</figcaption></figure>
+  <p class="lead">El panel del equipo, ordenado en una barra arriba: el día, la agenda, los clientes, las finanzas y sus publicaciones. Cada barbero tiene además su propio panel.</p>
+  <div class="cuatro">
+    <figure><div class="vitrina"><img src="documento/capturas/panel-hoy.png" alt="Hoy en el panel"></div><figcaption><b>Hoy</b>Las citas del día, lo que hay que atender y qué subir a Instagram, en una sola pantalla.</figcaption></figure>
+    <figure><div class="vitrina"><img src="documento/capturas/panel-agenda.png" alt="Agenda del panel"></div><figcaption><b>Agenda</b>Cada cita con su barbero y lo que pidió. Recordar, confirmar, mover o marcar que no vino, con un toque.</figcaption></figure>
     <figure><div class="vitrina"><img src="documento/capturas/panel-finanzas.png" alt="Finanzas del panel"></div><figcaption><b>Finanzas</b>Ganancia neta, ingresos y gastos por día, por servicio y por barbero. Sin sacar cuentas a mano.</figcaption></figure>
+    <figure><div class="vitrina"><img src="documento/capturas/panel-publicaciones.png" alt="Publicaciones del panel"></div><figcaption><b>Publicaciones</b>Sus avisos, frases, precios y espacios libres con el café, la letra y el logo de su Instagram. Se descargan o se comparten.</figcaption></figure>
   </div>
   <div class="prueba" style="margin-top:22px">
     <div><i>I</i><b>Reserve una cita.</b> Escoja servicio, barbero, hora y minuto.</div>
