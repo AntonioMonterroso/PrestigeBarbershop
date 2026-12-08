@@ -566,7 +566,7 @@ function pvMenuServicios(){
       <span class="pvs-foto" aria-hidden="true">${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="" decoding="async">` : ""}<span class="pvs-num">${String(n).padStart(2, "0")}</span></span>
       <span class="pvs-c">
         <span class="pvs-l"><b>${esc(x.nombre)}</b><i aria-hidden="true"></i><em>${money(x.precio)}</em></span>
-        <small>${esc(x.descripcion || "")}</small>
+        ${x.descripcion ? `<span class="pv-item-dw"><span><small>${esc(x.descripcion)}</small></span></span>` : ""}
         <span class="pvs-dur">${IC.clock}${durTxt(x.duracion_minutos)}</span>
       </span>
       ${toggle(on)}
@@ -575,12 +575,13 @@ function pvMenuServicios(){
   const eOn = estrella && sel(estrella.id);
   return `<div class="pvs">
     <div class="pvs-menu">
+      <p class="pv-carta-ayuda"><span class="pve-fino">Pasa el puntero sobre un servicio para ver qué incluye</span><span class="pve-toque">Mantén presionado un servicio para ver qué incluye</span></p>
       ${estrella ? `<button type="button" class="pvs-dest${eOn ? " on" : ""}" data-wsrv="${estrella.id}" aria-pressed="${eOn}" title="${eOn ? "Quita" : "Agrega"} ${esc(estrella.nombre)} a tu orden">
         <span class="pvs-d-foto" aria-hidden="true"><img src="${esc(estrella.foto_url || FOTOS.herramientas)}" alt=""></span>
         <span class="pvs-d-in">
           <span class="pvs-chip">${IC.star} La más completa</span>
           <b class="pvs-d-n">${esc(estrella.nombre)}</b>
-          <small>${esc(estrella.descripcion || "")}</small>
+          ${estrella.descripcion ? `<span class="pv-item-dw"><span><small>${esc(estrella.descripcion)}</small></span></span>` : ""}
           <span class="pvs-d-pie"><span class="pvs-dur">${IC.clock}${durTxt(estrella.duracion_minutos)}</span><em>${money(estrella.precio)}</em><span class="pvs-d-btn">${eOn ? IC.check + " En tu orden" : IC.plus + " Agregar"}</span></span>
         </span>
       </button>` : ""}
@@ -1830,15 +1831,15 @@ document.addEventListener("click", e=>{
   const soltar = ()=>{ clearTimeout(t); t = 0; if(it){ it.classList.remove("ver"); it = null; } };
   document.addEventListener("pointerdown", e=>{
     if(e.pointerType === "mouse") return;
-    const b = e.target.closest(".pv-item,.pv-dest"); if(!b || !b.querySelector(".pv-item-dw")) return;
+    const b = e.target.closest(".pv-item,.pv-dest,.pvs-dest,.pvs-fila"); if(!b || !b.querySelector(".pv-item-dw")) return;
     sostenido = false; x0 = e.clientX; y0 = e.clientY;
     t = setTimeout(()=>{ it = b; b.classList.add("ver"); sostenido = true; if(navigator.vibrate) navigator.vibrate(8); }, 380);
   }, {passive:true});
   document.addEventListener("pointermove", e=>{ if(t && !it && Math.hypot(e.clientX - x0, e.clientY - y0) > 10){ clearTimeout(t); t = 0; } }, {passive:true});
   document.addEventListener("pointerup", soltar, {passive:true});
   document.addEventListener("pointercancel", soltar, {passive:true});
-  document.addEventListener("contextmenu", e=>{ if(e.target.closest(".pv-item,.pv-dest")) e.preventDefault(); });
-  document.addEventListener("click", e=>{ if(sostenido && e.target.closest(".pv-item,.pv-dest")){ sostenido = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("contextmenu", e=>{ if(e.target.closest(".pv-item,.pv-dest,.pvs-dest,.pvs-fila")) e.preventDefault(); });
+  document.addEventListener("click", e=>{ if(sostenido && e.target.closest(".pv-item,.pv-dest,.pvs-dest,.pvs-fila")){ sostenido = false; e.preventDefault(); e.stopPropagation(); } }, true);
 })();
 
 function pvIrConfirmacion(){

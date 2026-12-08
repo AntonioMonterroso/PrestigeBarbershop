@@ -2208,3 +2208,11 @@ body:not([data-route=admin]) .sh.sh-mas{--sh-b:64px}
 .pvg-pasos i{font-style:normal;font-weight:600}
 .tp-wallet [data-guardar]{min-height:44px;padding-inline:18px}
 [data-tema=claro] .pvg-pasos b{color:#86671A}
+.pvs-d-in .pv-item-dw small{max-width:52ch;font:400 15px/1.6 var(--ui);color:rgba(245,242,236,.8)}
+.pvs-c .pv-item-dw small{font:400 14.5px/1.55 var(--ui);color:var(--text-2)}
+.pvs-dest .pv-item-dw{margin-top:-8px}
+.pvs-dest.ver .pv-item-dw,.pvs-dest:focus-visible .pv-item-dw,.pvs-fila.ver .pv-item-dw,.pvs-fila:focus-visible .pv-item-dw{grid-template-rows:1fr;margin-top:0}
+.pvs-dest.ver .pv-item-dw small,.pvs-dest:focus-visible .pv-item-dw small,.pvs-fila.ver .pv-item-dw small,.pvs-fila:focus-visible .pv-item-dw small{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){.pvs-dest:hover .pv-item-dw,.pvs-fila:hover .pv-item-dw{grid-template-rows:1fr;margin-top:0}.pvs-dest:hover .pv-item-dw small,.pvs-fila:hover .pv-item-dw small{opacity:1;transform:none}}
+.pvs-dest,.pvs-fila{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pvs-menu>.pv-carta-ayuda{margin:0 0 16px}
