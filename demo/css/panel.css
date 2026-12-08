@@ -272,3 +272,5 @@
 @media (hover:hover) and (pointer:fine){.pub-hoy-t:hover{background:var(--card-3,var(--card))}}
 @media (prefers-reduced-motion:reduce){.pub-hoy-t{animation:pmSoloFade .3s ease both}}
 :where(.lx-btn,.ap-btn,.cl-btn,.mn-cuenta,.mn-red a,.mn-red button,.pill,.chip,.dchip,.tpill,.quick button,.tile,.pub-t,.pub-hoy-t):active{transition-duration:.12s!important;transition-delay:0s!important}
+
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
