@@ -22,10 +22,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<script src="js/sb-local.js?v=1208zj"></script>
-<script src="js/prestige.js?v=1208zj"></script>
-<script src="js/club.js?v=1208zj"></script>
-<script src="js/v3.js?v=1208zj"></script>
+<script src="js/sb-local.js?v=1208zl"></script>
+<script src="js/prestige.js?v=1208zl"></script>
+<script src="js/club.js?v=1208zl"></script>
+<script src="js/v3.js?v=1208zl"></script>
 
 
 <style>
@@ -1152,8 +1152,8 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/prestige.css">
-<link rel="stylesheet" href="css/club.css?v=1208zj">
-<link rel="stylesheet" href="css/v3.css?v=1208zj">
+<link rel="stylesheet" href="css/club.css?v=1208zl">
+<link rel="stylesheet" href="css/v3.css?v=1208zl">
 </head>
 <body data-route="inicio">
 
@@ -1363,7 +1363,7 @@ async function cargarDatosBase(){
     const l = todas || [];
     S.totalResenas = l.length;
     S.promedio = l.length ? (l.reduce((a,x)=> a + x.calificacion, 0) / l.length).toFixed(1) : null;
-    S.resenas = l.filter(x=> x.calificacion >= 4 && String(x.comentario||"").trim()).slice(0,12).map(x=>({calificacion:x.calificacion, comentario:x.comentario, nombre:x.nombre || ""}));
+    S.resenas = l.filter(x=> x.calificacion >= 4 && String(x.comentario||"").trim()).slice(0,12).map(x=>({calificacion:x.calificacion, comentario:x.comentario, nombre:x.nombre || "", creado_en:x.creado_en || null}));
   }catch(e){ console.error(e); }
   try{
     const [d, t] = await Promise.all([sb.from("descansos").select("*").eq("activo", true), sb.from("trabajos").select("*").eq("activo", true).order("orden")]);

@@ -2021,33 +2021,22 @@ a.pvr-b{padding:0;width:40px}
 .pv-dest{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pv-dest .pv-item-dw,.pv-dest .pv-item-dw small{transition-delay:0s}
 
-.pv-resenas{gap:12px;margin-top:48px}
-.pv-nota{position:relative;overflow:hidden;flex-direction:row;align-items:center;justify-content:flex-start;gap:22px;padding:22px 24px;border-radius:var(--r-card);border:1px solid var(--line-2);background:var(--card);color:var(--cream)}
-.pv-nota::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--metal)}
-.pv-nota-n{display:flex;align-items:baseline;gap:6px}
-.pv-nota b{font:400 clamp(64px,9vw,84px)/.85 var(--disp);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pv-nota-n span{font:500 13px/1 var(--ui);color:var(--text-3)}
-.pv-nota-d{display:grid;gap:8px;min-width:0}
-.pv-nota .pv-estrellas{color:var(--oro)}
-.pv-nota small{color:var(--text-2)}
-.pv-nota-d p{display:none;margin:4px 0 0;font:400 13.5px/1.45 var(--ui);color:var(--text-3)}
-.pv-resena{gap:16px;padding:22px 22px 20px}
+.pv-resenas{margin-top:48px}
+.pv-resena{position:relative;gap:18px;padding:24px 24px 20px;overflow:hidden}
+.pv-resena::before{content:"”";position:absolute;bottom:-52px;right:18px;font:400 140px/1 var(--serif);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.16;pointer-events:none}
 .pv-r-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pv-estrellas.chico{gap:3px}
 .pv-estrellas.chico span{display:grid;color:var(--line-2)}
 .pv-estrellas.chico span.on{color:var(--oro)}
-.pv-estrellas.chico svg{width:14px;height:14px}
-.pv-r-g{font:700 9.5px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--text-3)}
-.pv-resena blockquote{flex:1;font-size:clamp(20px,2vw,23px);line-height:1.3}
-.pv-resena figcaption{padding-top:14px;border-top:1px solid var(--line)}
-.pv-resena figcaption div{display:grid;gap:4px}
-.pv-resena figcaption b{font:600 13.5px/1 var(--ui);color:var(--cream)}
+.pv-estrellas.chico svg{width:16px;height:16px;fill:currentColor}
+.pv-r-g{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--ui);letter-spacing:.04em;color:var(--text-3)}
+.pv-r-g i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--card-3);font:800 10px/1 var(--ui);font-style:normal;color:var(--cream)}
+.pv-resena blockquote{flex:1;margin:0;font:500 16.5px/1.6 var(--ui);letter-spacing:-.005em;color:var(--cream);text-wrap:pretty}
+.pv-resena figcaption{gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.pv-resena figcaption>span{width:40px;height:40px;background:var(--metal);color:#141414;font:400 18px/1 var(--disp)}
+.pv-resena figcaption div{display:grid;gap:5px}
+.pv-resena figcaption b{font:700 14px/1 var(--ui);color:var(--cream)}
 .pv-resena figcaption small{font:500 12px/1 var(--ui);color:var(--text-3)}
-@media(min-width:760px){.pv-nota{grid-column:1/-1}}
-@media(min-width:1100px){
-  .pv-nota{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:26px}
-  .pv-nota-d p{display:block}
-}
 
 .pvmb-pasos li{position:relative}
 .pvmb-pasos li::after{content:"";position:absolute;top:-2px;left:0;right:0;height:2px;background:var(--metal);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.23,1,.32,1)}
