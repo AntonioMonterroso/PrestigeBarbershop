@@ -21,6 +21,14 @@ function pmLeerHash(){
   }catch(e){}
 }
 pmLeerHash();
+(function(){
+  const h = location.hash;
+  if(!/[?&]demo=1\b/.test(h)) return;
+  try{
+    if(/^#admin\b/.test(h) && !localStorage.getItem("prestige_demo_sesion")) localStorage.setItem("prestige_demo_sesion", "demo@prestige.gt");
+    if(/^#mis-citas\b/.test(h)){ const c = JSON.parse(localStorage.getItem("prestige_cliente") || "{}"); if(!c.sesion) localStorage.setItem("prestige_cliente", JSON.stringify({...c, telefono:"55551234", sesion:"55551234", nombre:c.nombre || "Daniel Ochoa"})); }
+  }catch(e){}
+})();
 window.addEventListener("hashchange", pmLeerHash);
 
 function pmBarbero(){

@@ -2459,3 +2459,11 @@ img[src*="qrserver.com"]{cursor:zoom-in}
 }
 @media(prefers-reduced-motion:reduce){.pvmm-canto{display:none}.pvmm-frente,.pvmm-reverso{transform:none}.pvmm-wrap::before{transition:none}}
 .pvc2-nivel .pvc2-desde{display:block;color:rgba(183,159,110,.8);letter-spacing:.16em}
+
+html,body,*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+.pvs-fila,.pvs-x,.cl-fila{position:relative;isolation:isolate}
+.pvs-fila::after,.pvs-x::after,.cl-fila::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--tx,50%) var(--ty,50%),rgba(var(--acc-rgb,214,174,87),.28),rgba(var(--acc-rgb,214,174,87),.08) 35%,transparent 65%);opacity:0;transform:scale(.96);transition:opacity .45s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1)}
+.pvs-fila.toca::after,.pvs-x.toca::after,.cl-fila.toca::after{opacity:1;transform:none;transition:opacity .12s ease-out,transform .3s cubic-bezier(.23,1,.32,1)}
+.pvs-fila.on,.pvs-x.on{box-shadow:inset 0 0 0 1.5px var(--oro),0 14px 30px -20px rgba(var(--acc-rgb,214,174,87),.55)}
+@media(prefers-reduced-motion:reduce){.pvs-fila::after,.pvs-x::after,.cl-fila::after{transform:none}}

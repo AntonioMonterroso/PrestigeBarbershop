@@ -1,6 +1,6 @@
 (function(){
 const KEY = "prestige_demo_v1";
-const VERSION = 2;
+const VERSION = 4;
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const hoyD = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
@@ -40,13 +40,13 @@ function semilla(){
     msg_recordatorio:"", msg_espera:"", msg_reactivar:"", mostrar_paso_productos:false, texto_paso_productos:"", horas_cambio:2,
     promo_apertura:25
   });
-  for(let d = 0; d < 7; d++) db.horarios.push({id:nid("horarios"), dia_semana:d, activo:d !== 0, hora_inicio:d === 6 ? "08:00" : "09:00", hora_fin:d === 6 ? "18:00" : "19:00", intervalo_minutos:15});
+  for(let d = 0; d < 7; d++) db.horarios.push({id:nid("horarios"), dia_semana:d, activo:d !== 0, hora_inicio:d === 6 ? "08:00" : "09:00", hora_fin:d === 6 ? "18:00" : "19:00", intervalo_minutos:60});
 
   const dic8 = new Date(hoyD().getFullYear(), 11, 8);
   if(dic8 >= hoyD()) db.bloqueos.push({id:nid("bloqueos"), fecha:iso(dic8), hora_inicio:null, hora_fin:null, todo_el_dia:true, motivo:"Cerrado por nuestro convivio"});
 
   const S = (nombre, descripcion, precio, dur, categoria) => { const s = {id:nid("servicios"), nombre, descripcion, precio, duracion_minutos:dur, foto_url:"", activo:true, orden:db._seq.servicios, categoria, precio_desde:false, es_combo:false, incluye:""}; db.servicios.push(s); return s; };
-  const corte = S("Corte Prestige", "Corte personalizado, lavado de cabello, definición de cejas (opcional), masaje express y peinado final con productos premium.", 65, 45, "Servicios");
+  const corte = S("Corte Prestige", "Corte personalizado, lavado de cabello, definición de cejas (opcional), masaje express y peinado final con productos premium.", 65, 60, "Servicios");
   const cyb = S("Corte & Barba Prestige", "Corte personalizado, lavado de cabello y ritual de barba con toalla caliente y fría, masaje y peinado final con productos premium.", 85, 60, "Servicios");
   const barba = S("Ritual de barba", "Perfilado y cuidado de barba con toalla caliente y fría, acompañado de masaje express.", 50, 30, "Servicios");
   const barbaM = S("Ritual de barba + mascarilla", "Perfilado, toalla caliente y fría, masaje y mascarilla facial: barba y rostro en una sola visita.", 65, 45, "Servicios");
@@ -107,7 +107,7 @@ function semilla(){
     const cuantas = d < 0 ? 5 + rnd(5) : d === 0 ? 7 : Math.max(1, 6 - d);
     for(let k = 0; k < cuantas; k++){
       const cl = clientes[rnd(clientes.length)], s = servs[rnd(servs.length)], b = barbs[rnd(3)];
-      const ini = 9 * 60 + rnd(18) * 30;
+      const ini = 9 * 60 + rnd(10) * 60;
       if(ini + s.duracion_minutos > 19 * 60) continue;
       let estado = "confirmada";
       if(d < 0) estado = rnd(14) === 0 ? "no_asistio" : rnd(12) === 0 ? "cancelada" : "completada";

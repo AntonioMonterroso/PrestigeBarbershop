@@ -669,6 +669,10 @@ franjasHtml = function(lista, sel, attr){
       <p class="pvh-paso"><span>2</span>¿A qué minuto? · ${(h % 12) || 12} ${h < 12 ? "a. m." : "p. m."}</p>
       <div class="pvh-ms" style="--n:${cuartos.length}">${cuartos.map(mm=>{ const x = porHora.get(h).find(y=> Number(hhmm(y.hora).split(":")[1]) === mm), t = `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`; return x ? `<button type="button" class="pvh-min${x.hora === sel ? " on" : ""}" ${attr}="${x.val}" aria-pressed="${x.hora === sel}" title="Escoge las ${h12(x.hora)}"><b>:${String(mm).padStart(2, "0")}</b><small>${x.hora === sel ? "Elegida" : h12(x.hora)}</small></button>` : `<span class="pvh-min no" title="Las ${h12(t)} ya están ocupadas"><b>:${String(mm).padStart(2, "0")}</b><small>Ocupada</small></span>`; }).join("")}</div>
     </div>`;
+  if(mins.length === 1 && [...porHora.values()].every(a=> a.length === 1)) return `<div class="pvh pvh-directo">
+    <p class="pvh-paso">Escoge la hora · turnos de una hora</p>
+    <div class="pvh-grupos">${G.map(([n, f])=>{ const hs = horas.filter(f); return hs.length ? `<div class="pvh-g"><p class="pvh-gt">${n}</p><div class="pvh-hs">${hs.map(h=>{ const x = porHora.get(h)[0], on = x.hora === sel; return `<button type="button" class="pvh-h${on ? " on" : ""}" ${attr}="${x.val}" aria-pressed="${on}" title="Escoge las ${h12(x.hora)}"><b>${etH(h)}</b><span>${on ? "Elegida" : "Libre"}</span></button>`; }).join("")}</div></div>` : ""; }).join("")}</div>
+  </div>`;
   return `<div class="pvh">
     <p class="pvh-paso"><span>1</span>Escoge la hora</p>
     <div class="pvh-grupos">${G.map(([n, f])=>{ const hs = horas.filter(f); return hs.length ? `<div class="pvh-g"><p class="pvh-gt">${n}</p><div class="pvh-hs">${hs.map(h=> `<button type="button" class="pvh-h${h === hSel ? " on" : ""}" data-pvh="${h}" aria-pressed="${h === hSel}" aria-expanded="${h === hSel}" title="Muestra aquí abajo los minutos libres de las ${(h % 12) || 12} ${h < 12 ? "a. m." : "p. m."}"><b>${etH(h)}</b><span>${porHora.get(h).length} ${porHora.get(h).length === 1 ? "libre" : "libres"}</span></button>`).join("")}</div><div class="pvh-mins"${hs.includes(hSel) ? "" : " hidden"}>${hs.map(panel).join("")}</div></div>` : ""; }).join("")}</div>
@@ -2408,4 +2412,18 @@ document.addEventListener("keydown", e=>{
   let pend = false;
   const mover = ()=>{ pend = false; const H = innerHeight; document.querySelectorAll(".pvmm-wrap:not(.mira)").forEach(w=>{ const r = w.getBoundingClientRect(); if(r.bottom < 0 || r.top > H) return; const p = Math.min(1, Math.max(0, (r.top + r.height / 2) / H)); w.style.setProperty("--gx", (p * 100).toFixed(1) + "%"); w.style.setProperty("--gy", (100 - p * 100).toFixed(1) + "%"); }); };
   addEventListener("scroll", ()=>{ if(!pend){ pend = true; requestAnimationFrame(mover); } }, {passive:true, capture:true});
+})();
+
+(function(){
+  const sel = ".pvs-fila,.pvs-x,.cl-fila";
+  const soltar = el=> setTimeout(()=> el.classList.remove("toca"), 140);
+  document.addEventListener("pointerdown", e=>{
+    const el = e.target.closest && e.target.closest(sel); if(!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--tx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+    el.style.setProperty("--ty", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    el.classList.add("toca");
+    const fin = ()=>{ soltar(el); removeEventListener("pointerup", fin, true); removeEventListener("pointercancel", fin, true); };
+    addEventListener("pointerup", fin, true); addEventListener("pointercancel", fin, true);
+  }, {passive:true});
 })();
