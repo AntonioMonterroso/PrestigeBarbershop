@@ -2194,25 +2194,41 @@ function pvMemSello(d){
     </div>
   </div>`;
 }
+const PV_MES_N = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function pvMemNivel(m){
+  const desde = m.desde ? parseIso(m.desde) : new Date(), hoy = new Date();
+  const meses = (hoy.getFullYear() - desde.getFullYear()) * 12 + hoy.getMonth() - desde.getMonth();
+  const n = desde.getFullYear() <= 2026 ? {t:"Miembro fundador", e:3} : meses >= 24 ? {t:"Socio de honor", e:3} : meses >= 12 ? {t:"Socio distinguido", e:2} : {t:"Socio", e:1};
+  n.desde = PV_MES_N[desde.getMonth()] + " " + desde.getFullYear();
+  return n;
+}
+function pvMemCanto(){
+  return Array.from({length:9}, (_, i)=> `<span class="pvmm-canto" style="--z:${(-.5 - i * .5).toFixed(1)}px" aria-hidden="true"></span>`).join("");
+}
+const PV_FIRMA = `<svg class="pvc2-firma-t" viewBox="0 0 120 34" aria-hidden="true"><path d="M6 24C10 8 22 4 24 12C26 20 14 22 12 16C18 26 30 26 36 18C40 12 44 22 48 18C52 14 54 22 58 18C62 14 64 22 70 17C76 12 80 24 88 16C94 10 100 18 114 12"/><path d="M18 29C48 25 80 31 112 24"/></svg>`;
+const PV_ESTRELLA = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .6l1.3 2.8 3 .3-2.3 2 .7 3-2.7-1.6-2.7 1.6.7-3-2.3-2 3-.3z"/></svg>`;
 function pvMemTarjeta(m, cl, d, grande){
+  const nivel = pvMemNivel(m);
   const micro1 = "PRESTIGE BARBERSHOP · CÍRCULO PRESTIGE · RETALHULEU · ".repeat(5);
   const micro2 = "SOCIO ACTIVO · PERSONAL E INTRANSFERIBLE · ".repeat(6);
   return `<div class="pvmm-wrap mat-cert${grande ? " grande" : ""}" role="button" tabindex="0" aria-pressed="false" aria-label="Certificado de membresía ${esc(m.plan.nombre)}. Toca para ver el reverso" title="Toca para voltear la tarjeta">
     <div class="pvmm-flip">
+      ${pvMemCanto()}
       <article class="pvmm-card pvmm-frente pvc2">
         <span class="pvc2-fondo" aria-hidden="true">${pvRoseta(7, 96, 34, 58, 51.4, "rgba(214,174,87,.09)", .55)}</span>
         <div class="pvc2-marco">
           <span class="pvc2-micro t" aria-hidden="true">${micro1}</span><span class="pvc2-micro b" aria-hidden="true">${micro2}</span>
           <img class="pvc2-agua" src="${LOGO}" alt="" aria-hidden="true">
-          <div class="pvc2-med"><img src="${LOGO}" alt="Prestige Barbershop"></div>
+          <div class="pvc2-med"><img src="${LOGO}" alt="Prestige Barbershop"><div class="pvc2-firma">${PV_FIRMA}<small>Dirección · Prestige</small></div></div>
           <div class="pvc2-txt">
+            <p class="pvc2-nivel"><span class="pvc2-est">${PV_ESTRELLA.repeat(nivel.e)}</span><em>${nivel.t}</em><em class="pvc2-desde">Socio desde ${nivel.desde}</em></p>
             <small>Certificado de membresía</small>
             <h3>${esc(m.plan.nombre)}</h3>
             <p class="pvc2-nom">${esc(cl.nombre || "")}</p>
             <p class="pvc2-ser">Nº ${d.codigo}</p>
             <p class="pvc2-microser" aria-hidden="true">${(d.codigo.replace(/-/g, "") + " ").repeat(14)}</p>
           </div>
-          <span class="pvc2-estado">Activa</span>
+          <div class="pvc2-arriba"><span class="pvc2-holo" aria-hidden="true"></span><span class="pvc2-estado">Activa</span></div>
           ${pvMemSello(d)}
         </div>
         <span class="pvmm-luz" aria-hidden="true"></span>
@@ -2370,11 +2386,13 @@ document.addEventListener("keydown", e=>{
     w.style.setProperty("--ry", ((x - .5) * 14).toFixed(2) + "deg");
     w.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
     w.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+    w.style.setProperty("--sx", ((.5 - x) * 18).toFixed(1) + "px");
+    w.style.setProperty("--sy", (10 + (.5 - y) * 12).toFixed(1) + "px");
     w.classList.add("mira");
   }, {passive:true});
   document.addEventListener("pointerout", e=>{
     const w = e.target.closest && e.target.closest(".pvmm-wrap"); if(!w || (e.relatedTarget && w.contains(e.relatedTarget))) return;
-    w.classList.remove("mira"); w.style.setProperty("--rx", "0deg"); w.style.setProperty("--ry", "0deg");
+    w.classList.remove("mira"); w.style.setProperty("--rx", "0deg"); w.style.setProperty("--ry", "0deg"); w.style.setProperty("--sx", "0px"); w.style.setProperty("--sy", "10px");
   });
 })();
 
@@ -2384,4 +2402,10 @@ document.addEventListener("keydown", e=>{
   const mirar = ()=> document.querySelectorAll(".pvmm-wrap:not([data-io])").forEach(w=>{ w.dataset.io = "1"; w.classList.add("espera"); io.observe(w); });
   new MutationObserver(()=> requestAnimationFrame(mirar)).observe(document.documentElement, {childList:true, subtree:true});
   mirar();
+})();
+
+(function(){
+  let pend = false;
+  const mover = ()=>{ pend = false; const H = innerHeight; document.querySelectorAll(".pvmm-wrap:not(.mira)").forEach(w=>{ const r = w.getBoundingClientRect(); if(r.bottom < 0 || r.top > H) return; const p = Math.min(1, Math.max(0, (r.top + r.height / 2) / H)); w.style.setProperty("--gx", (p * 100).toFixed(1) + "%"); w.style.setProperty("--gy", (100 - p * 100).toFixed(1) + "%"); }); };
+  addEventListener("scroll", ()=>{ if(!pend){ pend = true; requestAnimationFrame(mover); } }, {passive:true, capture:true});
 })();
