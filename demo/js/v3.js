@@ -2157,29 +2157,42 @@ function pvMemSlots(d){
     return `<li class="pvmm-slot ${s.tipo}" style="--i:${i}"><span class="pvmm-dot">${s.tipo === "usada" ? IC.check : s.tipo === "apartada" ? IC.cal : `<b>${i + 1}</b>`}</span><small>${f || t}</small></li>`;
   }).join("")}</ol>`;
 }
-function pvMemMaterial(plan){
-  if(plan.destacado) return {k:"oro", n:"Oro"};
-  if(Number(plan.precio) >= 340) return {k:"obsidiana", n:"Obsidiana"};
-  return {k:"plata", n:"Plata"};
+const pvRosetaCache = {};
+function pvRoseta(n, R, r, dd, rot, color, ancho){
+  const key = [n, R, r, dd, rot, color, ancho].join("|"); if(pvRosetaCache[key]) return pvRosetaCache[key];
+  const mcd = (a, b)=> b ? mcd(b, a % b) : a;
+  const c = R + Math.abs(dd) - r + 2, pasos = 1400, vueltas = Math.PI * 2 * r / mcd(R, r), paths = [];
+  for(let k = 0; k < n; k++){
+    const a0 = rot * k * Math.PI / 180, ca = Math.cos(a0), sa = Math.sin(a0); let p = "";
+    for(let i = 0; i <= pasos; i++){
+      const t = i / pasos * vueltas;
+      const x = (R - r) * Math.cos(t) + dd * Math.cos((R - r) / r * t), y = (R - r) * Math.sin(t) - dd * Math.sin((R - r) / r * t);
+      p += (i ? "L" : "M") + (c + x * ca - y * sa).toFixed(1) + " " + (c + x * sa + y * ca).toFixed(1);
+    }
+    paths.push(`<path d="${p}"/>`);
+  }
+  return pvRosetaCache[key] = `<svg viewBox="0 0 ${c * 2} ${c * 2}" fill="none" stroke="${color}" stroke-width="${ancho}" aria-hidden="true">${paths.join("")}</svg>`;
 }
 function pvMemTarjeta(m, cl, d, grande){
-  const desde = m.desde ? parseIso(m.desde) : null, hasta = m.hasta ? parseIso(m.hasta) : null;
-  const dd = x=> String(x.getDate()).padStart(2, "0") + "/" + String(x.getMonth() + 1).padStart(2, "0");
-  const mat = pvMemMaterial(m.plan), logo = mat.k === "plata" ? "img/logo-vec-claro.svg" : LOGO;
-  const nfc = `<svg class="pvmm-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>`;
-  return `<div class="pvmm-wrap mat-${mat.k}${grande ? " grande" : ""}" role="button" tabindex="0" aria-pressed="false" aria-label="Tarjeta de socio ${esc(m.plan.nombre)}. Toca para ver el reverso" title="Toca para voltear la tarjeta">
+  const micro1 = "PRESTIGE BARBERSHOP · CÍRCULO PRESTIGE · RETALHULEU · ".repeat(5);
+  const micro2 = "SOCIO ACTIVO · PERSONAL E INTRANSFERIBLE · ".repeat(6);
+  return `<div class="pvmm-wrap mat-cert${grande ? " grande" : ""}" role="button" tabindex="0" aria-pressed="false" aria-label="Certificado de membresía ${esc(m.plan.nombre)}. Toca para ver el reverso" title="Toca para voltear la tarjeta">
     <div class="pvmm-flip">
-      <article class="pvmm-card pvmm-frente">
-        <span class="pvmm-guil" aria-hidden="true"></span><span class="pvmm-luz" aria-hidden="true"></span>
-        <div class="pvmm-r1"><img class="pvmm-logo" src="${logo}" alt="Prestige Barbershop"><p class="pvmm-tier"><span>Círculo Prestige</span>${mat.n}</p></div>
-        <div class="pvmm-r2"><span class="pvmm-chip" aria-hidden="true"></span>${nfc}<span class="pvmm-estado">Activa</span></div>
-        <h3 class="pvmm-plan">${esc(m.plan.nombre)}</h3>
-        <p class="pvmm-num" aria-label="Código de socio ${d.codigo}">${d.codigo}</p>
-        <div class="pvmm-r3">
-          <div><small>Socio</small><b>${esc(cl.nombre || "")}</b></div>
-          ${desde ? `<div><small>Desde</small><b>${dd(desde)}/${String(desde.getFullYear()).slice(2)}</b></div>` : ""}
-          ${hasta ? `<div><small>Renueva</small><b>${dd(hasta)}</b></div>` : ""}
+      <article class="pvmm-card pvmm-frente pvc2">
+        <span class="pvc2-fondo" aria-hidden="true">${pvRoseta(7, 96, 34, 58, 51.4, "rgba(214,174,87,.09)", .55)}</span>
+        <div class="pvc2-marco">
+          <span class="pvc2-micro t" aria-hidden="true">${micro1}</span><span class="pvc2-micro b" aria-hidden="true">${micro2}</span>
+          <div class="pvc2-med">${pvRoseta(9, 60, 23, 40, 40, "rgba(214,174,87,.75)", .5)}<img src="${LOGO}" alt="Prestige Barbershop"></div>
+          <div class="pvc2-txt">
+            <small>Certificado de membresía</small>
+            <h3>${esc(m.plan.nombre)}</h3>
+            <p class="pvc2-nom">${esc(cl.nombre || "")}</p>
+            <p class="pvc2-ser">Nº ${d.codigo}</p>
+          </div>
+          <span class="pvc2-estado">Activa</span>
+          <div class="pvc2-sello">${pvRoseta(12, 40, 15, 24, 30, "rgba(70,48,10,.45)", .45)}<span>${d.total}<small>visitas<br>al mes</small></span></div>
         </div>
+        <span class="pvmm-luz" aria-hidden="true"></span>
       </article>
       <article class="pvmm-card pvmm-reverso" aria-hidden="true">
         <span class="pvmm-guil" aria-hidden="true"></span><span class="pvmm-luz" aria-hidden="true"></span>
