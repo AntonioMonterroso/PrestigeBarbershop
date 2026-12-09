@@ -2173,12 +2173,26 @@ function pvRoseta(n, R, r, dd, rot, color, ancho){
   }
   return pvRosetaCache[key] = `<svg viewBox="0 0 ${c * 2} ${c * 2}" fill="none" stroke="${color}" stroke-width="${ancho}" aria-hidden="true">${paths.join("")}</svg>`;
 }
+const pvLacreForma = (()=>{ let p = ""; const N = 120; for(let i = 0; i <= N; i++){ const a = i / N * Math.PI * 2, r = 44 + 2.4 * Math.sin(a * 7 + .6) + 1.5 * Math.sin(a * 13 + 1.9) + 1.2 * Math.sin(a * 3 + .3); p += (i ? "L" : "M") + (50 + r * Math.cos(a)).toFixed(2) + " " + (50 + r * Math.sin(a)).toFixed(2); } return p + "Z"; })();
+let pvLacreN = 0;
 function pvMemSello(d){
-  const n = Math.max(1, d.total), usadas = Math.max(0, n - d.quedan), gap = n > 1 ? 10 : 0, seg = 360 / n - gap;
-  const arcos = Array.from({length:n}, (_, i)=> `<circle class="${i < usadas ? "u" : "l"}" cx="50" cy="50" r="46" pathLength="360" stroke-dasharray="${seg} ${360 - seg}" stroke-dashoffset="${-(i * 360 / n + gap / 2)}"/>`).join("");
+  const n = Math.max(1, d.total), k = ++pvLacreN;
   return `<div class="pvc2-sello-w" role="img" aria-label="${d.quedan} de ${n} ${n === 1 ? "visita libre" : "visitas libres"} este mes">
-    <svg class="pvc2-anillo" viewBox="0 0 100 100" aria-hidden="true">${arcos}</svg>
-    <div class="pvc2-sello" aria-hidden="true">${pvRoseta(12, 40, 15, 24, 30, "rgba(70,48,10,.45)", .45)}<span>${d.quedan}<small>${d.quedan === 1 ? "libre" : "libres"}<br>de ${n}</small></span></div>
+    <div class="pvc2-sello" aria-hidden="true">
+      <svg class="pvc2-lacre" viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="pvLa${k}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#C23A50"/><stop offset=".4" stop-color="#861A2E"/><stop offset="1" stop-color="#3A0610"/></radialGradient>
+          <radialGradient id="pvLb${k}" cx="64%" cy="70%" r="70%"><stop offset="0" stop-color="#8E1E33"/><stop offset=".6" stop-color="#6A1222"/><stop offset="1" stop-color="#420914"/></radialGradient>
+        </defs>
+        <path d="${pvLacreForma}" fill="url(#pvLa${k})"/>
+        <path d="${pvLacreForma}" fill="none" stroke="rgba(255,190,200,.18)" stroke-width="1" transform="translate(50 50) scale(.9) translate(-50 -50)"/>
+        <circle cx="50" cy="50" r="34.5" fill="none" stroke="rgba(255,175,185,.28)" stroke-width="1.4"/>
+        <circle cx="50" cy="50" r="33" fill="url(#pvLb${k})"/>
+        <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2.2"/>
+      </svg>
+      <span class="pvc2-lacre-logo"><i></i></span>
+    </div>
+    <span class="pvc2-cinta" aria-hidden="true"><b>${d.quedan}</b> ${d.quedan === 1 ? "libre" : "libres"} de ${n}</span>
   </div>`;
 }
 function pvMemTarjeta(m, cl, d, grande){

@@ -2398,7 +2398,7 @@ img[src*="qrserver.com"]{cursor:zoom-in}
 .pvc2-ser{margin:6px 0 0;font:700 clamp(9.5px,3.1cqi,12.5px)/1 "Courier New",ui-monospace,monospace;letter-spacing:.18em;color:#E0574C;text-shadow:0 0 10px rgba(224,87,76,.25)}
 .pvc2-estado{position:absolute;top:clamp(16px,5cqi,22px);right:clamp(14px,4.4cqi,20px);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font:700 8px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#CFEBD7;background:rgba(20,60,32,.55);box-shadow:inset 0 0 0 1px rgba(110,200,140,.4)}
 .pvc2-estado::before{content:"";width:5px;height:5px;border-radius:50%;background:#6FD08F;box-shadow:0 0 6px #6FD08F}
-.pvc2-sello-w{position:absolute;right:clamp(10px,3.4cqi,16px);bottom:clamp(14px,4.4cqi,20px);z-index:1;display:grid;place-items:center;width:clamp(64px,20cqi,84px);aspect-ratio:1}
+.pvc2-sello-w{position:absolute;right:clamp(10px,3.4cqi,16px);bottom:clamp(19px,5.6cqi,26px);z-index:1;display:grid;place-items:center;width:clamp(70px,22cqi,94px);aspect-ratio:1}
 .pvc2-anillo{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .pvc2-anillo circle{fill:none;stroke-width:4.5;stroke-linecap:round}
 .pvc2-anillo .l{stroke:rgba(214,174,87,.32)}
@@ -2414,10 +2414,11 @@ img[src*="qrserver.com"]{cursor:zoom-in}
 @keyframes pvc2-onda{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.55)}}
 @keyframes pvc2-aparece{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes pvc2-anillo-in{from{opacity:0;transform:rotate(-150deg)}to{opacity:1;transform:rotate(-90deg)}}
-.pvc2-sello-w::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 2px rgba(233,205,134,.7);opacity:0;pointer-events:none}
+.pvc2-sello-w::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 2px rgba(194,58,80,.65);opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   .pvmm-wrap.espera:not(.vista) .pvmm-flip{opacity:0;transform:translateY(10px) scale(.97)}
-  .pvmm-wrap.espera:not(.vista) .pvc2-sello,.pvmm-wrap.espera:not(.vista) .pvc2-anillo{opacity:0}
+  .pvmm-wrap.espera:not(.vista) .pvc2-sello,.pvmm-wrap.espera:not(.vista) .pvc2-cinta{opacity:0}
+  .pvmm-wrap.vista .pvc2-cinta{animation:pvc2-cinta-in .45s cubic-bezier(.23,1,.32,1) 1.3s backwards}
   .pvmm-wrap.vista .pvmm-flip{animation:pvc2-aparece .7s cubic-bezier(.23,1,.32,1) backwards}
   .pvmm-wrap.vista .pvmm-frente::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,240,200,.22) 48%,transparent 60%);transform:translateX(-110%);animation:pvmm-brillo 1.3s cubic-bezier(.23,1,.32,1) .35s both}
   .pvmm-wrap.vista .pvc2-sello{animation:pvc2-estampa .5s cubic-bezier(.23,1,.32,1) .95s backwards}
@@ -2428,3 +2429,11 @@ img[src*="qrserver.com"]{cursor:zoom-in}
   .pvmm-wrap.espera:not(.vista) .pvmm-flip{opacity:0}
   .pvmm-wrap.vista .pvmm-flip{transition:opacity .3s ease;opacity:1}
 }
+
+.pvc2-sello-w .pvc2-sello{width:100%;background:none;box-shadow:none;border-radius:0}
+.pvc2-sello .pvc2-lacre{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+.pvc2-sello .pvc2-lacre-logo{position:absolute;display:block;inset:25% 23% 26%;filter:drop-shadow(0 .8px 0 rgba(255,160,175,.45)) drop-shadow(0 -.8px 0 rgba(0,0,0,.6))}
+.pvc2-sello .pvc2-lacre-logo i{display:block;width:100%;height:100%;background:linear-gradient(160deg,#4A0814,#7A1426 55%,#9C2238);-webkit-mask:url(../img/logo-vec.svg) center/contain no-repeat;mask:url(../img/logo-vec.svg) center/contain no-repeat}
+.pvc2-cinta{position:absolute;left:50%;bottom:-3%;z-index:2;transform:translateX(-50%);display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;padding:3px 10px 3px;font:800 clamp(6.5px,2cqi,8.5px)/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#2A1A04;background:linear-gradient(180deg,#FFF1C4,#E0BD6A 45%,#A67C2E);clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%)}
+.pvc2-cinta b{font:var(--dw,700) clamp(9px,2.8cqi,11.5px)/1 var(--disp);letter-spacing:.02em}
+@keyframes pvc2-cinta-in{from{opacity:0;transform:translateX(-50%) translateY(4px)}to{opacity:1;transform:translateX(-50%)}}
