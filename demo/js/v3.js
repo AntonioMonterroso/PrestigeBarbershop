@@ -2182,7 +2182,7 @@ function pvMemTarjeta(m, cl, d, grande){
         <span class="pvc2-fondo" aria-hidden="true">${pvRoseta(7, 96, 34, 58, 51.4, "rgba(214,174,87,.09)", .55)}</span>
         <div class="pvc2-marco">
           <span class="pvc2-micro t" aria-hidden="true">${micro1}</span><span class="pvc2-micro b" aria-hidden="true">${micro2}</span>
-          <div class="pvc2-med">${pvRoseta(9, 60, 23, 40, 40, "rgba(214,174,87,.75)", .5)}<img src="${LOGO}" alt="Prestige Barbershop"></div>
+          <div class="pvc2-med"><img src="${LOGO}" alt="Prestige Barbershop"></div>
           <div class="pvc2-txt">
             <small>Certificado de membresía</small>
             <h3>${esc(m.plan.nombre)}</h3>
