@@ -28,14 +28,7 @@ function escucharDemo(){
   });
   document.addEventListener("click", e=>{
     const a = e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"]'); if(!a) return;
-    e.preventDefault(); e.stopPropagation();
-    let txt = "";
-    try{ txt = new URL(a.href).searchParams.get("text") || ""; }catch(err){}
-    const num = (a.href.match(/wa\.me\/(\d+)/) || [])[1] || "";
-    openSheet(`<h3>${IC.wa} Así se abriría WhatsApp</h3>
-      <p class="sub">En la página real este botón abre WhatsApp${num ? " con el +" + esc(num.replace(/^502/, "502 ")) : ""} y el mensaje ya escrito. En esta demo no se envía nada.</p>
-      ${txt ? `<div class="wa-sim"><span>${esc(txt).replace(/\n/g, "<br>")}</span><i>${ahoraHHMM()} ✓✓</i></div>` : ""}
-      <div class="sh-actions"><button class="pill pill-white" id="waOk">Entendido</button></div>`, sh=> $("#waOk", sh).onclick = closeSheet);
+    if(!a.target){ a.target = "_blank"; a.rel = "noopener"; }
   }, true);
 }
 

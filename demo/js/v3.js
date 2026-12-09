@@ -2103,8 +2103,9 @@ function pvFases(app, dir){
 }
 
 (function(){
-  const sel = "button, a[href], [role=button]";
+  const sel = "button, a[href], [role=button], img[src*='qrserver.com']";
   const texto = e=>{
+    if(e.tagName === "IMG"){ if(!e.hasAttribute("tabindex")){ e.setAttribute("tabindex", "0"); e.setAttribute("role", "button"); } return "Toca para ampliar el código QR"; }
     const h = e.getAttribute("href") || "";
     if(/wa\.me|whatsapp/i.test(h)) return "Escribir por WhatsApp";
     if(h.startsWith("tel:")) return "Llamar al " + h.slice(4);
@@ -2157,21 +2158,35 @@ function pvMemSlots(d){
   }).join("")}</ol>`;
 }
 function pvMemTarjeta(m, cl, d, grande){
-  const desde = m.desde ? parseIso(m.desde) : null;
-  return `<article class="pvmm-card${grande ? " grande" : ""}">
-    <div class="pvmm-top"><span class="cl-chip-tarj"></span><span class="pvmm-estado">Activa</span><img src="${LOGO}" alt=""></div>
-    <p class="pvmm-kick">Círculo Prestige${desde ? ` · Desde ${MES_C[desde.getMonth()]} ${desde.getFullYear()}` : ""}</p>
+  const desde = m.desde ? parseIso(m.desde) : null, hasta = m.hasta ? parseIso(m.hasta) : null;
+  const dd = x=> String(x.getDate()).padStart(2, "0") + "/" + String(x.getMonth() + 1).padStart(2, "0");
+  return `<article class="pvmm-card${grande ? " grande" : ""}" aria-label="Tarjeta de socio ${esc(m.plan.nombre)}">
+    <div class="pvmm-r1"><img class="pvmm-logo" src="${LOGO}" alt="Prestige Barbershop"><p class="pvmm-tier"><span>Círculo</span>Prestige</p></div>
+    <div class="pvmm-r2"><span class="pvmm-chip" aria-hidden="true"></span><svg class="pvmm-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg><span class="pvmm-estado">Activa</span></div>
     <h3 class="pvmm-plan">${esc(m.plan.nombre)}</h3>
-    <p class="pvmm-quedan"><b>${d.quedan}</b><span>${d.quedan === 1 ? "visita libre" : "visitas libres"} de ${d.total} este mes</span></p>
-    ${pvMemSlots(d)}
-    <div class="pvmm-pie"><span>${grande ? esc(cl.nombre || "") : `Se renueva el ${esc(fmtFechaLarga(m.hasta))}`}</span><span>${grande ? d.codigo : d.dias === 0 ? "Hoy" : d.dias === 1 ? "Mañana" : `En ${d.dias} días`}</span></div>
+    <p class="pvmm-num" aria-label="Código de socio ${d.codigo}">${d.codigo}</p>
+    <div class="pvmm-r3">
+      <div><small>Socio</small><b>${esc(cl.nombre || "")}</b></div>
+      ${desde ? `<div><small>Desde</small><b>${dd(desde)}/${String(desde.getFullYear()).slice(2)}</b></div>` : ""}
+      ${hasta ? `<div><small>Renueva</small><b>${dd(hasta)}</b></div>` : ""}
+    </div>
   </article>`;
+}
+function pvMemUso(m, d){
+  return `<div class="pvmm-uso">
+    <div class="pvmm-uso-cab">
+      <p class="pvmm-quedan"><b>${d.quedan}</b><span>de ${d.total} ${d.total === 1 ? "visita libre" : "visitas libres"}<em>este mes</em></span></p>
+      <p class="pvmm-renueva"><small>Se renueva</small><b>${d.dias === 0 ? "Hoy" : d.dias === 1 ? "Mañana" : `En ${d.dias} días`}</b></p>
+    </div>
+    ${pvMemSlots(d)}
+  </div>`;
 }
 function pvMemSeccion(m, cl){
   const d = pvMemDatos(m);
   return `<section class="pvm-sec">
     <h2 class="pvm-h">Tu membresía</h2>
     ${pvMemTarjeta(m, cl, d, false)}
+    ${pvMemUso(m, d)}
     <div class="pvmm-acc">
       <button type="button" class="cl-btn oro" data-mmres title="Abre la reserva con ${esc(d.serv.nombre || "tu servicio")} ya escogido">Usar una visita</button>
       <button type="button" class="cl-btn linea" data-mmver title="Abre todo lo de tu membresía: visitas, beneficios y código de socio">Ver mi membresía</button>
@@ -2227,4 +2242,52 @@ document.addEventListener("click", e=>{
   if(!v && !r) return;
   const m = S.membresiaCliente, cl = S.cliente; if(!m || !cl) return;
   if(v) pvMemHoja(m, cl); else pvMemReservar(m);
+});
+
+function pvQrZoom(img){
+  if(document.querySelector(".pvqz")) return;
+  const EO = "cubic-bezier(.23,1,.32,1)";
+  const r0 = img.getBoundingClientRect();
+  const grande = img.src.replace(/size=\d+x\d+/, "size=640x640");
+  const capa = document.createElement("div");
+  capa.className = "pvqz"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", img.alt || "Código QR");
+  capa.innerHTML = `<div class="pvqz-f"></div><figure class="pvqz-p"><img src="${grande}" alt="${esc(img.alt || "Código QR")}"></figure>${img.alt ? `<p class="pvqz-t">${esc(img.alt)}</p>` : ""}<button type="button" class="circ pvqz-x" aria-label="Cerrar" title="Cierra el código (Esc)">${IC.x}</button>`;
+  const prevOv = document.body.style.overflow;
+  document.body.appendChild(capa); document.body.style.overflow = "hidden";
+  const plato = capa.querySelector(".pvqz-p"), fondo = capa.querySelector(".pvqz-f"), resto = capa.querySelectorAll(".pvqz-t,.pvqz-x");
+  const r1 = plato.getBoundingClientRect();
+  const desde = `translate(${(r0.left + r0.width / 2) - (r1.left + r1.width / 2)}px,${(r0.top + r0.height / 2) - (r1.top + r1.height / 2)}px) scale(${Math.max(.05, r0.width / r1.width)})`;
+  const anima = !REDUCED && plato.animate;
+  if(anima){
+    plato.animate([{transform:desde, opacity:.6}, {transform:"none", opacity:1}], {duration:360, easing:EO});
+    fondo.animate([{opacity:0}, {opacity:1}], {duration:260, easing:EO});
+    resto.forEach(x=> x.animate([{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], {duration:260, delay:140, easing:EO, fill:"backwards"}));
+  } else if(plato.animate){ capa.animate([{opacity:0}, {opacity:1}], {duration:200}); }
+  let cerrando = false;
+  const cerrar = ()=>{
+    if(cerrando) return; cerrando = true;
+    document.removeEventListener("keydown", tecla, true);
+    const fin = ()=>{ capa.remove(); document.body.style.overflow = prevOv; try{ img.focus({preventScroll:true}); }catch(_){} };
+    if(!anima){ if(capa.animate){ capa.animate([{opacity:1}, {opacity:0}], {duration:150}).onfinish = fin; } else fin(); return; }
+    const r2 = img.getBoundingClientRect(), r3 = plato.getBoundingClientRect();
+    const hacia = `translate(${(r2.left + r2.width / 2) - (r3.left + r3.width / 2)}px,${(r2.top + r2.height / 2) - (r3.top + r3.height / 2)}px) scale(${Math.max(.05, r2.width / r3.width)})`;
+    resto.forEach(x=> x.animate([{opacity:1}, {opacity:0}], {duration:140, easing:EO, fill:"forwards"}));
+    fondo.animate([{opacity:1}, {opacity:0}], {duration:240, easing:EO, fill:"forwards"});
+    plato.animate([{transform:"none", opacity:1}, {transform:hacia, opacity:.6}], {duration:270, easing:EO, fill:"forwards"}).onfinish = fin;
+  };
+  const tecla = e=>{ if(e.key === "Escape"){ e.stopPropagation(); e.preventDefault(); cerrar(); } };
+  document.addEventListener("keydown", tecla, true);
+  capa.addEventListener("click", cerrar);
+  setTimeout(()=> capa.querySelector(".pvqz-x").focus({preventScroll:true}), 50);
+}
+document.addEventListener("click", e=>{
+  const img = e.target.closest && e.target.closest("img[src*='qrserver.com']");
+  if(!img || img.closest(".pvqz")) return;
+  e.preventDefault(); e.stopPropagation(); pvQrZoom(img);
+}, true);
+document.addEventListener("keydown", e=>{
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const img = e.target.closest && e.target.closest("img[src*='qrserver.com']");
+  if(!img || img.closest(".pvqz")) return;
+  e.preventDefault(); pvQrZoom(img);
 });
