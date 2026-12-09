@@ -28,7 +28,8 @@ const PRECIOS = [
       "Lista de espera, reseñas y caja del día",
       "Cumpleaños, clientes por perderse y códigos de referido",
       "Reportes de ingresos, gastos y por barbero",
-      "Usuarios con permisos: dueño, recepción y barberos"
+      "Usuarios con permisos: dueño, recepción y barberos",
+      "<b>Pago en línea</b> con tarjeta y Apple Pay por NeoNet; su comisión va aparte"
     ]
   }
 ];
