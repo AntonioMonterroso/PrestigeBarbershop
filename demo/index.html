@@ -22,12 +22,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<script src="js/sb-local.js?v=1209a0"></script>
-<script src="js/prestige.js?v=1209a0"></script>
-<script src="js/club.js?v=1209a0"></script>
-<script src="js/v3.js?v=1209a0"></script>
-<script src="js/panel.js?v=1209a0"></script>
-<script src="js/publicaciones.js?v=1209a0"></script>
+<script src="js/sb-local.js?v=1209b0"></script>
+<script src="js/prestige.js?v=1209b0"></script>
+<script src="js/club.js?v=1209b0"></script>
+<script src="js/v3.js?v=1209b0"></script>
+<script src="js/panel.js?v=1209b0"></script>
+<script src="js/publicaciones.js?v=1209b0"></script>
 
 
 <style>
@@ -1151,9 +1151,9 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@300..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/prestige.css">
-<link rel="stylesheet" href="css/club.css?v=1209a0">
-<link rel="stylesheet" href="css/v3.css?v=1209a0">
-<link rel="stylesheet" href="css/panel.css?v=1209a0">
+<link rel="stylesheet" href="css/club.css?v=1209b0">
+<link rel="stylesheet" href="css/v3.css?v=1209b0">
+<link rel="stylesheet" href="css/panel.css?v=1209b0">
 </head>
 <body data-route="inicio">
 
@@ -1162,8 +1162,8 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
   <div class="hdr-in">
     <div class="hdr-l">
       <button class="burger" id="burger" aria-label="Abrir menú"><span></span><span></span></button>
-      <button class="hdr-cuenta" data-go="mis-citas" title="Abre tu cuenta: citas, sellos y membresía">Mi cuenta</button>
-      <button class="circ hdr-yo" id="hdrYo" data-go="mis-citas" aria-label="Mi cuenta" title="Mi cuenta: tus citas, sellos y membresía"></button>
+      <button class="hdr-cuenta" data-go="mis-citas" title="Abre tu cuenta: citas y sellos">Mi cuenta</button>
+      <button class="circ hdr-yo" id="hdrYo" data-go="mis-citas" aria-label="Mi cuenta" title="Mi cuenta: tus citas y sellos"></button>
       <nav class="hdr-nav ala-i" aria-label="Secciones">
         <button data-anchor="servicios">Servicios</button>
         <button data-anchor="barberos">Barberos</button>
@@ -2737,7 +2737,7 @@ function renderLogin(app){
           <p class="pvl-cita">Tu barbería, <em>de un vistazo</em></p>
           <ul>
             <li><span class="pvl-ic">${IC.cal}</span><span><b>Agenda y recepción</b>Quién viene, quién llegó y quién sigue</span></li>
-            <li><span class="pvl-ic">${IC.gift}</span><span><b>Club Prestige</b>Socios, solicitudes y tarjetas de sellos</span></li>
+            <li><span class="pvl-ic">${IC.gift}</span><span><b>Club Prestige</b>Tarjetas de sellos y premios listos</span></li>
             <li><span class="pvl-ic">${IC.chart}</span><span><b>Finanzas</b>Lo que entra por barbero, día y mes</span></li>
           </ul>
         </div>
@@ -3535,11 +3535,11 @@ async function tabHoy(box){
       <button id="qkServ">${IC.scissors}Servicio</button>
       <button id="qkQr">${IC.qr}QR agendar</button>
       <button id="qkHist">${IC.image}Historia de espacios</button>
-      <button id="qkMemb">${IC.users}Membresías</button>
+      <button id="qkMemb">${IC.gift}Club Prestige</button>
     </div>`;
   cablearFiltroBarberos(box);
   $("#qkHist", box).onclick = ()=> hojaHistoriaEspacios();
-  $("#qkMemb", box).onclick = ()=> irTab("membresias");
+  $("#qkMemb", box).onclick = ()=> irTab("club");
   cablearOrd(box, grupos);
   const al = id=> $(id, box);
   if(al("#alConf")) al("#alConf").onclick = ()=>{ const m = $("#miDia"); if(m) m.scrollIntoView({behavior:"smooth", block:"start"}); };

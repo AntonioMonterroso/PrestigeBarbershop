@@ -1,6 +1,6 @@
 (function(){
 const KEY = "prestige_demo_v1";
-const VERSION = 4;
+const VERSION = 5;
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const hoyD = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
@@ -67,12 +67,6 @@ function semilla(){
   P("Aceite para barba", 140, frasco("#3B2A1E", "BEARD", "OIL · 30 ML"), 10);
   P("Shampoo diario", 120, frasco("#5B6B4E", "DAILY", "SHAMPOO"), 2);
 
-  db.membresia_planes.push(
-    {id:nid("membresia_planes"), nombre:"Corte del mes", precio:220, servicio_id:corte.id, usos_mes:4, extra:"Bebida premium en cada visita", activo:true, destacado:false},
-    {id:nid("membresia_planes"), nombre:"Corte & Barba", precio:299, servicio_id:cyb.id, usos_mes:4, extra:"Prioridad para escoger hora", activo:true, destacado:true},
-    {id:nid("membresia_planes"), nombre:"Experiencia VIP", precio:360, servicio_id:expe.id, usos_mes:4, extra:"Producto Reuzel de regalo al mes", activo:true, destacado:false}
-  );
-
   const NOMBRES = ["Daniel Ochoa","Carlos Méndez","José Barrios","Luis Fernando Pérez","Mateo Ramírez","Sebastián Cifuentes","Ángel Morales","Bryan López","Diego Santizo","Pablo Juárez","Fernando Gómez","Rodrigo Escobar","Javier Monzón","Cristian Ruiz","Emilio de León","Alejandro Fuentes"];
   const clientes = NOMBRES.map((nombre, i) => {
     const c = {id:uuid(), nombre, telefono:String(30000000 + i * 1234567).slice(0, 8), estilo_preferido_id:null, notas:"", puntos_actuales:0, codigo_referido:nombre.split(" ")[0].toUpperCase().slice(0, 5) + (100 + i), referido_por:null,
@@ -125,10 +119,6 @@ function semilla(){
     .forEach(([concepto, categoria, monto, d]) => db.gastos.push({id:uuid(), concepto, categoria, monto, fecha:iso(masDias(d)), notas:"", creado_en:ahoraIso()}));
   [[5, "Nunca me había hecho ese corte y quedé feliz. El lugar está bien bonito.", "Mateo"], [5, "Llevé a mi hijo y tuvieron toda la paciencia. Ya tenemos barbero.", "Carlos"], [5, "El ritual de barba con toalla caliente vale cada quetzal.", "José"], [4, "Muy buen ambiente, la bebida de cortesía es un detalle.", "Fernando"]]
     .forEach(([calificacion, comentario, nombre], i) => db.resenas.push({id:uuid(), cita_id:null, calificacion, comentario, nombre, creado_en:new Date(Date.now() - i * 4 * 864e5).toISOString()}));
-  db.membresias.push({id:uuid(), cliente_id:clientes[0].id, plan_id:2, desde:iso(masDias(-10)), hasta:iso(masDias(20)), usados:1, activa:true, creado_en:ahoraIso()});
-  db.membresias.push({id:uuid(), cliente_id:clientes[6].id, plan_id:1, desde:iso(masDias(-3)), hasta:iso(masDias(27)), usados:0, activa:true, creado_en:ahoraIso()});
-  db.membresias.push({id:uuid(), cliente_id:clientes[3].id, plan_id:3, desde:iso(masDias(-26)), hasta:iso(masDias(4)), usados:3, activa:true, creado_en:ahoraIso()});
-  db.membresias.push({id:uuid(), cliente_id:clientes[11].id, plan_id:2, desde:null, hasta:null, usados:0, activa:false, estado:"solicitada", barbero_id:b2.id, creado_en:new Date(Date.now() - 864e5).toISOString()});
   db.waitlist.push({id:uuid(), cliente_id:clientes[9].id, fecha_deseada:iso(masDias(1)), hora_desde:null, hora_hasta:null, estado:"esperando", creado_en:ahoraIso()});
   return db;
 }

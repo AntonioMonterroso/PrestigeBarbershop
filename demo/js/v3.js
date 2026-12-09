@@ -173,7 +173,7 @@ function renderInicio(app){
 
     <section class="pv-club" id="club" data-esc="entra" data-k=".9">
       <div class="pv-club-in">
-        ${pvCab("04", "Club Prestige", "El club", "para los de siempre", "Una membresía al mes con tus visitas apartadas, y una tarjeta de sellos que te regala el corte.")}
+        ${pvCab("04", "Club Prestige", "El club", "para los de siempre", "Una tarjeta de sellos que te regala el corte: cada visita suma y la cortesía se aplica sola.")}
         ${planes.length ? `<div class="pv-planes" id="membresia" data-esc="entra" data-k="1.1">${planes.map((p, i)=>{ const s = S.servicios.find(x=> x.id === p.servicio_id) || {}, ahorro = (Number(s.precio) || 0) * p.usos_mes - p.precio; return `<article class="pv-plan ${p.destacado ? "dest" : ""} cl-rev" style="--i:${i}">
           ${p.destacado ? `<span class="pv-chip oro">La más pedida</span>` : `<span class="pv-chip">Membresía</span>`}
           <h3>${esc(p.nombre)}</h3>
@@ -764,7 +764,7 @@ renderConfirmacion = function(app){
           <li><i>03</i><div><b>Siéntate y relájate</b><span>Tu bebida de cortesía te espera. Pagas en la barbería al terminar.</span></div></li>
         </ol>
         <div class="pvc-acc">
-          <button class="cl-btn oro" data-go="mis-citas" title="Abre tu cuenta: tus citas, tu tarjeta de sellos y tu membresía">Ver mi cuenta</button>
+          <button class="cl-btn oro" data-go="mis-citas" title="Abre tu cuenta: tus citas y tu tarjeta de sellos">Ver mi cuenta</button>
           ${wa ? `<a class="cl-btn linea" href="${wa}" target="_blank" rel="noopener" title="Abre WhatsApp con el mensaje de tu cita ya escrito">${IC.wa} Avisar por WhatsApp</a>` : ""}
         </div>
         <p class="cl-nota">¿Cambio de planes? Mueve o cancela tu cita desde «Mi cuenta» hasta ${horasCambio()} horas antes.</p>
@@ -813,7 +813,7 @@ renderMisCitas = function(app){
             <ul>
               <li><span class="pvl-ic">${IC.cal}</span><span><b>Tus citas</b>Confírmalas, muévelas o cancélalas</span></li>
               <li><span class="pvl-ic">${IC.star}</span><span><b>Tu tarjeta de sellos</b>Cada visita suma para tu premio</span></li>
-              <li><span class="pvl-ic">${IC.gift}</span><span><b>Tu membresía</b>Cuántas visitas te quedan este mes</span></li>
+              <li><span class="pvl-ic">${IC.gift}</span><span><b>Tu premio</b>La cortesía se aplica sola al llenar la tarjeta</span></li>
             </ul>
           </div>
         </div>
@@ -846,7 +846,7 @@ renderMisCitas = function(app){
   const m = S.membresiaCliente, meta = Number(cfg.puntos_para_premio) || 10, pts = Number(cl.puntos_actuales) || 0;
   const enCiclo = pts >= meta ? meta : pts % meta, premios = Math.floor(pts / meta), faltan = meta - enCiclo;
   const hr = new Date().getHours(), saludo = hr < 12 ? "Buenos días" : hr < 19 ? "Buenas tardes" : "Buenas noches";
-  const nivel = m ? "Círculo Prestige" : hechas.length >= 10 ? "Cliente frecuente" : "Cliente Prestige";
+  const nivel = hechas.length >= 10 ? "Cliente frecuente" : "Cliente Prestige";
   const nb = g=> (S.citasCliente.find(x=> x.visita_id === g.key && x.barberos) || {}).barberos;
   const totalG = g=> g.items.reduce((t, it)=> t + (Number(it.precio) || 0), 0);
   const p0 = prox[0];
@@ -918,7 +918,7 @@ renderMisCitas = function(app){
         <div><dt>Visitas</dt><dd data-cuenta="${hechas.length}">${hechas.length}</dd></div>
         <div><dt>Citas próximas</dt><dd data-cuenta="${prox.length}">${prox.length}</dd></div>
         <div><dt>Premios</dt><dd data-cuenta="${premios}">${premios}</dd></div>
-        <div><dt>Membresía</dt><dd class="pvm-txt">${m ? esc(m.plan.nombre) : "Sin plan"}</dd></div>
+        <div><dt>Nivel</dt><dd class="pvm-txt">${nivel}</dd></div>
       </dl>
     </header>
 
@@ -1381,7 +1381,7 @@ function pvPanelInstalar(){
       const sec = document.createElement("section"); sec.className = "pvhoy-q";
       sec.innerHTML = `<header class="grp-hd"><h3>Accesos rápidos</h3></header>`;
       qh.remove(); q.before(sec); sec.appendChild(q);
-      const T = {qkCita:"Agenda una cita a mano", qkVenta:"Registra la venta de un producto", qkGasto:"Anota un gasto del negocio", qkBloq:"Cierra un día o unas horas", qkServ:"Crea un servicio nuevo", qkQr:"Muestra el QR para que agenden solos", qkHist:"Crea la imagen de espacios libres para historias", qkMemb:"Abre las membresías"};
+      const T = {qkCita:"Agenda una cita a mano", qkVenta:"Registra la venta de un producto", qkGasto:"Anota un gasto del negocio", qkBloq:"Cierra un día o unas horas", qkServ:"Crea un servicio nuevo", qkQr:"Muestra el QR para que agenden solos", qkHist:"Crea la imagen de espacios libres para historias", qkMemb:"Abre el Club Prestige: tarjetas de sellos y premios listos"};
       q.querySelectorAll("button").forEach(b=>{ const s = b.querySelector("svg"); if(s && !s.parentElement.classList.contains("pvq-i")){ const w = document.createElement("span"); w.className = "pvq-i"; s.before(w); w.appendChild(s); } if(T[b.id]) b.title = T[b.id]; });
     }
     const cum = [...box.querySelectorAll("section.grp")].find(x=> /cumpleaños/i.test(x.textContent));
@@ -1584,7 +1584,7 @@ function pvPanelEstructura(){
   const pvPintarBase = pintarTab;
   pintarTab = async function(){
     const pt = location.hash.match(/[?&]tab=([a-z]+)/);
-    if(pt && pt[1] !== S.pvTabHash && TABS.some(t=> t[0] === pt[1])){ S.pvTabHash = pt[1]; S.adminTab = pt[1]; marcarNav(); }
+    if(pt && pt[1] !== S.pvTabHash && TABS.some(t=> t[0] === pt[1])){ S.pvTabHash = pt[1]; S.adminTab = pt[1]; marcarNav(); return pintarTab.apply(this, arguments); }
     if(S.adminTab === "membresias") S.adminTab = "club";
     const box = $("#admBody");
     if(box && (S.adminTab === "recepcion" || S.adminTab === "club")){
@@ -1694,85 +1694,52 @@ async function pvRecepcion(box){
   });
 }
 async function pvClub(box){
-  const hoy = isoDate(new Date());
   const hace30 = new Date(); hace30.setDate(hace30.getDate() - 30);
-  const [{data:planes}, {data:mems}, {data:cls}, {data:cits}] = await Promise.all([
-    sb.from("membresia_planes").select("*").order("precio"),
-    sb.from("membresias").select("*, clientes(id,nombre,telefono)").order("creado_en", {ascending:false}),
+  const [{data:cls}, {data:cits}] = await Promise.all([
     sb.from("clientes").select("id,nombre,telefono,puntos_actuales"),
     sb.from("citas").select("cliente_id,fecha,estado").eq("estado", "completada").gte("fecha", isoDate(hace30))
   ]);
-  const pls = (planes || []).slice().sort((a, b)=> Number(a.precio) - Number(b.precio));
-  const plan = id=> pls.find(p=> p.id === id) || {};
-  const NIV = ["Clásico", "Premium", "VIP"];
-  const nivel = id=>{ const i = pls.findIndex(p=> p.id === id); return Math.max(0, Math.min(2, i)); };
-  const sello = id=>{ const n = nivel(id); return `<span class="pvc-nv n${n}">${NIV[n]}</span>`; };
-  const dias = iso=> Math.round((parseIso(iso) - parseIso(hoy)) / 864e5);
-  const activas = (mems || []).filter(m=> m.activa && m.hasta >= hoy).sort((a, b)=> a.hasta.localeCompare(b.hasta));
-  const pend = (mems || []).filter(m=> !m.activa && m.estado === "solicitada");
-  const mensual = activas.reduce((a, m)=> a + (Number(plan(m.plan_id).precio) || 0), 0);
   const meta = Number(S.config.puntos_para_premio) || 10;
   const conPts = (cls || []).filter(c=> Number(c.puntos_actuales) > 0).sort((a, b)=> b.puntos_actuales - a.puntos_actuales);
-  const premios = conPts.filter(c=> Number(c.puntos_actuales) >= meta).length;
-  const pronto = activas.filter(m=> dias(m.hasta) <= 7).length;
-  const vence = d=> d <= 0 ? "Hoy" : d === 1 ? "Mañana" : `En ${d} días`;
+  const listos = conPts.filter(c=> Number(c.puntos_actuales) >= meta);
+  const cerca = conPts.filter(c=>{ const p = Number(c.puntos_actuales); return p < meta && meta - p <= 2; });
+  const sellosMes = (cits || []).filter(c=> c.cliente_id).length;
   const av = n=> `<span class="pvc-av">${esc(iniciales(n))}</span>`;
-  const fCorta = iso=>{ const f = parseIso(iso); return `${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}`; };
   const cliPor = id=> (cls || []).find(c=> c.id === id) || {};
   const visitas = {};
   (cits || []).forEach(c=>{ if(!c.cliente_id) return; (visitas[c.cliente_id] = visitas[c.cliente_id] || new Set()).add(c.fecha); });
   const podio = Object.entries(visitas).map(([id, s])=> ({c:cliPor(isNaN(id) ? id : (cliPor(id).id ? id : Number(id))), n:s.size})).filter(x=> x.c.nombre).sort((a, b)=> b.n - a.n).slice(0, 3);
-  const socioDe = id=> activas.find(m=> (m.clientes || {}).id === id);
   const ideas = [];
-  activas.filter(m=> dias(m.hasta) <= 7).slice(0, 2).forEach(m=>{ const c = m.clientes || {}, p = plan(m.plan_id); ideas.push({t:"Renovación", c, txt:`Su ${p.nombre || "membresía"} vence ${vence(dias(m.hasta)).toLowerCase()}.`, msg:`Hola ${primerNombre(c.nombre)}, tu membresía ${p.nombre || ""} vence pronto. ¿Te la dejamos lista para que no pierdas tus visitas?`}); });
-  conPts.filter(c=> Number(c.puntos_actuales) >= meta).slice(0, 1).forEach(c=> ideas.push({t:"Premio listo", c, txt:"Ya completó su tarjeta de sellos.", msg:`Hola ${primerNombre(c.nombre)}, ya tienes tu premio del Club Prestige. ¿Cuándo vienes por él?`}));
-  conPts.filter(c=>{ const p = Number(c.puntos_actuales) % meta; return Number(c.puntos_actuales) < meta && meta - p <= 2; }).slice(0, 1).forEach(c=>{ const f = meta - Number(c.puntos_actuales) % meta; ideas.push({t:"Cerca del premio", c, txt:`Le ${f === 1 ? "falta 1 sello" : `faltan ${f} sellos`} para su premio.`, msg:`Hola ${primerNombre(c.nombre)}, te ${f === 1 ? "falta un sello" : `faltan ${f} sellos`} para tu premio del Club Prestige. ¿Agendamos tu próxima visita?`}); });
-  pend.filter(m=> Date.now() - new Date(m.creado_en).getTime() > 864e5).slice(0, 1).forEach(m=>{ const c = m.clientes || {}; ideas.push({t:"Sin respuesta", c, txt:`${mayus(pvHace(m.creado_en))} su membresía y aún no le escriben.`, msg:`Hola ${primerNombre(c.nombre)}, gracias por pedir tu membresía del Club Prestige. ¿Cuándo pasas a activarla?`}); });
-  const top = pls.find(p=> p.destacado) || pls[pls.length - 1] || {};
+  listos.slice(0, 2).forEach(c=> ideas.push({t:"Premio listo", c, txt:"Ya completó su tarjeta de sellos.", msg:`Hola ${primerNombre(c.nombre)}, ya tienes tu premio del Club Prestige. ¿Cuándo vienes por él?`}));
+  cerca.slice(0, 2).forEach(c=>{ const f = meta - Number(c.puntos_actuales); ideas.push({t:"Cerca del premio", c, txt:`Le ${f === 1 ? "falta 1 sello" : `faltan ${f} sellos`} para su premio.`, msg:`Hola ${primerNombre(c.nombre)}, te ${f === 1 ? "falta un sello" : `faltan ${f} sellos`} para tu premio del Club Prestige. ¿Agendamos tu próxima visita?`}); });
   box.innerHTML = `<div class="pvc">
     <header class="pvc-hero">
       <div class="pvc-hero-l">
-        <p class="pvr-kick">Club Prestige · Sala de socios</p>
-        <b class="pvc-mrr">${money(mensual)}<small>al mes</small></b>
-        <span>${activas.length} ${activas.length === 1 ? "socio activo" : "socios activos"} · cada membresía dura 30 días</span>
+        <p class="pvr-kick">Club Prestige · Tarjeta de sellos</p>
+        <b class="pvc-mrr">${conPts.length}<small>${conPts.length === 1 ? "cliente con sellos" : "clientes con sellos"}</small></b>
+        <span>Un sello por visita · premio a los ${meta} sellos</span>
         <div class="pvc-hero-k">
-          <div class="${pend.length ? "alerta" : ""}"><small>Solicitudes</small><b>${pend.length}</b></div>
-          <div><small>Vencen en 7 días</small><b>${pronto}</b></div>
-          <div><small>Premios listos</small><b>${premios}</b></div>
+          <div class="${listos.length ? "alerta" : ""}"><small>Premios listos</small><b>${listos.length}</b></div>
+          <div><small>Cerca del premio</small><b>${cerca.length}</b></div>
+          <div><small>Sellos en 30 días</small><b>${sellosMes}</b></div>
         </div>
       </div>
       <div class="pvc-carta" aria-hidden="true">
         <div class="pvc-carta-top"><img src="${LOGO}" alt=""><span>Club Prestige</span></div>
-        <b>Socio ${esc(NIV[nivel(top.id)])}</b>
-        <div class="pvc-carta-pie"><span><small>Socios</small>${activas.length}</span><span><small>Plan estrella</small>${esc(top.nombre || "—")}</span></div>
+        <b>Tarjeta de sellos</b>
+        <div class="pvc-carta-pie"><span><small>Premio</small>A los ${meta}</span><span><small>Listos</small>${listos.length}</span></div>
       </div>
     </header>
     ${ideas.length ? `<section class="pvc-sec"><header class="pvc-sh"><h3>Para retener hoy</h3><span>${ideas.length} ${ideas.length === 1 ? "idea" : "ideas"}</span></header><div class="pvc-ret">${ideas.map(x=> `<article class="pvc-idea"><small>${esc(x.t)}</small><b>${esc(x.c.nombre || "Cliente")}</b><p>${esc(x.txt)}</p>${x.c.telefono ? `<a class="pvc-wa" href="${waLink(x.c.telefono, x.msg)}" target="_blank" rel="noopener" title="Abre WhatsApp con un mensaje listo para ${esc(primerNombre(x.c.nombre))}">${IC.wa}<span>Escribirle</span></a>` : ""}</article>`).join("")}</div></section>` : ""}
-    ${pend.length ? `<section class="pvc-sec"><header class="pvc-sh"><h3>Pidieron membresía</h3><span>${pend.length} por atender</span></header>${pend.map(m=>{ const c = m.clientes || {}, p = plan(m.plan_id), bb = m.barbero_id ? barberoDe(m.barbero_id) : null; return `<article class="pvc-sol">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre || "Cliente")}${sello(m.plan_id)}</b><span>${esc(p.nombre || "Plan")} · ${money(p.precio || 0)} al mes</span><span class="pvr-m">${esc(c.telefono || "")}<i></i>${pvHace(m.creado_en)}${bb ? `<i></i>prefiere a ${esc(bb.nombre)}` : ""}</span></div><div class="pvr-acc">${c.telefono ? `<a class="pvr-b" href="${waLink(c.telefono, `Hola ${primerNombre(c.nombre)}, recibimos tu solicitud de la membresía ${p.nombre || ""}. ¿Cuándo vienes para activarla?`)}" target="_blank" rel="noopener" title="Escríbele por WhatsApp" aria-label="WhatsApp">${IC.wa}</a>` : ""}<button type="button" class="pvr-b ok" data-mbact="${m.id}" title="Activa la membresía por 30 días al cobrarla">${IC.check}<span>Activar y cobrar</span></button></div></article>`; }).join("")}</section>` : ""}
-    <section class="pvc-sec">
-      <header class="pvc-sh"><h3>Socios</h3><button type="button" class="pill pill-ghost pill-sm" id="pvcNuevo" title="Activa una membresía a un cliente que ya pagó">${IC.plus} Nuevo socio</button></header>
-      ${activas.length ? activas.map(m=>{ const c = m.clientes || {}, p = plan(m.plan_id), u = Number(m.usados) || 0, tot = Number(p.usos_mes) || 1, d = dias(m.hasta); return `<div class="pvc-soc n${nivel(m.plan_id)}">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre || "Cliente")}${sello(m.plan_id)}</b><span>${esc(p.nombre || "Plan")} · ${money(p.precio || 0)}${m.desde ? ` · socio desde ${fCorta(m.desde)}` : ""}</span></div><div class="pvc-uso"><div class="pvc-bar"><i style="--u:${Math.min(1, u / tot)}"></i></div><small>${u} de ${tot} visitas</small></div><div class="pvc-vence ${d <= 7 ? "pronto" : ""}"><small>Vence</small><b>${vence(d)}</b></div>${d <= 7 ? `<button type="button" class="pvr-b ok" data-mbact="${m.id}" title="Renueva por 30 días más al cobrarla">Renovar</button>` : `<span class="pvc-ok" title="Al día">${IC.check}</span>`}</div>`; }).join("") : `<p class="pvr-vacio">Todavía no hay socios. Activa el primero con «Nuevo socio».</p>`}
-    </section>
     <div class="pvc-dos">
       <section class="pvc-sec"><header class="pvc-sh"><h3>Los más fieles</h3><span>Últimos 30 días</span></header>
-        ${podio.length ? `<ol class="pvc-pod">${podio.map((x, i)=>{ const s = socioDe(x.c.id); return `<li class="p${i + 1}"><span class="pvc-pos">${i + 1}</span>${av(x.c.nombre)}<b>${esc(primerNombre(x.c.nombre))}</b><small>${x.n} ${x.n === 1 ? "visita" : "visitas"}</small>${s ? sello(s.plan_id) : ""}</li>`; }).join("")}</ol>` : `<p class="pvr-vacio">Aún no hay visitas atendidas en los últimos 30 días.</p>`}
+        ${podio.length ? `<ol class="pvc-pod">${podio.map((x, i)=> `<li class="p${i + 1}"><span class="pvc-pos">${i + 1}</span>${av(x.c.nombre)}<b>${esc(primerNombre(x.c.nombre))}</b><small>${x.n} ${x.n === 1 ? "visita" : "visitas"}</small></li>`).join("")}</ol>` : `<p class="pvr-vacio">Aún no hay visitas atendidas en los últimos 30 días.</p>`}
       </section>
       <section class="pvc-sec"><header class="pvc-sh"><h3>Tarjetas de sellos</h3><span>Premio a los ${meta}</span></header>
-        ${conPts.slice(0, 5).map(c=>{ const pts = Number(c.puntos_actuales) || 0, en = pts >= meta ? meta : pts % meta; return `<div class="pvc-tj">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre)}</b><div class="pvc-dots" aria-label="${en} de ${meta} sellos">${Array.from({length:meta}, (_, i)=> `<i class="${i < en ? "on" : ""}"></i>`).join("")}</div></div>${pts >= meta ? `<span class="pvc-premio">Premio listo</span>` : `<small class="pvc-faltan">Faltan ${meta - en}</small>`}</div>`; }).join("") || `<p class="pvr-vacio">Aún no hay sellos.</p>`}
+        ${conPts.slice(0, 6).map(c=>{ const pts = Number(c.puntos_actuales) || 0, en = pts >= meta ? meta : pts % meta; return `<div class="pvc-tj">${av(c.nombre)}<div class="pvc-sd"><b>${esc(c.nombre)}</b><div class="pvc-dots" aria-label="${en} de ${meta} sellos">${Array.from({length:meta}, (_, i)=> `<i class="${i < en ? "on" : ""}"></i>`).join("")}</div></div>${pts >= meta ? `<span class="pvc-premio">Premio listo</span>` : `<small class="pvc-faltan">Faltan ${meta - en}</small>`}</div>`; }).join("") || `<p class="pvr-vacio">Aún no hay sellos.</p>`}
       </section>
     </div>
-    <section class="pvc-sec"><header class="pvc-sh"><h3>Niveles y planes</h3><span>${pls.length} a la venta</span></header>
-      <div class="pvc-niveles">${pls.map(p=>{ const s = (S.servicios || []).find(x=> x.id === p.servicio_id) || {}, n = activas.filter(m=> m.plan_id === p.id).length, nv = nivel(p.id); return `<article class="pvc-pl2 n${nv}"><header>${sello(p.id)}${p.destacado ? `<span class="pvc-dest">La más pedida</span>` : ""}</header><b>${esc(p.nombre)}</b><em>${money(p.precio)}<small>al mes</small></em><p>${p.usos_mes} × ${esc(s.nombre || "servicio")}${p.extra ? ` · ${esc(p.extra)}` : ""}</p><footer><span>${n} ${n === 1 ? "socio" : "socios"}</span><button type="button" class="pvr-b" data-plan="${p.id}" title="Edita precio, visitas y lo que incluye">Editar</button></footer></article>`; }).join("")}</div>
-    </section>
   </div>`;
-  const root = $(".pvc", box);
-  root.addEventListener("click", async e=>{
-    const a = e.target.closest("[data-mbact]");
-    if(a){ a.disabled = true; const d = new Date(); d.setDate(d.getDate() + 30); await sb.from("membresias").update({activa:true, estado:"activa", desde:hoy, hasta:isoDate(d), usados:0}).eq("id", a.dataset.mbact); toast("Membresía activa por 30 días"); pvSbCuentas(); return pvClub(box); }
-    const p = e.target.closest("[data-plan]");
-    if(p) return hojaPlan((planes || []).find(x=> String(x.id) === p.dataset.plan));
-    if(e.target.closest("#pvcNuevo")) return hojaNuevoSocio(planes || []);
-  });
 }
 
 function pvCumDias(m){ return m ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] : 31; }

@@ -54,7 +54,7 @@ function pmSalirBarbero(){
   document.getElementById("pvSb")?.remove(); render(); window.scrollTo({top:0, behavior:"instant"});
 }
 
-const PM_DESC = {hoy:"Resumen y citas del día", recepcion:"Quién llegó y quién sigue", agenda:"Citas por día y por semana", espera:"Clientes esperando un espacio", clientes:"Fichas, visitas y sellos", club:"Membresías y solicitudes", resenas:"Lo que dicen los clientes", finanzas:"Ingresos, gastos y ganancia", productos:"Inventario y ventas", promos:"Descuentos y cupones", servicios:"Precios y duración", equipo:"Barberos y comisiones", estilos:"Galería de cortes", trabajos:"Fotos de antes y después", horario:"Días y horas de atención", pagina:"Textos y fotos de la página", ajustes:"Datos del negocio"};
+const PM_DESC = {hoy:"Resumen y citas del día", recepcion:"Quién llegó y quién sigue", agenda:"Citas por día y por semana", espera:"Clientes esperando un espacio", clientes:"Fichas, visitas y sellos", club:"Tarjetas de sellos y premios", resenas:"Lo que dicen los clientes", finanzas:"Ingresos, gastos y ganancia", productos:"Inventario y ventas", promos:"Descuentos y cupones", servicios:"Precios y duración", equipo:"Barberos y comisiones", estilos:"Galería de cortes", trabajos:"Fotos de antes y después", horario:"Días y horas de atención", pagina:"Textos y fotos de la página", ajustes:"Datos del negocio"};
 function pmBarra(){
   const top = $(".adm-top"), der = top && top.querySelector(".adm-top-r");
   if(!der) return;

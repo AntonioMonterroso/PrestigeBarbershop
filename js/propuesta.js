@@ -75,7 +75,6 @@ function iniciar() {
   $("#planes-lista").innerHTML = planesHtml();
   $("#extras").innerHTML = extrasHtml();
   $("#incluye").innerHTML = MES_INCLUYE.map(x => `<li>${ICO.check}<span>${x}</span></li>`).join("");
-  $("#unica").innerHTML = `<div><p class="kick"><i></i>Otra forma</p><h3>Compra única</h3><p>${COMPRA_UNICA.d}</p></div><p class="unica-q"><b>${Q(COMPRA_UNICA.ini)}</b><span>+ ${Q(COMPRA_UNICA.mes)} al mes de soporte</span></p>`;
   $("#pasos").innerHTML = PASOS.map(([t, d], i) => `<li class="paso rev" style="--i:${i}"><span>${ROM[i]}</span><h3>${t}</h3><p>${d}</p></li>`).join("");
   $("#faq").innerHTML = FAQ.map(([q, a]) => `<details><summary title="Ver la respuesta">${q}<span aria-hidden="true">${ICO.mas}</span></summary><p>${a}</p></details>`).join("");
   $("#cierre-txt").textContent = "Una reunión en la barbería para conocer al equipo, y en dos o tres semanas el enlace queda en su Instagram.";

@@ -29,7 +29,7 @@ function pintarMarco(){
   const yo = leerLocal(), yoN = yo.nombre && yo.sesion ? primerNombre(yo.nombre) : "";
   $("#menuOv").innerHTML = `<div class="mn-foto" aria-hidden="true"><img src="${FOTOS.salon}" alt=""><div class="mn-foto-pie"><img src="${LOGO}" alt=""><p>${esc(c.direccion || "")}</p></div></div>
     <div class="mn-cuerpo">
-      <button type="button" class="mn-cuenta" data-go="mis-citas" title="Abre tu cuenta: citas, sellos y membresía"><span class="mn-yo">${yoN ? esc(yoN[0].toUpperCase()) : IC.user}</span><span class="mn-yo-t"><small>Mi cuenta</small><b>${yoN ? `Hola, ${esc(yoN)}` : "Iniciar sesión"}</b><em>Tus citas, sellos y membresía</em></span><span class="mn-yo-ir">${IC.arrowR}</span></button>
+      <button type="button" class="mn-cuenta" data-go="mis-citas" title="Abre tu cuenta: citas y sellos"><span class="mn-yo">${yoN ? esc(yoN[0].toUpperCase()) : IC.user}</span><span class="mn-yo-t"><small>Mi cuenta</small><b>${yoN ? `Hola, ${esc(yoN)}` : "Iniciar sesión"}</b><em>Tus citas, sellos y membresía</em></span><span class="mn-yo-ir">${IC.arrowR}</span></button>
       <nav class="mn-nav" aria-label="Menú">${items.map(([id, t, ruta], i)=>`<button ${ruta ? `data-go="${id}"` : `data-anchor="${id}"`} style="--i:${i}"><i>${String(i+1).padStart(2,"0")}</i><span>${t}</span></button>`).join("")}</nav>
       <div class="mn-pie">
         <div class="mn-hoy"><small>Hoy · ${DIAS[new Date().getDay()]}</small><b>${hh && hh.activo ? h12(hh.hora_inicio) + " – " + h12(hh.hora_fin) : "Cerrado hoy"}</b><span class="${est.abierto ? "on" : ""}"><em></em>${est.abierto ? "Abierto ahora" : proximaApertura()}</span></div>
@@ -139,7 +139,7 @@ function renderInicio(app){
     <div id="clEsp">${espaciosInicioHtml()}</div>
 
     <section class="lx-sec" id="club">
-      ${cabeza("04", "Club Prestige", "Para los de siempre", "Una membresía al mes con tus visitas apartadas, y una tarjeta de sellos que te regala el corte.")}
+      ${cabeza("04", "Club Prestige", "Para los de siempre", "Una tarjeta de sellos que te regala el corte: cada visita suma y la cortesía se aplica sola.")}
       ${planes.length ? `<div class="lx-planes" id="membresia">${planes.map((p, i)=>{ const s = S.servicios.find(x=> x.id === p.servicio_id) || {}, ahorro = (Number(s.precio) || 0) * p.usos_mes - p.precio; return `<article class="lx-plan ${p.destacado ? "dest" : ""} cl-rev" style="--i:${i}">
         <p class="lx-mini">${p.destacado ? "La más pedida" : "Membresía"}</p>
         <h3>${esc(p.nombre)}</h3>
@@ -447,7 +447,7 @@ function renderMisCitas(app){
     app.innerHTML = `<div class="cl-pag cl-entrar">
       <img class="cl-entrar-logo" src="${LOGO}" alt="Prestige Barbershop">
       <p class="cl-mini">Mi cuenta</p>
-      <h1 class="cl-h2">Tus citas, tu tarjeta <em>y tu membresía</em></h1>
+      <h1 class="cl-h2">Tus citas <em>y tu tarjeta</em></h1>
       <p class="cl-lead">Escribe el WhatsApp con el que reservaste. Nada de contraseñas.</p>
       <div class="cl-campo"><label for="mcTel">WhatsApp</label><input id="mcTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 5555 1234" value="${esc(l0.telefono || "")}"></div>
       <button class="cl-btn oro ancho" id="mcGo">Entrar</button>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Propuesta de Monterroso Dev Studio para Prestige Barbershop Reu: reservas en línea, tarjeta de sellos, membresía y panel para el equipo.">
+<meta name="description" content="Propuesta de Monterroso Dev Studio para Prestige Barbershop Reu: reservas en línea, tarjeta de sellos y panel para el equipo.">
 <meta name="theme-color" content="#0D0C0B">
 <meta property="og:title" content="Propuesta · Prestige Barbershop Reu">
-<meta property="og:description" content="La silla se llena sola. Reservas, sellos y membresía en una sola página.">
+<meta property="og:description" content="La silla se llena sola. Reservas, sellos y agenda en una sola página.">
 <link rel="icon" href="demo/img/logo.png">
 <title>Propuesta · Prestige Barbershop Reu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,20 +78,20 @@ h2 em{font:italic 400 44px/1 var(--serif);text-transform:none;letter-spacing:0;c
 .remate{font:italic 400 24px/1.2 var(--serif);color:var(--text)}
 .remate b{display:block;margin-top:12px;font:600 11.5px/1.5 var(--ui);font-style:normal;color:var(--text2)}
 
-.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 0;flex:1;align-items:stretch}
+.planes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:28px 0 0;flex:1;align-items:stretch}
 .plan{position:relative;display:flex;flex-direction:column;padding:22px 18px 20px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .plan.rec{background:linear-gradient(180deg,#24221F,#171614);box-shadow:inset 0 0 0 1px rgba(221,225,231,.45)}
 .plan .tag{position:absolute;top:-10px;left:18px;padding:6px 10px;border-radius:999px;background:var(--metal);color:#0D0C0B;font:700 8px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase}
 .plan .tipo{font:700 8.5px/1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--plata)}
 .plan h3{margin:10px 0 0;font:400 22px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase}
-.plan .pp{margin:8px 0 0;min-height:36px;font-size:11px;line-height:1.45;color:var(--text2)}
+.plan .pp{margin:8px 0 0;min-height:36px;font-size:12px;line-height:1.45;color:var(--text2)}
 .plan .cifra{margin:16px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .plan .cifra small{display:block;font:700 8px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--text3)}
 .plan .cifra b{display:block;margin:6px 0 0;font:400 26px/1 var(--disp);letter-spacing:.01em}
 .plan .cifra span{display:block;margin:8px 0 0;font-size:11.5px;color:var(--text2)}
 .plan .cifra span strong{color:var(--text);font-weight:700}
-.plan ul{list-style:none;margin:14px 0 0;display:grid;gap:8px}
-.plan li{position:relative;padding-left:16px;font-size:11px;line-height:1.45;color:var(--text2)}
+.plan ul{list-style:none;margin:18px 0 0;display:grid;gap:12px}
+.plan li{position:relative;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--text2)}
 .plan li b{color:var(--text);font-weight:600}
 .plan li::before{content:"";position:absolute;left:0;top:.52em;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--metal)}
 .nota{margin:18px 0 0;font-size:11px;color:var(--text3)}
@@ -137,11 +137,6 @@ tr.rec td{background:rgba(221,225,231,.05)}
 .inc{list-style:none;display:grid;gap:9px}
 .inc li{position:relative;padding-left:18px;font-size:12px;color:var(--text2)}
 .inc li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:4px;border-left:1.5px solid var(--plata);border-bottom:1.5px solid var(--plata);transform:rotate(-45deg)}
-.unica{margin:16px 0 0;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,#1F1D1A,#121110);box-shadow:inset 0 0 0 1px rgba(221,225,231,.3)}
-.unica h4{font:400 18px/1.1 var(--disp);letter-spacing:.03em;text-transform:uppercase}
-.unica p{margin-top:6px;font-size:11px;line-height:1.5;color:var(--text2)}
-.unica .n{text-align:right;font-size:11px;color:var(--text2)}
-.unica .n b{display:block;font:400 24px/1 var(--disp);color:var(--text);margin-bottom:6px}
 
 .pasos{list-style:none;margin:30px 0 0;display:grid;gap:0}
 .pasos li{display:grid;grid-template-columns:72px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
@@ -193,7 +188,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{di
     <div class="tres">
       <div><b>Agenda llena</b><span>Reservas a cualquier hora, sin escribir.</span></div>
       <div><b>Menos ausencias</b><span>Recordatorio y confirmación de cada cita.</span></div>
-      <div><b>Clientes que vuelven</b><span>Sellos, membresía y cumpleaños.</span></div>
+      <div><b>Clientes que vuelven</b><span>Sellos, cumpleaños y referidos.</span></div>
     </div>
     <div class="datos">
       <div><small>Para</small><b>Prestige Barbershop Reu</b></div>
@@ -228,7 +223,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{di
 
 <section class="hoja">
   <p class="kick"><i>02</i>Lo que cambia</p>
-  <h2>Tres planes. <em>Uno que crece.</em></h2>
+  <h2>Dos planes. <em>Uno que crece.</em></h2>
   <p class="lead">Empiecen por uno y suban después sin rehacer nada: lo pagado de arranque se abona al plan nuevo.</p>
   <div class="planes" id="planes"></div>
   <p class="nota">Precios sin IVA. Sin cobro por cita ni por venta. La tabla con IVA está en la hoja de inversión.</p>
@@ -243,7 +238,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{di
   <div class="cel">
     <figure><div class="marco"><img src="documento/capturas/inicio-movil.png" alt=""></div><figcaption><b>La página</b>Carta, barberos y ubicación, con la reserva siempre a la mano.</figcaption></figure>
     <figure><div class="marco"><img src="documento/capturas/reserva-movil.png" alt=""></div><figcaption><b>Reserva en 3 pasos</b>Servicio, barbero y hora. Sin cuenta ni contraseña.</figcaption></figure>
-    <figure><div class="marco"><img src="documento/capturas/cuenta-movil.png" alt=""></div><figcaption><b>Mi cuenta</b>Su boleto, sus sellos y su membresía. Confirma o mueve su cita.</figcaption></figure>
+    <figure><div class="marco"><img src="documento/capturas/cuenta-movil.png" alt=""></div><figcaption><b>Mi cuenta</b>Su boleto y su tarjeta de sellos. Confirma o mueve su cita.</figcaption></figure>
   </div>
   <p class="pie"><span><b>Monterroso Dev Studio</b> · Propuesta Prestige Barbershop Reu</span><span data-pag></span></p>
 </section>
@@ -279,7 +274,6 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{di
     <div class="caja"><h4>Extras</h4><div id="extras"></div></div>
     <div class="caja"><h4>La mensualidad incluye</h4><ul class="inc" id="incluye"></ul></div>
   </div>
-  <div class="unica" id="unica"></div>
   <p class="pie"><span><b>Monterroso Dev Studio</b> · Propuesta Prestige Barbershop Reu</span><span data-pag></span></p>
 </section>
 
@@ -318,7 +312,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{di
   <p class="pie"><span><b>Monterroso Dev Studio</b> · Propuesta Prestige Barbershop Reu</span><span data-pag></span></p>
 </section>
 
-<script src="js/precios.js?v=1209a"></script>
+<script src="js/precios.js?v=1209b"></script>
 <script>
 const $ = s => document.querySelector(s);
 const ajustar = () => document.documentElement.style.setProperty("--z", Math.min(1, (document.documentElement.clientWidth - (innerWidth <= 600 ? 16 : 40)) / 816).toFixed(4));
@@ -332,7 +326,6 @@ $("#planes").innerHTML = PRECIOS.map(p => `<div class="plan${p.rec ? " rec" : ""
 $("#tabla").innerHTML = PRECIOS.map(p => `<tr class="${p.rec ? "rec" : ""}"><td><b>${p.n}</b><small>${p.tipo}${p.rec ? " · recomendado" : ""}</small></td><td>${Q(p.ini)}</td><td class="fuerte">${conIva(p.ini)}</td><td>${Q(p.mes)}</td><td class="fuerte">${conIva(p.mes)}</td></tr>`).join("");
 $("#extras").innerHTML = EXTRAS.map(x => `<div class="ext"><b>${x.n}</b><em>${Q(x.ini)}${x.anual ? " al año" : ""}</em><span>${x.d}</span></div>`).join("");
 $("#incluye").innerHTML = MES_INCLUYE.map(x => `<li>${x}</li>`).join("") + "<li>Sin comisión por cita ni por venta</li>";
-$("#unica").innerHTML = `<div><h4>Compra única</h4><p>${COMPRA_UNICA.d}</p></div><div class="n"><b>${Q(COMPRA_UNICA.ini)}</b>y ${Q(COMPRA_UNICA.mes)} al mes de soporte<br>Con IVA: ${conIva(COMPRA_UNICA.ini)}</div>`;
 $("#pasos").innerHTML = PASOS.map((p, i) => `<li><i class="metal">0${i + 1}</i><div><b>${p[0]}</b><p>${p[1]}</p></div></li>`).join("");
 $("#pago").innerHTML = `<div><small>Al aprobar</small><b>50 % del arranque</b><span>Con eso agendamos la reunión y empezamos el diseño.</span></div><div><small>Al publicar</small><b>50 % del arranque</b><span>Cuando la página ya está en su dominio y el equipo la usa.</span></div><div><small>Cada mes</small><b>La mensualidad</b><span>Empieza el mes en que se publica. El primer mes de ajustes va sin costo.</span></div>`;
 $("#faq").innerHTML = FAQ.map(f => `<div><b>${f[0]}</b><p>${f[1]}</p></div>`).join("");

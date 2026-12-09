@@ -5,7 +5,7 @@ const FECHA_PROPUESTA = "9 de diciembre de 2026";
 
 const PRECIOS = [
   {
-    id: "reserva", n: "Reserva en línea", tipo: "Página + reservas", ini: 1200, mes: 450,
+    id: "reserva", n: "Reserva en línea", tipo: "Página + reservas", ini: 1000, mes: 250,
     para: "Para que el cliente aparte su silla sin escribir.",
     x: [
       "Página de lujo con la carta, el equipo y la ubicación",
@@ -17,34 +17,21 @@ const PRECIOS = [
     ]
   },
   {
-    id: "pro", n: "Barbería Pro", tipo: "Página + sistema", ini: 2500, mes: 700, rec: true,
-    para: "Para un equipo de varios barberos que quiere la agenda llena.",
+    id: "completo", n: "Prestige completo", tipo: "Página + sistema completo", ini: 1200, mes: 400, rec: true,
+    para: "Para un equipo de varios barberos que quiere la agenda llena y clientes que vuelven.",
     x: [
       "<b>Todo lo de Reserva en línea</b>",
-      "<b>Cada barbero con su agenda</b> y su comisión del mes",
-      "<b>«Espacios de hoy» en vivo</b> y la historia de Instagram armada sola",
+      "<b>Cada barbero con su agenda</b>, su panel y su comisión del mes",
       "<b>Tarjeta de sellos web</b>, en la cuenta del cliente: diez visitas, una cortesía",
+      "<b>«Espacios de hoy» en vivo</b> y publicaciones para Instagram listas",
       "<b>La botica</b>: Reuzel y productos para apartar",
-      "Lista de espera y aviso cuando se libera un espacio",
-      "Reseñas de clientes y caja del día"
-    ]
-  },
-  {
-    id: "completo", n: "Prestige completo", tipo: "Sistema completo", ini: 3500, mes: 850,
-    para: "Para los clientes de siempre: membresía, campañas y reportes.",
-    x: [
-      "<b>Todo lo de Barbería Pro</b>",
-      "<b>El Círculo Prestige</b>: membresía mensual con visitas incluidas",
-      "Cobro de membresías y aviso antes de vencer",
-      "Cumpleaños y clientes por perderse, con el mensaje listo",
-      "Códigos de referido: el amigo trae amigo",
+      "Lista de espera, reseñas y caja del día",
+      "Cumpleaños, clientes por perderse y códigos de referido",
       "Reportes de ingresos, gastos y por barbero",
       "Usuarios con permisos: dueño, recepción y barberos"
     ]
   }
 ];
-
-const COMPRA_UNICA = { ini: 18000, mes: 400, d: "El sistema Prestige completo queda de la barbería. La mensualidad es solo soporte; el servidor (US$25 al mes) lo paga la barbería directo." };
 
 const EXTRAS = [
   { id: "wallet", n: "Conectar su tarjeta Wallet actual", d: "Los sellos se suman solos en la tarjeta que ya usan cuando el barbero marca el corte como listo. Antes revisamos que su app de Wallet lo permita; si no, no se cobra.", ini: 800 },
