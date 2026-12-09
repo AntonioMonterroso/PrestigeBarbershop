@@ -2192,7 +2192,6 @@ function pvMemSello(d){
       </svg>
       <span class="pvc2-lacre-logo"><i></i></span>
     </div>
-    <span class="pvc2-cinta" aria-hidden="true"><b>${d.quedan}</b> ${d.quedan === 1 ? "libre" : "libres"} de ${n}</span>
   </div>`;
 }
 function pvMemTarjeta(m, cl, d, grande){
