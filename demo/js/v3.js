@@ -2173,6 +2173,14 @@ function pvRoseta(n, R, r, dd, rot, color, ancho){
   }
   return pvRosetaCache[key] = `<svg viewBox="0 0 ${c * 2} ${c * 2}" fill="none" stroke="${color}" stroke-width="${ancho}" aria-hidden="true">${paths.join("")}</svg>`;
 }
+function pvMemSello(d){
+  const n = Math.max(1, d.total), usadas = Math.max(0, n - d.quedan), gap = n > 1 ? 10 : 0, seg = 360 / n - gap;
+  const arcos = Array.from({length:n}, (_, i)=> `<circle class="${i < usadas ? "u" : "l"}" cx="50" cy="50" r="46" pathLength="360" stroke-dasharray="${seg} ${360 - seg}" stroke-dashoffset="${-(i * 360 / n + gap / 2)}"/>`).join("");
+  return `<div class="pvc2-sello-w" role="img" aria-label="${d.quedan} de ${n} ${n === 1 ? "visita libre" : "visitas libres"} este mes">
+    <svg class="pvc2-anillo" viewBox="0 0 100 100" aria-hidden="true">${arcos}</svg>
+    <div class="pvc2-sello" aria-hidden="true">${pvRoseta(12, 40, 15, 24, 30, "rgba(70,48,10,.45)", .45)}<span>${d.quedan}<small>${d.quedan === 1 ? "libre" : "libres"}<br>de ${n}</small></span></div>
+  </div>`;
+}
 function pvMemTarjeta(m, cl, d, grande){
   const micro1 = "PRESTIGE BARBERSHOP · CÍRCULO PRESTIGE · RETALHULEU · ".repeat(5);
   const micro2 = "SOCIO ACTIVO · PERSONAL E INTRANSFERIBLE · ".repeat(6);
@@ -2182,15 +2190,17 @@ function pvMemTarjeta(m, cl, d, grande){
         <span class="pvc2-fondo" aria-hidden="true">${pvRoseta(7, 96, 34, 58, 51.4, "rgba(214,174,87,.09)", .55)}</span>
         <div class="pvc2-marco">
           <span class="pvc2-micro t" aria-hidden="true">${micro1}</span><span class="pvc2-micro b" aria-hidden="true">${micro2}</span>
+          <img class="pvc2-agua" src="${LOGO}" alt="" aria-hidden="true">
           <div class="pvc2-med"><img src="${LOGO}" alt="Prestige Barbershop"></div>
           <div class="pvc2-txt">
             <small>Certificado de membresía</small>
             <h3>${esc(m.plan.nombre)}</h3>
             <p class="pvc2-nom">${esc(cl.nombre || "")}</p>
             <p class="pvc2-ser">Nº ${d.codigo}</p>
+            <p class="pvc2-microser" aria-hidden="true">${(d.codigo.replace(/-/g, "") + " ").repeat(14)}</p>
           </div>
           <span class="pvc2-estado">Activa</span>
-          <div class="pvc2-sello">${pvRoseta(12, 40, 15, 24, 30, "rgba(70,48,10,.45)", .45)}<span>${d.total}<small>visitas<br>al mes</small></span></div>
+          ${pvMemSello(d)}
         </div>
         <span class="pvmm-luz" aria-hidden="true"></span>
       </article>
@@ -2353,4 +2363,12 @@ document.addEventListener("keydown", e=>{
     const w = e.target.closest && e.target.closest(".pvmm-wrap"); if(!w || (e.relatedTarget && w.contains(e.relatedTarget))) return;
     w.classList.remove("mira"); w.style.setProperty("--rx", "0deg"); w.style.setProperty("--ry", "0deg");
   });
+})();
+
+(function(){
+  if(!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("vista"); io.unobserve(e.target); } }); }, {threshold:.45});
+  const mirar = ()=> document.querySelectorAll(".pvmm-wrap:not([data-io])").forEach(w=>{ w.dataset.io = "1"; w.classList.add("espera"); io.observe(w); });
+  new MutationObserver(()=> requestAnimationFrame(mirar)).observe(document.documentElement, {childList:true, subtree:true});
+  mirar();
 })();
