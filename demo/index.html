@@ -22,12 +22,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<script src="js/sb-local.js?v=1208q9"></script>
-<script src="js/prestige.js?v=1208q9"></script>
-<script src="js/club.js?v=1208q9"></script>
-<script src="js/v3.js?v=1208q9"></script>
-<script src="js/panel.js?v=1208q9"></script>
-<script src="js/publicaciones.js?v=1208q9"></script>
+<script src="js/sb-local.js?v=1209a0"></script>
+<script src="js/prestige.js?v=1209a0"></script>
+<script src="js/club.js?v=1209a0"></script>
+<script src="js/v3.js?v=1209a0"></script>
+<script src="js/panel.js?v=1209a0"></script>
+<script src="js/publicaciones.js?v=1209a0"></script>
 
 
 <style>
@@ -1151,9 +1151,9 @@ body[data-route=admin] .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@300..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/prestige.css">
-<link rel="stylesheet" href="css/club.css?v=1208q9">
-<link rel="stylesheet" href="css/v3.css?v=1208q9">
-<link rel="stylesheet" href="css/panel.css?v=1208q9">
+<link rel="stylesheet" href="css/club.css?v=1209a0">
+<link rel="stylesheet" href="css/v3.css?v=1209a0">
+<link rel="stylesheet" href="css/panel.css?v=1209a0">
 </head>
 <body data-route="inicio">
 
@@ -1401,7 +1401,7 @@ function calcularSlots(fechaIso, dur, mapa, barberoId){
   const h = S.horarios.find(x=>x.dia_semana === dow);
   if(!h || !h.activo || !dur) return [];
   if(S.bloqueos.some(b=> b.fecha === fechaIso && b.todo_el_dia)) return [];
-  const paso = Number(h.intervalo_minutos) || 30;
+  const paso = Number(h.intervalo_minutos) === 60 ? 60 : 30;
   const ini = toMin(h.hora_inicio), fin = toMin(h.hora_fin);
   const bloqueos = S.bloqueos.filter(b=> b.fecha === fechaIso && !b.todo_el_dia && b.hora_inicio && b.hora_fin);
   const citas = (mapa || S.citasMap)[fechaIso] || [];
@@ -3939,12 +3939,12 @@ async function tabHorario(box){
   const abiertos = (hor||[]).filter(h=> h.activo), horasSem = abiertos.reduce((a,h)=> a + Math.max(0, toMin(h.hora_fin) - toMin(h.hora_inicio)) / 60, 0);
   box.innerHTML = `${sbar([["Días abiertos", abiertos.length + " de 7", "ok"], ["Horas / semana", Math.round(horasSem) + " h"], ["Bloqueos", (bl||[]).length, (bl||[]).length ? "warn" : ""]])}
     <div class="fcard"><h3>Días y horas de atención</h3>
-    ${[1,2,3,4,5,6,0].map(d=>{ const h = (hor||[]).find(x=> x.dia_semana === d) || {activo:false, hora_inicio:"09:00", hora_fin:"18:00", intervalo_minutos:30}; const iv = Number(h.intervalo_minutos)||30;
+    ${[1,2,3,4,5,6,0].map(d=>{ const h = (hor||[]).find(x=> x.dia_semana === d) || {activo:false, hora_inicio:"09:00", hora_fin:"18:00", intervalo_minutos:30}; const iv = Number(h.intervalo_minutos) === 60 ? 60 : 30;
       return `<div class="dr ${h.activo?"":"off"}" data-dia="${d}" style="background:var(--card-2)">
         <label class="sw"><input type="checkbox" class="dAct" ${h.activo?"checked":""} aria-label="${DIAS[d]} abierto"><span></span></label>
         <span class="dr-n">${DIAS[d]}</span><span class="dr-st">${h.activo ? "Abierto" : "Cerrado"}</span>
         <div class="dr-t"><input type="time" class="dIni" value="${hhmm(h.hora_inicio)}"> a <input type="time" class="dFin" value="${hhmm(h.hora_fin)}">
-          <div class="segc">${[15,30,60].map(v=>`<button type="button" data-v="${v}" class="${iv===v?"on":""}">${v===60?"1 h":v+" min"}</button>`).join("")}</div></div>
+          <div class="segc">${[30,60].map(v=>`<button type="button" data-v="${v}" class="${iv===v?"on":""}" aria-pressed="${iv===v}" title="${v===60?"Turnos cada hora: 9:00, 10:00, 11:00…":"Turnos cada media hora: 9:00, 9:30, 10:00…"}">${v===60?"Cada hora":"Cada 30 min"}</button>`).join("")}</div></div>
       </div>`; }).join("")}
     <div class="hr-actions"><button class="pill pill-ghost pill-sm" id="hrCopy" type="button">${IC.copy} Copiar el lunes a los demás días abiertos</button><button class="pill pill-white" id="hrOk">Guardar horario</button></div></div>
 
@@ -3965,7 +3965,7 @@ async function tabHorario(box){
     </div>`;
   $$(".dr", box).forEach(r=>{
     $(".dAct", r).onchange = e=>{ r.classList.toggle("off", !e.target.checked); $(".dr-st", r).textContent = e.target.checked ? "Abierto" : "Cerrado"; };
-    $(".segc", r).onclick = e=>{ const b = e.target.closest("[data-v]"); if(!b) return; $$(".segc button", r).forEach(x=> x.classList.toggle("on", x === b)); };
+    $(".segc", r).onclick = e=>{ const b = e.target.closest("[data-v]"); if(!b) return; $$(".segc button", r).forEach(x=>{ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); };
   });
   $("#hrCopy").onclick = ()=>{
     const base = $$(".dr", box).find(r=> r.dataset.dia === "1"); if(!base) return;
