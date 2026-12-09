@@ -2,12 +2,11 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ROM = ["I", "II", "III", "IV", "V", "VI"];
-const ESTADO = { plan: (PRECIOS.find(p => p.rec) || PRECIOS[0]).id, extras: new Set() };
+const ESTADO = { plan: (PRECIOS.find(p => p.rec) || PRECIOS[0]).id };
 const ICO = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>',
   mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 };
-const conIva = n => n * (1 + IVA);
 
 function planesHtml() {
   return PRECIOS.map((p, i) => `<article class="plan rev ${p.rec ? "rec" : ""}" style="--i:${i}">
@@ -24,43 +23,26 @@ function invPlanesHtml() {
   return PRECIOS.map((p, i) => `<button class="inv-p rev ${p.rec ? "rec" : ""}" type="button" role="radio" aria-checked="${p.id === ESTADO.plan}" data-plan="${p.id}" style="--i:${i}" title="Escoger ${p.n}">
     <span class="inv-p-cab"><span class="inv-radio" aria-hidden="true"></span><span><small>${p.tipo}</small><b>${p.n}</b></span>${p.rec ? '<em>Recomendado</em>' : ""}</span>
     <span class="inv-p-cifras">
-      <span><small>Arranque</small><b>${Q(p.ini)}</b><i>Con IVA ${Q(conIva(p.ini))}</i></span>
-      <span><small>Al mes</small><b>${Q(p.mes)}</b><i>Con IVA ${Q(conIva(p.mes))}</i></span>
+      <span><small>Arranque</small><b>${Q(p.ini)}</b></span>
+      <span><small>Al mes</small><b>${Q(p.mes)}</b></span>
     </span>
   </button>`).join("");
 }
 
-function extrasHtml() {
-  return EXTRAS.map(x => `<label class="extra">
-    <input type="checkbox" data-extra="${x.id}" ${ESTADO.extras.has(x.id) ? "checked" : ""}>
-    <span class="extra-caja" aria-hidden="true">${ICO.check}</span>
-    <span class="extra-t"><b>${x.n}</b><small>${x.d}</small></span>
-    <span class="extra-q">+ ${Q(x.ini)}${x.anual ? "<small>al año</small>" : ""}</span>
-  </label>`).join("");
-}
-
 function resumenHtml() {
   const p = PRECIOS.find(x => x.id === ESTADO.plan);
-  const ex = EXTRAS.filter(x => ESTADO.extras.has(x.id));
-  const ini = p.ini + ex.filter(x => !x.anual).reduce((a, x) => a + x.ini, 0);
-  const anual = ex.filter(x => x.anual).reduce((a, x) => a + x.ini, 0);
   return `<h3>${p.n}</h3>
     <dl>
-      <div><dt>Arranque</dt><dd>${Q(p.ini)}</dd></div>
-      ${ex.map(x => `<div><dt>${x.n}</dt><dd>+ ${Q(x.ini)}${x.anual ? " al año" : ""}</dd></div>`).join("")}
-      <div class="tot"><dt>Total de arranque</dt><dd>${Q(ini + anual)}</dd></div>
-      <div class="iva"><dt>Con IVA</dt><dd>${Q(conIva(ini + anual))}</dd></div>
+      <div class="tot"><dt>Arranque</dt><dd>${Q(p.ini)}</dd></div>
       <div class="tot mes"><dt>Mensualidad</dt><dd>${Q(p.mes)}</dd></div>
-      <div class="iva"><dt>Con IVA</dt><dd>${Q(conIva(p.mes))}</dd></div>
     </dl>
-    <p class="res-nota">La mitad del arranque al aprobar y la otra mitad al publicar. La mensualidad empieza el mes en que se publica.</p>
+    <p class="res-nota">Precios más IVA. La mitad del arranque al aprobar y la otra mitad al publicar. La mensualidad empieza el mes en que se publica.</p>
     <a class="btn btn-metal btn-ancho" href="${waLink()}" target="_blank" rel="noopener" title="Escribir a Antonio por WhatsApp con este plan">Quiero este plan</a>`;
 }
 
 function waLink() {
   const p = PRECIOS.find(x => x.id === ESTADO.plan);
-  const ex = EXTRAS.filter(x => ESTADO.extras.has(x.id)).map(x => x.n);
-  const txt = `Hola Antonio, vi la propuesta para Prestige Barbershop. Nos interesa el plan ${p.n}${ex.length ? " con " + ex.join(", ") : ""}.`;
+  const txt = `Hola Antonio, vi la propuesta para Prestige Barbershop. Nos interesa el plan ${p.n}.`;
   return `https://wa.me/${WA_ANTONIO}?text=${encodeURIComponent(txt)}`;
 }
 
@@ -73,7 +55,6 @@ function pintarInversion() {
 
 function iniciar() {
   $("#planes-lista").innerHTML = planesHtml();
-  $("#extras").innerHTML = extrasHtml();
   $("#incluye").innerHTML = MES_INCLUYE.map(x => `<li>${ICO.check}<span>${x}</span></li>`).join("");
   $("#pasos").innerHTML = PASOS.map(([t, d], i) => `<li class="paso rev" style="--i:${i}"><span>${ROM[i]}</span><h3>${t}</h3><p>${d}</p></li>`).join("");
   $("#faq").innerHTML = FAQ.map(([q, a]) => `<details><summary title="Ver la respuesta">${q}<span aria-hidden="true">${ICO.mas}</span></summary><p>${a}</p></details>`).join("");
@@ -93,11 +74,6 @@ function iniciar() {
     const i = PRECIOS.findIndex(p => p.id === ESTADO.plan), d = ["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : -1;
     ESTADO.plan = PRECIOS[(i + d + PRECIOS.length) % PRECIOS.length].id; pintarInversion();
     $(`[data-plan="${ESTADO.plan}"]`).focus({ preventScroll: true });
-  });
-  $("#extras").addEventListener("change", e => {
-    const c = e.target.closest("[data-extra]"); if (!c) return;
-    c.checked ? ESTADO.extras.add(c.dataset.extra) : ESTADO.extras.delete(c.dataset.extra);
-    $("#resumen").innerHTML = resumenHtml(); $("#cierre-wa").href = waLink();
   });
 
   const tema = $("#tema");
