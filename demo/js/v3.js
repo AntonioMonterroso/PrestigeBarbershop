@@ -963,14 +963,7 @@ renderMisCitas = function(app){
             </div>
           </article>
         </section>` : ""}
-        ${m ? `<section class="pvm-sec">
-          <h2 class="pvm-h">Tu membresía</h2>
-          <article class="cl-metal oro mia"><div class="cl-metal-top"><span class="cl-chip-tarj"></span><img src="${LOGO}" alt=""></div>
-            <p class="cl-mini">El Círculo Prestige</p><h3>${esc(m.plan.nombre)}</h3>
-            <p class="cl-metal-precio"><b>${m.quedan}</b><span>de ${m.plan.usos_mes} visitas este mes</span></p>
-            <div class="cl-uso"><i style="--w:${Math.round(m.quedan / m.plan.usos_mes * 100)}%"></i></div>
-            <p class="cl-mini">Vence el ${fmtFechaLarga(m.hasta)}</p></article>
-        </section>` : ""}
+        ${m ? pvMemSeccion(m, cl) : ""}
 
         ${cfg.fidelidad_activa ? `<section class="pvm-sec">
           <h2 class="pvm-h">Tu tarjeta</h2>
@@ -2108,3 +2101,130 @@ function pvFases(app, dir){
   }
   if(dir) requestAnimationFrame(()=> window.scrollTo({top:0, behavior:"instant"}));
 }
+
+(function(){
+  const sel = "button, a[href], [role=button]";
+  const texto = e=>{
+    const h = e.getAttribute("href") || "";
+    if(/wa\.me|whatsapp/i.test(h)) return "Escribir por WhatsApp";
+    if(h.startsWith("tel:")) return "Llamar al " + h.slice(4);
+    if(/instagram\.com/i.test(h)) return "Abrir Instagram";
+    if(/facebook\.com/i.test(h)) return "Abrir Facebook";
+    if(/maps|goo\.gl/i.test(h)) return "Abrir el mapa";
+    const a = e.getAttribute("aria-label"); if(a) return a.trim();
+    const l = (e.innerText || e.textContent || "").split("\n").map(x=> x.trim()).filter(x=> x && !/^\d{1,2}$/.test(x));
+    return l.slice(0, 2).join(" · ").slice(0, 90);
+  };
+  const pasar = ()=>{
+    document.querySelectorAll(sel).forEach(e=>{
+      if(e.hasAttribute("title") && !e.hasAttribute("data-tt")) return;
+      const t = texto(e); if(!t) return;
+      if(e.title !== t){ e.title = t; e.setAttribute("data-tt", ""); }
+    });
+  };
+  let pend = false;
+  const pedir = ()=>{ if(pend) return; pend = true; requestAnimationFrame(()=>{ pend = false; pasar(); }); };
+  const arrancar = ()=>{ pasar(); new MutationObserver(pedir).observe(document.body, {childList:true, subtree:true, characterData:true}); };
+  if(document.body) arrancar(); else document.addEventListener("DOMContentLoaded", arrancar);
+})();
+
+function pvMemDatos(m){
+  const hoy = isoDate(new Date());
+  const serv = (S.servicios || []).find(s=> s.id === m.plan.servicio_id) || {};
+  const precio = Number(serv.precio) || 0, total = m.plan.usos_mes || 4;
+  const enRango = c=> c.servicio_id === m.plan.servicio_id && (!m.desde || c.fecha >= m.desde) && (!m.hasta || c.fecha <= m.hasta);
+  const citas = (S.citasCliente || []).filter(enRango);
+  const hechas = citas.filter(c=> c.estado === "completada" && c.fecha <= hoy).sort((a,b)=> (a.fecha + a.hora_inicio).localeCompare(b.fecha + b.hora_inicio));
+  const apartadas = citas.filter(c=> c.estado === "confirmada" && c.fecha >= hoy).sort((a,b)=> (a.fecha + a.hora_inicio).localeCompare(b.fecha + b.hora_inicio));
+  const usadas = Math.min(total, Number(m.usados) || 0);
+  const slots = [];
+  for(let i = 0; i < total; i++){
+    if(i < usadas){ const c = hechas[hechas.length - usadas + i]; slots.push({tipo:"usada", c}); }
+    else { const c = apartadas[i - usadas]; slots.push(c ? {tipo:"apartada", c} : {tipo:"libre"}); }
+  }
+  const fin = m.hasta ? parseIso(m.hasta) : null, h0 = parseIso(hoy);
+  const dias = fin ? Math.max(0, Math.round((fin - h0) / 864e5)) : null;
+  const ahorro = Math.max(0, precio * total - Number(m.plan.precio || 0));
+  const codigo = "PB-S" + String(m.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 5).toUpperCase();
+  return {serv, precio, total, usadas, quedan: total - usadas, apartadas: slots.filter(s=> s.tipo === "apartada").length, slots, dias, ahorro, codigo};
+}
+function pvMemFechaC(iso){ const d = parseIso(iso); return `${d.getDate()} ${MES_C[d.getMonth()]}`; }
+function pvMemSlots(d){
+  return `<ol class="pvmm-slots" style="--n:${d.total}" aria-label="Visitas del mes: ${d.usadas} usadas de ${d.total}">${d.slots.map((s, i)=>{
+    const t = s.tipo === "usada" ? "Usada" : s.tipo === "apartada" ? "Apartada" : "Libre";
+    const f = s.c ? pvMemFechaC(s.c.fecha) : "";
+    return `<li class="pvmm-slot ${s.tipo}" style="--i:${i}"><span class="pvmm-dot">${s.tipo === "usada" ? IC.check : s.tipo === "apartada" ? IC.cal : `<b>${i + 1}</b>`}</span><small>${f || t}</small></li>`;
+  }).join("")}</ol>`;
+}
+function pvMemTarjeta(m, cl, d, grande){
+  const desde = m.desde ? parseIso(m.desde) : null;
+  return `<article class="pvmm-card${grande ? " grande" : ""}">
+    <div class="pvmm-top"><span class="cl-chip-tarj"></span><span class="pvmm-estado">Activa</span><img src="${LOGO}" alt=""></div>
+    <p class="pvmm-kick">Círculo Prestige${desde ? ` · Desde ${MES_C[desde.getMonth()]} ${desde.getFullYear()}` : ""}</p>
+    <h3 class="pvmm-plan">${esc(m.plan.nombre)}</h3>
+    <p class="pvmm-quedan"><b>${d.quedan}</b><span>${d.quedan === 1 ? "visita libre" : "visitas libres"} de ${d.total} este mes</span></p>
+    ${pvMemSlots(d)}
+    <div class="pvmm-pie"><span>${grande ? esc(cl.nombre || "") : `Se renueva el ${esc(fmtFechaLarga(m.hasta))}`}</span><span>${grande ? d.codigo : d.dias === 0 ? "Hoy" : d.dias === 1 ? "Mañana" : `En ${d.dias} días`}</span></div>
+  </article>`;
+}
+function pvMemSeccion(m, cl){
+  const d = pvMemDatos(m);
+  return `<section class="pvm-sec">
+    <h2 class="pvm-h">Tu membresía</h2>
+    ${pvMemTarjeta(m, cl, d, false)}
+    <div class="pvmm-acc">
+      <button type="button" class="cl-btn oro" data-mmres title="Abre la reserva con ${esc(d.serv.nombre || "tu servicio")} ya escogido">Usar una visita</button>
+      <button type="button" class="cl-btn linea" data-mmver title="Abre todo lo de tu membresía: visitas, beneficios y código de socio">Ver mi membresía</button>
+    </div>
+  </section>`;
+}
+function pvMemReservar(m){
+  const d = pvMemDatos(m);
+  S.booking = nuevaReserva();
+  if(d.serv && d.serv.id) S.booking.items = [{servicio:d.serv, etiqueta:""}];
+  closeSheet();
+  S.wizardStep = S.booking.items.length ? 2 : 1; S.lastStep = 0; go("agendar");
+}
+function pvMemHoja(m, cl){
+  const d = pvMemDatos(m);
+  const wa = t=> waLink(S.config.whatsapp, t);
+  const fila = (s, i)=>{
+    const c = s.c, b = c && c.barberos ? c.barberos.nombre : "";
+    const txt = s.tipo === "usada" ? (c ? `${mayus(fmtFechaLarga(c.fecha))}${b ? ` con ${esc(primerNombre(b))}` : ""}` : "Ya la usaste este mes")
+      : s.tipo === "apartada" ? `${mayus(fmtFechaLarga(c.fecha))} a las ${h12(c.hora_inicio)}${b ? ` con ${esc(primerNombre(b))}` : ""}`
+      : "Disponible para cuando quieras";
+    return `<li class="pvmm-v ${s.tipo}"><span class="pvmm-dot">${s.tipo === "usada" ? IC.check : s.tipo === "apartada" ? IC.cal : `<b>${i + 1}</b>`}</span><div><b>Visita ${i + 1} · ${s.tipo === "usada" ? "Usada" : s.tipo === "apartada" ? "Apartada" : "Libre"}</b><small>${txt}</small></div></li>`;
+  };
+  const sh = openSheet(`<div class="pvmm">
+    <p class="cl-mini">Tu membresía</p>
+    ${pvMemTarjeta(m, cl, d, true)}
+    <div class="pvmm-cifras">
+      <div><b>${d.usadas}</b><small>${d.usadas === 1 ? "Usada" : "Usadas"}</small></div>
+      <div><b>${d.quedan}</b><small>${d.quedan === 1 ? "Libre" : "Libres"}</small></div>
+      <div><b>${d.dias ?? "—"}</b><small>${d.dias === 1 ? "Día para renovar" : "Días para renovar"}</small></div>
+    </div>
+    <h4 class="pvmm-h">Tus visitas de este mes</h4>
+    <ol class="pvmm-lista">${d.slots.map(fila).join("")}</ol>
+    <h4 class="pvmm-h">Tu plan incluye</h4>
+    <ul class="pvmm-inc">
+      <li>${IC.scissors}<span><b>${d.total} × ${esc(d.serv.nombre || "servicio")}</b>${d.precio ? `Cada uno vale ${money(d.precio)} por separado` : ""}</span></li>
+      ${m.plan.extra ? `<li>${IC.gift}<span><b>${esc(m.plan.extra)}</b>Parte de tu plan cada mes</span></li>` : ""}
+      <li>${IC.cal}<span><b>Reservas desde tu celular</b>Escoges barbero y hora en un minuto</span></li>
+    </ul>
+    <div class="pvmm-ahorro"><span>Pagas <b>${money(m.plan.precio)}</b> al mes</span><span>Ahorras <b>${money(d.ahorro)}</b> si usas tus ${d.total} visitas</span></div>
+    <div class="pvmm-codigo"><div><small>Código de socio</small><b>${d.codigo}</b><span>Muéstralo en recepción si te lo piden.</span></div><img src="${qrUrl(urlBase() + "#mis-citas?socio=" + d.codigo, 200)}" alt="Código QR de socio ${d.codigo}" width="96" height="96" loading="lazy"></div>
+    <p class="pvmm-nota">Se renueva el ${esc(fmtFechaLarga(m.hasta).toLowerCase())}. Las visitas que no uses no pasan al mes siguiente.</p>
+    <div class="pvmm-btns">
+      <button type="button" class="cl-btn oro" id="mmUsar" title="Abre la reserva con ${esc(d.serv.nombre || "tu servicio")} ya escogido">Usar una visita</button>
+      <a class="cl-btn linea" href="${wa(`Hola, soy ${cl.nombre || ""}. Quiero cambiar mi membresía ${m.plan.nombre}.`)}" target="_blank" rel="noopener" title="Escribe a la barbería por WhatsApp para cambiar de plan">Cambiar de plan</a>
+      <a class="cl-btn linea" href="${wa(`Hola, soy ${cl.nombre || ""}. Tengo una pregunta sobre mi membresía ${m.plan.nombre}.`)}" target="_blank" rel="noopener" title="Escribe a la barbería por WhatsApp">Preguntar por WhatsApp</a>
+    </div>
+  </div>`, sh=>{ $("#mmUsar", sh).onclick = ()=> pvMemReservar(m); });
+  sh.classList.add("sh-mm");
+}
+document.addEventListener("click", e=>{
+  const v = e.target.closest("[data-mmver]"), r = e.target.closest("[data-mmres]");
+  if(!v && !r) return;
+  const m = S.membresiaCliente, cl = S.cliente; if(!m || !cl) return;
+  if(v) pvMemHoja(m, cl); else pvMemReservar(m);
+});

@@ -274,3 +274,15 @@
 :where(.lx-btn,.ap-btn,.cl-btn,.mn-cuenta,.mn-red a,.mn-red button,.pill,.chip,.dchip,.tpill,.quick button,.tile,.pub-t,.pub-hoy-t):active{transition-duration:.12s!important;transition-delay:0s!important}
 
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+@media(max-width:560px){.sbar{grid-auto-flow:row;grid-auto-columns:auto}.sbar .sb{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.sbar .sb span{flex:1 1 auto}.sbar .sb b{flex:none;margin-top:0;overflow:visible}}
+.lx-pie{padding-bottom:88px}
+@media(max-width:899px){.lx-pie{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:760px){
+body .circ{min-width:44px;min-height:44px}
+body .chip,body .adm .oa,body .segc button,body .fin-tabs button,body .pill-sm,body .pvr-b,body .pvc-wa,body .hdr-res,body .pvl-demo button,body .cl-link,body .lx-pie-links a,body .pvd-cambiar,body .cl-volver{min-height:44px}
+body a.pvr-b{min-width:44px}
+body .link-btn{position:relative}
+body .link-btn::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+}
+body:is([data-route=admin],[data-route=agendar],[data-route=confirmacion])::after{content:"";display:block;height:72px}
+@media(max-width:760px){body .adm .oa{min-height:44px}}
