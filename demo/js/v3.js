@@ -2157,20 +2157,42 @@ function pvMemSlots(d){
     return `<li class="pvmm-slot ${s.tipo}" style="--i:${i}"><span class="pvmm-dot">${s.tipo === "usada" ? IC.check : s.tipo === "apartada" ? IC.cal : `<b>${i + 1}</b>`}</span><small>${f || t}</small></li>`;
   }).join("")}</ol>`;
 }
+function pvMemMaterial(plan){
+  if(plan.destacado) return {k:"oro", n:"Oro"};
+  if(Number(plan.precio) >= 340) return {k:"obsidiana", n:"Obsidiana"};
+  return {k:"plata", n:"Plata"};
+}
 function pvMemTarjeta(m, cl, d, grande){
   const desde = m.desde ? parseIso(m.desde) : null, hasta = m.hasta ? parseIso(m.hasta) : null;
   const dd = x=> String(x.getDate()).padStart(2, "0") + "/" + String(x.getMonth() + 1).padStart(2, "0");
-  return `<article class="pvmm-card${grande ? " grande" : ""}" aria-label="Tarjeta de socio ${esc(m.plan.nombre)}">
-    <div class="pvmm-r1"><img class="pvmm-logo" src="${LOGO}" alt="Prestige Barbershop"><p class="pvmm-tier"><span>Círculo</span>Prestige</p></div>
-    <div class="pvmm-r2"><span class="pvmm-chip" aria-hidden="true"></span><svg class="pvmm-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg><span class="pvmm-estado">Activa</span></div>
-    <h3 class="pvmm-plan">${esc(m.plan.nombre)}</h3>
-    <p class="pvmm-num" aria-label="Código de socio ${d.codigo}">${d.codigo}</p>
-    <div class="pvmm-r3">
-      <div><small>Socio</small><b>${esc(cl.nombre || "")}</b></div>
-      ${desde ? `<div><small>Desde</small><b>${dd(desde)}/${String(desde.getFullYear()).slice(2)}</b></div>` : ""}
-      ${hasta ? `<div><small>Renueva</small><b>${dd(hasta)}</b></div>` : ""}
+  const mat = pvMemMaterial(m.plan), logo = mat.k === "plata" ? "img/logo-vec-claro.svg" : LOGO;
+  const nfc = `<svg class="pvmm-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>`;
+  return `<div class="pvmm-wrap mat-${mat.k}${grande ? " grande" : ""}" role="button" tabindex="0" aria-pressed="false" aria-label="Tarjeta de socio ${esc(m.plan.nombre)}. Toca para ver el reverso" title="Toca para voltear la tarjeta">
+    <div class="pvmm-flip">
+      <article class="pvmm-card pvmm-frente">
+        <span class="pvmm-guil" aria-hidden="true"></span><span class="pvmm-luz" aria-hidden="true"></span>
+        <div class="pvmm-r1"><img class="pvmm-logo" src="${logo}" alt="Prestige Barbershop"><p class="pvmm-tier"><span>Círculo Prestige</span>${mat.n}</p></div>
+        <div class="pvmm-r2"><span class="pvmm-chip" aria-hidden="true"></span>${nfc}<span class="pvmm-estado">Activa</span></div>
+        <h3 class="pvmm-plan">${esc(m.plan.nombre)}</h3>
+        <p class="pvmm-num" aria-label="Código de socio ${d.codigo}">${d.codigo}</p>
+        <div class="pvmm-r3">
+          <div><small>Socio</small><b>${esc(cl.nombre || "")}</b></div>
+          ${desde ? `<div><small>Desde</small><b>${dd(desde)}/${String(desde.getFullYear()).slice(2)}</b></div>` : ""}
+          ${hasta ? `<div><small>Renueva</small><b>${dd(hasta)}</b></div>` : ""}
+        </div>
+      </article>
+      <article class="pvmm-card pvmm-reverso" aria-hidden="true">
+        <span class="pvmm-guil" aria-hidden="true"></span><span class="pvmm-luz" aria-hidden="true"></span>
+        <span class="pvmm-banda"></span>
+        <div class="pvmm-firma"><span class="pvmm-firma-l"><i>${esc(cl.nombre || "")}</i></span><span class="pvmm-holo" aria-hidden="true"></span></div>
+        <div class="pvmm-rev-b">
+          <div class="pvmm-rev-t"><small>Código de socio</small><b>${d.codigo}</b><p>${d.total} × ${esc(d.serv.nombre || m.plan.nombre)} al mes${m.plan.extra ? ` · ${esc(m.plan.extra)}` : ""}</p></div>
+          <img class="pvmm-rev-qr" src="${qrUrl(urlBase() + "#mis-citas?socio=" + d.codigo, 200)}" alt="Código QR de socio ${d.codigo}" width="84" height="84" loading="lazy">
+        </div>
+      </article>
     </div>
-  </article>`;
+  </div>
+  <p class="pvmm-pista">${IC.chevR}<span>Toca la tarjeta para ver el reverso</span></p>`;
 }
 function pvMemUso(m, d){
   return `<div class="pvmm-uso">
@@ -2291,3 +2313,31 @@ document.addEventListener("keydown", e=>{
   if(!img || img.closest(".pvqz")) return;
   e.preventDefault(); pvQrZoom(img);
 });
+
+(function(){
+  const fino = matchMedia("(hover:hover) and (pointer:fine)");
+  const voltear = w=>{ const v = !w.classList.contains("volteada"); w.classList.toggle("volteada", v); w.setAttribute("aria-pressed", String(v)); const f = w.querySelector(".pvmm-frente"), r = w.querySelector(".pvmm-reverso"); if(f) f.setAttribute("aria-hidden", String(v)); if(r) r.setAttribute("aria-hidden", String(!v)); w.title = v ? "Toca para ver el frente" : "Toca para voltear la tarjeta"; const p = w.nextElementSibling; if(p && p.classList.contains("pvmm-pista")) p.querySelector("span").textContent = v ? "Toca la tarjeta para ver el frente" : "Toca la tarjeta para ver el reverso"; };
+  document.addEventListener("click", e=>{
+    const w = e.target.closest && e.target.closest(".pvmm-wrap"); if(!w) return;
+    voltear(w);
+  });
+  document.addEventListener("keydown", e=>{
+    if(e.key !== "Enter" && e.key !== " ") return;
+    const w = e.target.closest && e.target.closest(".pvmm-wrap"); if(!w || e.target !== w) return;
+    e.preventDefault(); voltear(w);
+  });
+  document.addEventListener("pointermove", e=>{
+    if(!fino.matches || REDUCED || e.pointerType !== "mouse") return;
+    const w = e.target.closest && e.target.closest(".pvmm-wrap"); if(!w) return;
+    const r = w.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    w.style.setProperty("--rx", ((.5 - y) * 10).toFixed(2) + "deg");
+    w.style.setProperty("--ry", ((x - .5) * 14).toFixed(2) + "deg");
+    w.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+    w.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+    w.classList.add("mira");
+  }, {passive:true});
+  document.addEventListener("pointerout", e=>{
+    const w = e.target.closest && e.target.closest(".pvmm-wrap"); if(!w || (e.relatedTarget && w.contains(e.relatedTarget))) return;
+    w.classList.remove("mira"); w.style.setProperty("--rx", "0deg"); w.style.setProperty("--ry", "0deg");
+  });
+})();
